@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import log_form, vocab_item, skill_tags, test_badge, task_list, csrf with context %}
+{% from "_macros.html" import log_form, vocab_item, skill_tags, test_badge, task_list, csrf, nav_tiles with context %}
 {% block title %}Hôm nay · English 52{% endblock %}
 {% block content %}
 <div class="spread">
@@ -7,7 +7,9 @@
   <a class="badge in_progress" href="{{ url_for('week', n=week.week_number) }}">Tuần {{ week.week_number }}/52</a>
 </div>
 <h1>{{ week.title }}</h1>
-<p class="muted">{{ week.phase }}{% if week.focus %} · Trọng tâm: {{ week.focus }}{% endif %}</p>
+<p class="muted"><span class="dash-phase">{{ week.phase }} · </span>{% if week.focus %}Trọng tâm: {{ week.focus }}{% endif %}</p>
+
+{{ nav_tiles(tiles, compact=True) }}
 
 {% if backup_reminder %}
 <div class="notice">💾 Đã hơn 7 ngày chưa tải bản sao lưu về máy. <a href="{{ url_for('backup') }}">Sao lưu ngay</a></div>

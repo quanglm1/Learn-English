@@ -11,6 +11,13 @@
 </div>
 <h1>Tuần {{ w.week_number }}: {{ w.title }}</h1>
 <p class="muted">{{ w.phase }}{% if w.focus %} · Trọng tâm: {{ w.focus }}{% endif %}</p>
+<div class="quick-actions">
+  <a class="btn small" href="{{ url_for('listening', w=w.week_number) }}">🎧 Nghe</a>
+  <a class="btn small" href="{{ url_for('speaking', w=w.week_number) }}">🎙️ Nói</a>
+  <a class="btn small" href="#vocab">🔤 Từ vựng</a>
+  <a class="btn small" href="{{ url_for('quiz', **{'from': w.week_number, 'to': w.week_number, 'n': 20}) }}">🧠 Quiz tuần</a>
+  <a class="btn small primary" href="#review">📊 Chấm điểm</a>
+</div>
 <p><small>Đã học {{ minutes }} phút trong tuần này{% if w.week_number == current %} · đây là tuần hiện tại{% endif %}</small></p>
 
 <div class="grid two">
@@ -44,7 +51,7 @@
   </section>
 </div>
 
-<section class="card">
+<section class="card" id="vocab">
   <div class="spread">
     <h2>🔤 Từ vựng tuần</h2>
     {% if w.vocab_target %}<span class="badge">{{ vocab|length }}/{{ w.vocab_target }} cụm</span>{% endif %}

@@ -109,3 +109,14 @@
 {% macro audio_player(r) %}
 <audio controls preload="none" src="{{ url_for('media', rid=r.id) }}" style="width:100%"></audio>
 {% endmacro %}
+
+{% macro nav_tiles(tiles, compact=False) %}
+<nav class="tiles {{ 'compact' if compact }}" aria-label="Đi nhanh">
+  {% for t in tiles %}
+  <a class="tile {{ 'hot' if t.hot }} {{ 'extra' if t.extra }}" href="{{ t.url }}">
+    <span class="tile-ico">{{ t.icon }}</span>
+    <span class="tile-text"><b>{{ t.label }}</b><small>{{ t.note }}</small></span>
+  </a>
+  {% endfor %}
+</nav>
+{% endmacro %}

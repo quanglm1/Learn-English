@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#2f6fed">
   <title>{% block title %}English 52 Weeks{% endblock %}</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=4">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=5">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
 </head>
 <body>
@@ -15,6 +15,9 @@
 {%- endmacro %}
 <header class="topbar">
   <div class="wrap">
+    {% if request.endpoint not in ('dashboard', 'login') %}
+    <a class="back-home" href="{{ url_for('dashboard') }}" aria-label="Về màn hình chính">‹ Hôm nay</a>
+    {% endif %}
     <a class="brand" href="{{ url_for('dashboard') }}">🎯 English <span>52</span></a>
     <nav class="topnav">
       {{ nav_link('dashboard', 'Hôm nay', '') }}
@@ -46,7 +49,7 @@
   {{ nav_link('vocab', 'Từ vựng', '🔤') }}
   {{ nav_link('listening', 'Nghe', '🎧') }}
   {{ nav_link('speaking', 'Nói', '🎙️') }}
-  {{ nav_link('more', 'Khác', '☰', ('weeks', 'week', 'quiz', 'logs', 'guide', 'backup')) }}
+  {{ nav_link('more', 'Tất cả', '☰', ('weeks', 'week', 'quiz', 'logs', 'guide', 'backup')) }}
 </nav>
 <script src="{{ url_for('static', filename='app.js') }}?v=3" defer></script>
 </body>

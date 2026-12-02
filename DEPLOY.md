@@ -52,6 +52,26 @@ Code ở repo `quanglm1/learn-english`, nhánh `ccr-2bff8d8f-df507v`. Merge vào
 | `B2_BUCKET` | tên bucket |
 | `B2_ENDPOINT` | Endpoint, ví dụ `s3.us-west-004.backblazeb2.com` |
 
+## Biến môi trường cần khai báo trên Render
+
+Mọi cấu hình (kể cả B2) đều đọc từ **biến môi trường**, không có giá trị bí mật nào nằm trong code. Danh sách đầy đủ có trong [`.env.example`](.env.example). Khai báo ở **Render → service → Environment → Add Environment Variable**:
+
+| Biến | Bắt buộc | Giá trị |
+|---|---|---|
+| `APP_PASSWORD` | ✔ | Mật khẩu đăng nhập app |
+| `SECRET_KEY` | ✔ | Chuỗi ngẫu nhiên dài (Blueprint tự sinh) |
+| `TZ` | ✔ | `Asia/Ho_Chi_Minh` |
+| `DB_SYNC` | ✔ (gói Free) | `b2` |
+| `B2_KEY_ID` | ✔ | keyID |
+| `B2_APP_KEY` | ✔ | applicationKey |
+| `B2_BUCKET` | ✔ | tên bucket |
+| `B2_ENDPOINT` | ✔ | ví dụ `s3.us-west-004.backblazeb2.com` |
+| `B2_CDN_URL` | | URL CDN/public nếu bucket public |
+| `MAX_UPLOAD_MB` | | mặc định `100` |
+| `PYTHON_VERSION` | | `3.12.8` |
+
+Dùng Blueprint thì Render hỏi `APP_PASSWORD` và 4 biến `B2_*` ngay lúc tạo; các biến khác đã có sẵn trong `render.yaml`. Sửa biến sau này: Environment → sửa → **Save Changes** (Render tự khởi động lại).
+
 ## Bước 2 — Tạo service trên Render (gói Free)
 
 1. Đăng nhập <https://render.com> bằng GitHub.

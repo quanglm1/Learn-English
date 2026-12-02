@@ -71,6 +71,8 @@ Gói Free xoá ổ đĩa mỗi lần deploy hoặc ngủ, nên app bật `DB_SYN
 
 ## Biến môi trường
 
+Khai báo trên Render → Environment. Mẫu đầy đủ: [`.env.example`](.env.example).
+
 | Biến | Mặc định | Ý nghĩa |
 |---|---|---|
 | `DATABASE_PATH` | `data/study_tracker.db` | File SQLite |
