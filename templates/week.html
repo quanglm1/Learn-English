@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, vocab_item, vocab_add_form, skill_tags, test_badge, task_list, audio_player with context %}
+{% block title %}Tuần {{ w.week_number }} · {{ w.title }}{% endblock %}
+{% block content %}
+<div class="spread">
+  <div class="row">
+    {% if w.week_number > 1 %}<a class="btn small" href="{{ url_for('week', n=w.week_number - 1) }}">‹ Tuần {{ w.week_number - 1 }}</a>{% endif %}
+    {% if w.week_number < 52 %}<a class="btn small" href="{{ url_for('week', n=w.week_number + 1) }}">Tuần {{ w.week_number + 1 }} ›</a>{% endif %}
+  </div>
+  <span class="badge {{ w.status }}">{{ STATUS_LABELS[w.status] }}</span>
+</div>
+<h1>Tuần {{ w.week_number }}: {{ w.title }}</h1>
+<p class="muted">{{ w.phase }}{% if w.focus %} · Trọng tâm: {{ w.focus }}{% endif %}</p>
+<div class="quick-actions">
+  <a class="btn small" href="{{ url_for('listening', w=w.week_number) }}">🎧 Nghe</a>
+  <a class="btn small" href="{{ url_for('speaking', w=w.week_number) }}">🎙️ Nói</a>
+  <a class="btn small" href="#vocab">🔤 Từ vựng</a>
+  <a class="btn small" href="{{ url_for('quiz', **{'from': w.week_number, 'to': w.week_number, 'n': 20}) }}">🧠 Quiz tuần</a>
+  <a class="btn small primary" href="#review">📊 Chấm điểm</a>
+</div>
+<p><small>Đã học {{ minutes }} phút trong tuần này{% if w.week_number == current %} · đây là tuần hiện tại{% endif %}</small></p>
+
+<div class="grid two">
+  <section class="card">
+    <h2>☀️ Ca Sáng · Nạp</h2>
+    {{ task_list(morning_tasks, 'm', w.week_number, checks, url_for('week', n=w.week_number)) }}
+  </section>
+  <section class="card">
+    <h2>🌙 Ca Tối · Xuất</h2>
+    {{ task_list(evening_tasks, 'e', w.week_number, checks, url_for('week', n=w.week_number)) }}
+  </section>
+</div>
+
+<section class="card">
+  <h2>🎯 Bài test Chủ Nhật {{ test_badge(w.test_type, w.pass_score) }}</h2>
+  {{ task_list([w.sunday_test], 't', w.week_number, checks, url_for('week', n=w.week_number)) }}
+</section>
+
+<div class="grid two">
+  <section class="card">
+    <div class="spread"><h2>🎧 Nghe tuần này</h2><a href="{{ url_for('listening', w=w.week_number) }}">Mở</a></div>
+    {% if listening %}<ul class="clean">{% for n in listening[:6] %}
+      <li>{{ '✔' if n.done else '○' }} {{ n.source }}{% if n.minutes %} <small>· {{ n.minutes }}'</small>{% endif %}</li>{% endfor %}</ul>
+    {% else %}<p class="muted">Chưa có ghi chú nghe.</p>{% endif %}
+  </section>
+  <section class="card">
+    <div class="spread"><h2>🎙️ Bài nói tuần này</h2><a href="{{ url_for('speaking', w=w.week_number) }}">Mở</a></div>
+    {% if recordings %}<ul class="clean">{% for r in recordings[:4] %}
+      <li><small>{{ r.rec_date }} · {{ r.topic or r.filename }}{% if r.otter_accuracy is not none %} · Otter {{ r.otter_accuracy }}%{% endif %}</small>{{ audio_player(r) }}</li>{% endfor %}</ul>
+    {% else %}<p class="muted">Chưa có bài nói.</p>{% endif %}
+  </section>
+</div>
+
+<section class="card" id="vocab">
+  <div class="spread">
+    <h2>🔤 Từ vựng tuần</h2>
+    {% if w.vocab_target %}<span class="badge">{{ vocab|length }}/{{ w.vocab_target }} cụm</span>{% endif %}
+  </div>
+  {% if w.vocab_target %}
+  <p class="muted">Đã nạp sẵn các cụm lõi. Mục tiêu tuần là <b>{{ w.vocab_target }} cụm</b> — tự nhặt thêm từ bài đọc buổi sáng và thêm vào đây.</p>
+  {% elif not vocab %}
+  <p class="muted">Tuần này không nạp từ mới — ôn lại các cụm chưa mastered ở <a href="{{ url_for('quiz') }}">Ôn tập</a>.</p>
+  {% endif %}
+  <ul class="clean">{% for v in vocab %}{{ vocab_item(v, url_for('week', n=w.week_number), allow_delete=True) }}{% endfor %}</ul>
+  {{ vocab_add_form(w.week_number, url_for('week', n=w.week_number)) }}
+</section>
+
+<section class="card" id="review">
+  <h2>📊 Chấm điểm Chủ Nhật</h2>
+  {% if review %}
+  <div class="card soft">
+    {% for s in SKILLS %}
+    <div class="score-row"><span>{{ SKILL_LABELS[s] }}</span>
+      <div class="progress"><i style="width:{{ review[s ~ '_score'] * 20 }}%"></i></div>
+      <output>{{ '%.1f' % review[s ~ '_score'] }}</output></div>
+    {% endfor %}
+    <p>Trung bình <b>{{ '%.2f' % review.average_score }}</b> · Yếu nhất: <b>{{ SKILL_LABELS[review.weakest_skill] }}</b>
+      {% if w.pass_score %}
+        {% set ok = (review.average_score >= w.pass_score) if w.test_type != 'final' else ([review.vocab_score, review.reading_score, review.writing_score, review.listening_score, review.speaking_score]|min >= w.pass_score) %}
+        · {% if ok %}<span class="badge completed">✔ Đạt mốc {{ '%.1f' % w.pass_score }}</span>{% else %}<span class="badge morning">✖ Chưa đạt mốc {{ '%.1f' % w.pass_score }}</span>{% endif %}
+      {% endif %}</p>
+    <p>🔀 {{ review.recommendation }}</p>
+    {% if review.notes %}<p class="muted">📝 {{ review.notes }}</p>{% endif %}
+  </div>
+  <p class="muted">Chấm lại sẽ ghi đè kết quả cũ.</p>
+  {% endif %}
+
+  <details {{ 'open' if not review }}>
+    <summary>{{ 'Chấm lại' if review else 'Chấm điểm 5 trụ cột (1.0 – 5.0)' }}</summary>
+    <form method="post" action="{{ url_for('week_review', n=w.week_number) }}" class="stack">
+      {{ csrf() }}
+      <div class="score-grid">
+      {% for s in SKILLS %}
+        {% set val = review[s ~ '_score'] if review else 3.0 %}
+        <div>
+          <div class="score-row">
+            <label for="sc-{{ s }}" style="margin:0">{{ SKILL_LABELS[s] }}</label>
+            <input type="range" id="sc-{{ s }}" name="{{ s }}" min="1" max="5" step="0.1" value="{{ val }}" data-out="out-{{ s }}">
+            <output id="out-{{ s }}">{{ '%.1f' % val }}</output>
+          </div>
+          {% if meta.rubric and meta.rubric[s] %}
+          <details><summary><small>Tiêu chí chấm {{ SKILL_LABELS[s] }}</small></summary>
+            <ul class="tasks"><li><b>1–2:</b> {{ meta.rubric[s][0] }}</li><li><b>3:</b> {{ meta.rubric[s][1] }}</li><li><b>4–5:</b> {{ meta.rubric[s][2] }}</li></ul>
+          </details>
+          {% endif %}
+        </div>
+      {% endfor %}
+      </div>
+      <label>Ghi chú (điểm mạnh/yếu, nhận xét từ AI…)</label>
+      <textarea name="notes">{{ review.notes if review and review.notes else '' }}</textarea>
+      <button class="btn primary block">Lưu điểm & nhận nhánh điều chỉnh</button>
+    </form>
+  </details>
+</section>
+
+{% if ai_prompt %}
+<section class="card">
+  <h2>🤖 Prompt chấm điểm bằng AI</h2>
+  <p class="muted">Copy, dán bài viết và transcript bài nói của bạn vào cuối, rồi gửi cho ChatGPT/Gemini/Claude. Lấy điểm AI chấm để nhập ở form trên.</p>
+  <textarea id="ai-prompt" rows="9" readonly>{{ ai_prompt }}</textarea>
+  <button class="btn small" type="button" data-copy="ai-prompt" style="margin-top:8px">📋 Copy prompt</button>
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>🕒 10 phiên học gần nhất</h2>
+  {% if logs %}
+  <ul class="clean">{% for lg in logs %}
+    <li><span class="badge {{ lg.session }}">{{ 'Sáng' if lg.session == 'morning' else 'Tối' }}</span>
+      {{ lg.log_date }} · {{ lg.minutes }}' {{ skill_tags(lg.skills) }}{% if lg.notes %}<br><small>{{ lg.notes }}</small>{% endif %}</li>
+  {% endfor %}</ul>
+  {% else %}<p class="muted">Chưa có phiên học nào cho tuần này.</p>{% endif %}
+</section>
+
+<details class="card">
+  <summary>⚙️ Đổi trạng thái tuần thủ công</summary>
+  <form method="post" action="{{ url_for('week_status', n=w.week_number) }}" class="row">
+    {{ csrf() }}
+    <select name="status" style="max-width:220px">
+      {% for st, lbl in STATUS_LABELS.items() %}<option value="{{ st }}" {{ 'selected' if st == w.status }}>{{ lbl }}</option>{% endfor %}
+    </select>
+    <button class="btn">Cập nhật</button>
+  </form>
+</details>
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% from "_macros.html" import log_form, vocab_item, skill_tags, test_badge, task_list, csrf, nav_tiles with context %}
+{% block title %}Hôm nay · English 52{% endblock %}
+{% block content %}
+<div class="spread">
+  <small>{{ weekday }}, {{ today.strftime('%d/%m/%Y') }}</small>
+  <a class="badge in_progress" href="{{ url_for('week', n=week.week_number) }}">Tuần {{ week.week_number }}/52</a>
+</div>
+<h1>{{ week.title }}</h1>
+<p class="muted"><span class="dash-phase">{{ week.phase }} · </span>{% if week.focus %}Trọng tâm: {{ week.focus }}{% endif %}</p>
+
+{{ nav_tiles(tiles, compact=True) }}
+
+{% if backup_reminder %}
+<div class="notice">💾 Đã hơn 7 ngày chưa tải bản sao lưu về máy. <a href="{{ url_for('backup') }}">Sao lưu ngay</a></div>
+{% endif %}
+
+{% if is_sunday %}
+<div class="callout" style="margin-bottom:14px">
+  <b>Hôm nay là Chủ Nhật</b> — làm bài test tuần rồi chấm điểm 5 trụ cột.<br>
+  🎯 {{ week.sunday_test }} {{ test_badge(week.test_type, week.pass_score) }}<br>
+  <a class="btn primary small" style="margin-top:8px" href="{{ url_for('week', n=week.week_number) }}#review">Chấm điểm tuần {{ week.week_number }}</a>
+</div>
+{% endif %}
+
+{% if last_review %}
+<div class="card soft">
+  <small>Nhánh điều chỉnh từ đánh giá tuần {{ last_review.week_number }} (yếu nhất: {{ SKILL_LABELS[last_review.weakest_skill] }})</small>
+  <p>🔀 {{ last_review.recommendation }}</p>
+</div>
+{% endif %}
+
+<div class="grid two">
+  {% for key, tasks in (('morning', morning_tasks), ('evening', evening_tasks)) %}
+  {% set sess = meta.session_structure[key] %}
+  <section class="card">
+    <div class="spread">
+      <h2>{{ '☀️' if key == 'morning' else '🌙' }} {{ sess.label }}</h2>
+      {% if key in done_sessions %}<span class="badge completed">✔ Đã học</span>{% else %}<span class="badge">{{ sess.duration }}</span>{% endif %}
+    </div>
+    {{ task_list(tasks, 'm' if key == 'morning' else 'e', week.week_number, checks, url_for('dashboard')) }}
+    <p class="row" style="margin:4px 0 6px">
+      {% if key == 'morning' %}<a class="btn small" href="{{ url_for('listening') }}">🎧 Ghi chú nghe{% if today_listening %} · {{ today_listening }} hôm nay{% endif %}</a>
+      {% else %}<a class="btn small" href="{{ url_for('speaking') }}">🎙️ Upload bài nói{% if today_recordings %} · {{ today_recordings }} hôm nay{% endif %}</a>{% endif %}
+    </p>
+    <details>
+      <summary>Cách làm từng bước</summary>
+      <ol>{% for st in sess.steps %}<li><span class="skill {{ st.skill }}">{{ SKILL_LABELS[st.skill] }}</span> {{ st.minutes }}' — {{ st.text }}</li>{% endfor %}</ol>
+    </details>
+    <details {{ 'open' if key not in done_sessions and ((key == 'morning' and now_hour < 14) or (key == 'evening' and now_hour >= 14)) }}>
+      <summary>✍️ Ghi nhận ca {{ 'sáng' if key == 'morning' else 'tối' }}</summary>
+      {{ log_form(key, SESSION_SKILLS[key], week.week_number, url_for('dashboard')) }}
+    </details>
+  </section>
+  {% endfor %}
+</div>
+
+{% if listening_todo %}
+<section class="card">
+  <div class="spread"><h2>🎧 Cần nghe</h2><a href="{{ url_for('listening', status='todo') }}">Tất cả</a></div>
+  <ul class="clean">
+  {% for n in listening_todo %}
+    <li class="row" style="flex-wrap:nowrap">
+      <form method="post" action="{{ url_for('listening_toggle', nid=n.id) }}">{{ csrf() }}<input type="hidden" name="next" value="{{ url_for('dashboard') }}"><button class="check" title="Đánh dấu đã nghe"></button></form>
+      <span>{% if n.url %}<a href="{{ n.url }}" target="_blank" rel="noopener noreferrer">{{ n.source }}</a>{% else %}{{ n.source }}{% endif %} <small>· T{{ n.week_number }}</small></span>
+    </li>
+  {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section class="card">
+  <div class="spread">
+    <h2>🔤 Cụm từ cần dùng hôm nay</h2>
+    <a href="{{ url_for('vocab', filter='unmastered') }}">Xem tất cả</a>
+  </div>
+  <p class="muted">Mỗi lần bạn dùng thật trong bài viết/bài nói, bấm <b>+1 dùng</b>. Đủ 3 lần → ★ mastered.
+    Tuần này: <b>{{ week_vocab_count }}/{{ week.vocab_target }}</b> cụm mục tiêu.</p>
+  {% if week.vocab_target %}<div class="progress" style="margin:6px 0 10px"><i style="width:{{ [100, (week_vocab_count * 100 // week.vocab_target)]|min }}%"></i></div>{% endif %}
+  {% if practice %}
+  <ul class="clean">{% for v in practice %}{{ vocab_item(v, url_for('dashboard'), show_week=True) }}{% endfor %}</ul>
+  {% else %}<p>🎉 Tất cả cụm đến tuần này đã mastered!</p>{% endif %}
+</section>
+
+<div class="kpis" style="margin-bottom:14px">
+  <div class="kpi"><b>🔥 {{ stats.streak }}</b><span>ngày liên tục</span></div>
+  <div class="kpi"><b>{{ stats.total_hours }}h</b><span>tổng thời gian</span></div>
+  <div class="kpi"><b>{{ stats.weeks_completed }}/52</b><span>tuần hoàn thành</span></div>
+  <div class="kpi"><b>★ {{ stats.vocab_mastered }}</b><span>cụm mastered / {{ stats.vocab_total }}</span></div>
+</div>
+
+<section class="card">
+  <div class="spread"><h2>📈 14 ngày gần nhất</h2><small>phút/ngày</small></div>
+  <div class="chart">
+    {% for d, m in chart %}
+    <div class="bar {{ 'zero' if not m }}" title="{{ d }}: {{ m }} phút">
+      <i style="height:{{ (m * 100 / max_minutes)|round(0, 'floor') }}%"></i>
+      <small>{{ d[8:] }}</small>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+{% if today_logs %}
+<section class="card">
+  <h2>Hôm nay đã học</h2>
+  <ul class="clean">
+  {% for lg in today_logs %}
+    <li class="spread"><span><span class="badge {{ lg.session }}">{{ 'Sáng' if lg.session == 'morning' else 'Tối' }}</span> {{ lg.minutes }} phút {{ skill_tags(lg.skills) }}</span>
+      {% if lg.notes %}<small>{{ lg.notes }}</small>{% endif %}</li>
+  {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

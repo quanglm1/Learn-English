@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, nav_tiles with context %}
+{% block title %}Tất cả màn hình{% endblock %}
+{% block content %}
+<h1>☰ Tất cả màn hình</h1>
+{{ nav_tiles(tiles) }}
+{% if auth_enabled %}
+<form method="post" action="{{ url_for('logout') }}">{{ csrf() }}<button class="btn small">⎋ Đăng xuất</button></form>
+{% endif %}
+{% endblock %}

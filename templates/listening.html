@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf with context %}
+{% block title %}Nghe · Ghi chú{% endblock %}
+{% block content %}
+<h1>🎧 Nghe</h1>
+<div class="mini-stats" style="margin-bottom:12px">
+  <span>Đã nghe <b>{{ totals[1] }}</b>/{{ totals[0] }} mục</span>
+  <span>Tổng <b>{{ totals[2] }}</b> phút</span>
+</div>
+
+<section class="card">
+  <h2>＋ Thêm mục nghe</h2>
+  <p class="muted">Gợi ý tuần {{ week.week_number }}: {{ listen_task }}</p>
+  <form method="post" action="{{ url_for('listening_add') }}" class="stack">
+    {{ csrf() }}<input type="hidden" name="next" value="{{ request.full_path }}">
+    <label>Nguồn (podcast, video, bài, đoạn shadowing…)</label>
+    <input type="text" name="source" required value="{{ listen_task.split(' (')[0] if listen_task else '' }}" placeholder="VD: Lenny's Podcast #212">
+    <label>Link (không bắt buộc)</label>
+    <input type="text" name="url" inputmode="url" placeholder="https://…">
+    <div class="form-row">
+      <div><label>Loại</label>
+        <select name="activity">{% for k, v in LISTEN_ACTIVITIES.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div>
+      <div><label>Số phút</label><input type="number" name="minutes" min="1" max="600" inputmode="numeric" placeholder="15"></div>
+    </div>
+    <div class="form-row">
+      <div><label>Tuần</label><input type="number" name="week" min="1" max="52" value="{{ week.week_number }}"></div>
+      <div><label>Ngày</label><input type="date" name="date" value="{{ today.isoformat() }}"></div>
+    </div>
+    <label>Ghi chú: ý chính, câu nghe chưa ra, lỗi khi chép chính tả…</label>
+    <textarea name="notes"></textarea>
+    <label>Cụm từ mới nghe được (mỗi dòng 1 cụm)</label>
+    <textarea name="new_phrases" rows="2"></textarea>
+    <div class="chips"><label><input type="checkbox" name="done" value="1" checked><span>✔ Đã nghe xong</span></label></div>
+    <button class="btn primary block">Lưu</button>
+  </form>
+  <p class="muted" style="margin-top:8px">Bỏ chọn “Đã nghe xong” để lưu thành <b>việc cần nghe</b> và đánh dấu sau.</p>
+</section>
+
+<form method="get" class="row" style="margin-bottom:12px">
+  <select name="w" style="max-width:160px"><option value="">Mọi tuần</option>
+    {% for i in range(1, 53) %}<option value="{{ i }}" {{ 'selected' if week_filter == i }}>Tuần {{ i }}</option>{% endfor %}</select>
+  <select name="status" style="max-width:160px">
+    <option value="">Tất cả</option>
+    <option value="todo" {{ 'selected' if status == 'todo' }}>Chưa nghe</option>
+    <option value="done" {{ 'selected' if status == 'done' }}>Đã nghe</option>
+  </select>
+  <button class="btn">Lọc</button>
+</form>
+
+<section class="card">
+  {% if rows %}
+  <ul class="clean">
+  {% for n in rows %}
+    <li class="{{ 'item-done' if n.done }}">
+      <div class="spread">
+        <div class="row" style="flex:1;min-width:0;flex-wrap:nowrap;align-items:flex-start">
+          <form method="post" action="{{ url_for('listening_toggle', nid=n.id) }}">
+            {{ csrf() }}<input type="hidden" name="next" value="{{ request.full_path }}">
+            <button class="check" style="{{ 'background:var(--ok);border-color:var(--ok)' if n.done }}" title="{{ 'Bỏ đánh dấu' if n.done else 'Đánh dấu đã nghe' }}">{{ '✔' if n.done }}</button>
+          </form>
+          <div style="min-width:0">
+            <b>{% if n.url %}<a href="{{ n.url }}" target="_blank" rel="noopener noreferrer">{{ n.source }}</a>{% else %}{{ n.source }}{% endif %}</b><br>
+            <small>{{ n.note_date }} · <a href="{{ url_for('week', n=n.week_number) }}">T{{ n.week_number }}</a> · {{ LISTEN_ACTIVITIES[n.activity] }}{% if n.minutes %} · {{ n.minutes }}'{% endif %}</small>
+            {% if n.notes %}<div style="white-space:pre-line">{{ n.notes }}</div>{% endif %}
+            {% if n.new_phrases %}<div class="example" style="white-space:pre-line">🔤 {{ n.new_phrases }}</div>{% endif %}
+          </div>
+        </div>
+      </div>
+      <details>
+        <summary><small>Sửa / xoá</small></summary>
+        <form method="post" action="{{ url_for('listening_update', nid=n.id) }}" class="stack">
+          {{ csrf() }}<input type="hidden" name="next" value="{{ request.full_path }}">
+          <input type="text" name="source" value="{{ n.source }}" required>
+          <input type="text" name="url" value="{{ n.url or '' }}" placeholder="https://…">
+          <div class="form-row">
+            <select name="activity">{% for k, v in LISTEN_ACTIVITIES.items() %}<option value="{{ k }}" {{ 'selected' if k == n.activity }}>{{ v }}</option>{% endfor %}</select>
+            <input type="number" name="minutes" min="1" value="{{ n.minutes or '' }}" placeholder="phút">
+          </div>
+          <textarea name="notes" placeholder="Ghi chú">{{ n.notes or '' }}</textarea>
+          <textarea name="new_phrases" rows="2" placeholder="Cụm từ mới">{{ n.new_phrases or '' }}</textarea>
+          <button class="btn small">Lưu thay đổi</button>
+        </form>
+        <form method="post" action="{{ url_for('listening_delete', nid=n.id) }}" onsubmit="return confirm('Xoá mục này?')" style="margin-top:6px">
+          {{ csrf() }}<input type="hidden" name="next" value="{{ request.full_path }}">
+          <button class="btn small danger">Xoá</button>
+        </form>
+      </details>
+    </li>
+  {% endfor %}
+  </ul>
+  {% else %}<p class="muted">Chưa có mục nghe nào.</p>{% endif %}
+</section>
+{% endblock %}

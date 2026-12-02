@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, log_form, skill_tags with context %}
+{% block title %}Nhật ký học{% endblock %}
+{% block content %}
+<h1>📒 Nhật ký học</h1>
+<section class="card">
+  <details>
+    <summary>＋ Ghi phiên học (kể cả ngày đã qua)</summary>
+    {{ log_form(None, [], current_week, url_for('logs'), minutes=40, show_date=True) }}
+  </details>
+</section>
+
+<section class="card">
+  {% if logs %}
+  {% set ns = namespace(day=None) %}
+  <ul class="clean">
+  {% for lg in logs %}
+    {% if lg.log_date != ns.day %}{% set ns.day = lg.log_date %}<li><b>{{ lg.log_date }}</b></li>{% endif %}
+    <li class="spread">
+      <div style="flex:1;min-width:0">
+        <span class="badge {{ lg.session }}">{{ 'Sáng' if lg.session == 'morning' else 'Tối' }}</span>
+        <a href="{{ url_for('week', n=lg.week_number) }}" class="badge">T{{ lg.week_number }}</a>
+        {{ lg.minutes }}' {{ skill_tags(lg.skills) }}
+        {% if lg.notes %}<br><small>{{ lg.notes }}</small>{% endif %}
+      </div>
+      <form method="post" action="{{ url_for('delete_log', log_id=lg.id) }}" onsubmit="return confirm('Xoá phiên học này?')">
+        {{ csrf() }}<input type="hidden" name="next" value="{{ url_for('logs') }}">
+        <button class="btn small danger" title="Xoá">✕</button>
+      </form>
+    </li>
+  {% endfor %}
+  </ul>
+  {% else %}<p class="muted">Chưa có phiên học nào. Bắt đầu từ trang <a href="{{ url_for('dashboard') }}">Hôm nay</a>.</p>{% endif %}
+</section>
+{% endblock %}

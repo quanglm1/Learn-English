@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Cần cấu hình{% endblock %}
+{% block content %}
+{% if sync_error %}
+<div class="card">
+  <h1>☁️ Cần cấu hình Backblaze B2</h1>
+  <p>{{ sync_error }}.</p>
+  <p>Vào Render → service → <b>Environment</b>, điền đủ 4 biến <code>B2_KEY_ID</code>, <code>B2_APP_KEY</code>, <code>B2_BUCKET</code>, <code>B2_ENDPOINT</code> (xem DEPLOY.md). Khi chạy gói Free, database được lưu trên B2 nên bắt buộc phải có.</p>
+</div>
+{% else %}
+<div class="card">
+  <h1>🔒 Cần đặt mật khẩu</h1>
+  <p>App đang chạy trên Internet nhưng chưa có mật khẩu. Vào Render → service → <b>Environment</b>, thêm biến <code>APP_PASSWORD</code> rồi lưu (Render sẽ tự khởi động lại).</p>
+</div>
+{% endif %}
+{% endblock %}
