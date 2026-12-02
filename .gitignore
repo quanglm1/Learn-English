@@ -1,0 +1,4 @@
+data/study_tracker.db
+data/*.db-journal
+__pycache__/
+*.pyc
