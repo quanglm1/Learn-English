@@ -136,11 +136,15 @@ class DBSync:
         return True
 
 
-def from_env(db_path: Path) -> Optional[DBSync]:
+def from_env(db_path: Path, store=None) -> Optional[DBSync]:
     if os.environ.get("DB_SYNC", "").lower() != "b2":
         return None
     import storage
-    store = storage.from_env(db_path.parent / "uploads")
-    if store.kind != "b2":
-        raise SyncError("DB_SYNC=b2 nhưng chưa cấu hình đủ B2_KEY_ID, B2_APP_KEY, B2_BUCKET, B2_ENDPOINT")
+    try:
+        store = store if store is not None else storage.from_env(db_path.parent / "uploads")
+        if store.kind != "b2":
+            raise SyncError("DB_SYNC=b2 nhưng chưa khai báo đủ B2_KEY_ID, B2_APP_KEY, B2_BUCKET")
+        store.check()
+    except storage.B2ConfigError as exc:
+        raise SyncError(str(exc)) from exc
     return DBSync(store.client, store.bucket, db_path, key=os.environ.get("B2_DB_KEY", "db/study_tracker.db"))

@@ -81,7 +81,8 @@ Khai báo trên Render → Environment. Mẫu đầy đủ: [`.env.example`](.en
 | `APP_PASSWORD` | (trống) | Mật khẩu đăng nhập. Bắt buộc khi chạy trên Render |
 | `SECRET_KEY` | ngẫu nhiên | Khoá ký cookie phiên đăng nhập |
 | `TZ` | hệ thống | Múi giờ tính "hôm nay", ví dụ `Asia/Ho_Chi_Minh` |
-| `B2_KEY_ID`, `B2_APP_KEY`, `B2_BUCKET`, `B2_ENDPOINT` | (trống) | Backblaze B2 cho file ghi âm. Trống → lưu ở `UPLOAD_DIR` |
+| `B2_KEY_ID`, `B2_APP_KEY`, `B2_BUCKET` | (trống) | Backblaze B2 cho DB và file ghi âm. Trống → lưu ở `UPLOAD_DIR` |
+| `B2_ENDPOINT` | tự tìm | Endpoint S3 dạng `s3.<region>.backblazeb2.com`. Bỏ trống hoặc sai → app tự lấy đúng từ key |
 | `DB_SYNC` | (trống) | `b2` = tải DB từ B2 khi khởi động, đẩy lên sau mỗi lần ghi |
 | `B2_DB_KEY` | `db/study_tracker.db` | Tên object của DB trên B2 |
 | `B2_CDN_URL` | (trống) | URL công khai/CDN của bucket public. Trống → dùng link có chữ ký hạn 1 giờ |

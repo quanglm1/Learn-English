@@ -6,7 +6,7 @@
 # Muốn dùng ổ đĩa bền vững thay thế: xem "Phương án B" trong DEPLOY.md.
 services:
   - type: web
-    name: english-52-week-tracker
+    name: tom-learning-english
     runtime: python
     plan: free
     region: singapore
@@ -35,5 +35,5 @@ services:
         sync: false
       - key: B2_BUCKET
         sync: false
-      - key: B2_ENDPOINT
-        sync: false
+      # B2_ENDPOINT không bắt buộc: bỏ trống thì app tự hỏi Backblaze endpoint đúng của key.
+      # Nếu khai báo: dạng s3.<region>.backblazeb2.com (dòng "Endpoint" trên thẻ bucket).

@@ -7,21 +7,71 @@ a CDN such as Cloudflare) or short-lived presigned URLs (private bucket, recomme
 Environment variables:
     B2_KEY_ID, B2_APP_KEY   Application key (Backblaze → Application Keys)
     B2_BUCKET               Bucket name
-    B2_ENDPOINT             S3 endpoint shown on the bucket page, e.g. https://s3.us-west-004.backblazeb2.com
+    B2_ENDPOINT             Optional. S3 endpoint of the bucket, e.g. s3.us-west-004.backblazeb2.com.
+                            Left empty (or wrong), it is discovered from the key via b2_authorize_account.
     B2_CDN_URL              Optional public base URL, e.g. https://audio.example.com  (object key is appended)
     B2_PREFIX               Optional key prefix (default "recordings/")
     UPLOAD_DIR              Local fallback folder (default: <db folder>/uploads)
 """
 from __future__ import annotations
 
+import base64
+import json
+import logging
 import os
 import re
 import shutil
+import urllib.error
+import urllib.request
 import uuid
 from datetime import datetime
 from pathlib import Path
 from typing import BinaryIO, Optional
 from urllib.parse import quote
+
+log = logging.getLogger("storage")
+
+B2_AUTH_URL = "https://api.backblazeb2.com/b2api/v3/b2_authorize_account"
+S3_ENDPOINT_RE = re.compile(r"^https://s3\.[a-z0-9-]+\.backblazeb2\.com$")
+REDIRECT_CODES = {"301", "302", "307", "PermanentRedirect", "TemporaryRedirect", "AuthorizationHeaderMalformed"}
+
+
+class B2ConfigError(RuntimeError):
+    """Misconfiguration the user must fix (shown on the setup page)."""
+
+
+def normalize_endpoint(raw: str) -> str:
+    """'s3.us-west-004.backblazeb2.com/', 'https://…/bucket' -> 'https://s3.us-west-004.backblazeb2.com'."""
+    raw = (raw or "").strip()
+    if not raw:
+        return ""
+    if not raw.startswith(("http://", "https://")):
+        raw = "https://" + raw
+    m = re.match(r"^(https?://[^/]+)", raw)
+    return m.group(1).lower() if m else ""
+
+
+def discover_b2_endpoint(key_id: str, app_key: str, timeout: int = 15) -> dict:
+    """Ask Backblaze which S3 endpoint (and buckets) this application key belongs to."""
+    token = base64.b64encode(f"{key_id}:{app_key}".encode()).decode()
+    req = urllib.request.Request(B2_AUTH_URL, headers={"Authorization": f"Basic {token}"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as res:
+            data = json.loads(res.read().decode())
+    except urllib.error.HTTPError as exc:
+        if exc.code in (400, 401, 403):
+            raise B2ConfigError("B2_KEY_ID hoặc B2_APP_KEY không đúng (Backblaze từ chối đăng nhập)") from exc
+        raise
+    api = data.get("apiInfo", {}).get("storageApi", {}) if "apiInfo" in data else data
+    endpoint = api.get("s3ApiUrl") or data.get("s3ApiUrl")
+    if not endpoint:
+        raise B2ConfigError("Không lấy được S3 endpoint từ Backblaze")
+    allowed = api.get("allowed") or data.get("allowed") or {}
+    buckets = [b.get("name") for b in allowed.get("buckets") or [] if b.get("name")]
+    if not buckets and allowed.get("bucketName"):
+        buckets = [allowed["bucketName"]]
+    return {"endpoint": normalize_endpoint(endpoint), "buckets": buckets}
+
 
 ALLOWED_EXT = {".mp3", ".m4a", ".aac", ".wav", ".ogg", ".oga", ".opus", ".webm", ".flac", ".mp4", ".amr", ".3gp"}
 CONTENT_TYPES = {
@@ -76,24 +126,63 @@ class LocalStorage:
 class B2Storage:
     kind = "b2"
 
-    def __init__(self, key_id: str, app_key: str, bucket: str, endpoint: str,
+    def __init__(self, key_id: str, app_key: str, bucket: str, endpoint: str = "",
                  cdn_url: str = "", prefix: str = "recordings/"):
-        import boto3
-        from botocore.config import Config
-
-        endpoint = endpoint if endpoint.startswith("http") else f"https://{endpoint}"
-        m = re.search(r"s3\.([a-z0-9-]+)\.backblazeb2\.com", endpoint)
-        region = m.group(1) if m else os.environ.get("B2_REGION", "us-east-1")
+        self.key_id, self.app_key = key_id, app_key
         self.bucket = bucket
         self.cdn_url = cdn_url.rstrip("/")
         self.prefix = prefix
+        endpoint = normalize_endpoint(endpoint)
+        if endpoint.startswith("https://") and not S3_ENDPOINT_RE.match(endpoint):
+            log.warning("B2_ENDPOINT %s is not an S3 endpoint (s3.<region>.backblazeb2.com); discovering", endpoint)
+            endpoint = ""
+        if not endpoint:
+            endpoint = discover_b2_endpoint(key_id, app_key)["endpoint"]
+        self._connect(endpoint)
+
+    def _connect(self, endpoint: str) -> None:
+        import boto3
+        from botocore.config import Config
+
+        m = re.search(r"s3\.([a-z0-9-]+)\.backblazeb2\.com", endpoint)
+        region = m.group(1) if m else os.environ.get("B2_REGION", "us-east-1")
+        self.endpoint = endpoint
         self.client = boto3.client(
             "s3", endpoint_url=endpoint, region_name=region,
-            aws_access_key_id=key_id, aws_secret_access_key=app_key,
+            aws_access_key_id=self.key_id, aws_secret_access_key=self.app_key,
             # B2 does not accept the newer default checksum headers of boto3.
             config=Config(signature_version="s3v4", request_checksum_calculation="when_required",
                           response_checksum_validation="when_required"),
         )
+
+    def check(self) -> None:
+        """Verify endpoint, key and bucket; fix a wrong endpoint automatically."""
+        from botocore.exceptions import ClientError, EndpointConnectionError
+
+        for attempt in (1, 2):
+            try:
+                self.client.head_bucket(Bucket=self.bucket)
+                return
+            except ClientError as exc:
+                code = str(exc.response.get("Error", {}).get("Code", ""))
+                status = str(exc.response.get("ResponseMetadata", {}).get("HTTPStatusCode", ""))
+                if attempt == 1 and (code in REDIRECT_CODES or status in REDIRECT_CODES):
+                    info = discover_b2_endpoint(self.key_id, self.app_key)
+                    if info["endpoint"] != self.endpoint:
+                        log.warning("B2_ENDPOINT %s does not match this key's region; using %s. "
+                                    "Update B2_ENDPOINT on Render to remove this warning.",
+                                    self.endpoint, info["endpoint"])
+                        self._connect(info["endpoint"])
+                        continue
+                if code in ("404", "NoSuchBucket", "NotFound") or status == "404":
+                    raise B2ConfigError(f"Không tìm thấy bucket '{self.bucket}' — kiểm tra B2_BUCKET") from exc
+                if code in ("403", "AccessDenied", "InvalidAccessKeyId", "SignatureDoesNotMatch") or status == "403":
+                    raise B2ConfigError("Key B2 không có quyền trên bucket này (cần Read and Write "
+                                        f"cho bucket '{self.bucket}'), hoặc sai B2_KEY_ID/B2_APP_KEY") from exc
+                raise B2ConfigError(f"Lỗi B2 ({code or status}) khi kiểm tra bucket '{self.bucket}' "
+                                    f"tại {self.endpoint}") from exc
+            except EndpointConnectionError as exc:
+                raise B2ConfigError(f"Không kết nối được tới {self.endpoint}") from exc
 
     def save(self, fileobj: BinaryIO, key: str, content_type: str) -> int:
         fileobj.seek(0, os.SEEK_END)
@@ -113,9 +202,11 @@ class B2Storage:
 
 
 def from_env(default_local_root: Path):
-    key_id, app_key = os.environ.get("B2_KEY_ID"), os.environ.get("B2_APP_KEY")
-    bucket, endpoint = os.environ.get("B2_BUCKET"), os.environ.get("B2_ENDPOINT")
-    if key_id and app_key and bucket and endpoint:
+    key_id = (os.environ.get("B2_KEY_ID") or "").strip()
+    app_key = (os.environ.get("B2_APP_KEY") or "").strip()
+    bucket = (os.environ.get("B2_BUCKET") or "").strip()
+    endpoint = os.environ.get("B2_ENDPOINT") or ""
+    if key_id and app_key and bucket:
         return B2Storage(key_id, app_key, bucket, endpoint,
                          cdn_url=os.environ.get("B2_CDN_URL", ""),
                          prefix=os.environ.get("B2_PREFIX", "recordings/"))

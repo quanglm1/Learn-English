@@ -10,6 +10,7 @@ Environment variables:
 from __future__ import annotations
 
 import hmac
+import logging
 import os
 import random
 import secrets
@@ -45,21 +46,46 @@ app.config.update(
     SESSION_COOKIE_SECURE=ON_RENDER,
     MAX_CONTENT_LENGTH=int(os.environ.get("MAX_UPLOAD_MB", "100")) * 1024 * 1024,
 )
-STORAGE = storage.from_env(db.DB_PATH.parent / "uploads")
+STORAGE_ERROR = None
+try:
+    STORAGE = storage.from_env(db.DB_PATH.parent / "uploads")
+except Exception as exc:  # noqa: BLE001 - bad B2 settings must not crash the app
+    logging.getLogger("app").exception("B2 storage init failed")
+    STORAGE = storage.LocalStorage(Path(os.environ.get("UPLOAD_DIR") or db.DB_PATH.parent / "uploads"))
+    STORAGE_ERROR = str(exc) if isinstance(exc, storage.B2ConfigError) else f"{exc.__class__.__name__}: {exc}"
 
 # Optional: keep the SQLite file in Backblaze B2 (for hosts whose disk is wiped, e.g. Render Free).
+# If anything goes wrong here the app does NOT run on a fresh local DB: every page shows the
+# setup screen (and /healthz fails), so an empty database can never overwrite the one in B2.
 SYNC_ERROR = None
+_boot = None
 try:
-    SYNC = dbsync.from_env(db.DB_PATH)
-except dbsync.SyncError as exc:
-    SYNC, SYNC_ERROR = None, str(exc)
-_pulled = SYNC.pull() if SYNC else False  # network errors abort startup on purpose
-
-# Create the database (and seed the syllabus) once at startup if it does not exist yet.
-_boot = db.open_db()
-if SYNC and not _pulled:
-    SYNC.push(_boot)  # first run: put the fresh database in B2
-_boot.close()
+    if STORAGE_ERROR and os.environ.get("DB_SYNC"):
+        raise dbsync.SyncError(STORAGE_ERROR)
+    SYNC = dbsync.from_env(db.DB_PATH, store=STORAGE)
+    _pulled = SYNC.pull() if SYNC else False
+    # Create the database (and seed the syllabus) once at startup if it does not exist yet.
+    _boot = db.open_db()
+    if SYNC and not _pulled:
+        SYNC.push(_boot)  # first run: put the fresh database in B2
+except Exception as exc:  # noqa: BLE001 - shown to the user on the setup page
+    if not os.environ.get("DB_SYNC"):
+        raise
+    logging.getLogger("app").exception("B2 database sync failed at startup")
+    SYNC, SYNC_ERROR = None, (str(exc) if isinstance(exc, dbsync.SyncError)
+                              else f"Lỗi đồng bộ B2 khi khởi động: {exc.__class__.__name__}: {exc}")
+finally:
+    if _boot is not None:
+        _boot.close()
+if SYNC_ERROR:
+    logging.getLogger("app").error("STARTUP BLOCKED: %s", SYNC_ERROR)
+if STORAGE.kind == "b2" and not SYNC and not SYNC_ERROR:
+    try:
+        STORAGE.check()
+    except Exception as exc:  # noqa: BLE001
+        STORAGE_ERROR = str(exc)
+if STORAGE_ERROR and not SYNC_ERROR:
+    SYNC_ERROR = STORAGE_ERROR
 
 
 # --------------------------------------------------------------------------- request lifecycle
@@ -171,6 +197,8 @@ def logout():
 
 @app.get("/healthz")
 def healthz():
+    if SYNC_ERROR:
+        return {"ok": False, "error": SYNC_ERROR}, 503
     get_db().execute("SELECT 1").fetchone()
     return {"ok": True}
 

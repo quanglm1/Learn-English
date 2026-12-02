@@ -37,7 +37,7 @@ Code ở repo `quanglm1/learn-english`, nhánh `ccr-2bff8d8f-df507v`. Merge vào
    - *Bucket Unique Name*: ví dụ `quang-english-tracker` (phải duy nhất trên toàn B2).
    - *Files in Bucket are*: **Private**.
    - Các mục khác để mặc định → **Create a Bucket**.
-3. Ghi lại dòng **Endpoint** của bucket, ví dụ `s3.us-west-004.backblazeb2.com`.
+3. *(Không bắt buộc)* Dòng **Endpoint** trên thẻ bucket, ví dụ `s3.us-west-004.backblazeb2.com`. App **tự tìm endpoint đúng** từ key nên bạn có thể bỏ trống `B2_ENDPOINT`.
 4. **Application Keys → Add a New Application Key**:
    - *Name*: `english-tracker`.
    - *Allow access to Bucket(s)*: chọn bucket vừa tạo.
@@ -50,7 +50,7 @@ Code ở repo `quanglm1/learn-english`, nhánh `ccr-2bff8d8f-df507v`. Merge vào
 | `B2_KEY_ID` | keyID |
 | `B2_APP_KEY` | applicationKey |
 | `B2_BUCKET` | tên bucket |
-| `B2_ENDPOINT` | Endpoint, ví dụ `s3.us-west-004.backblazeb2.com` |
+| `B2_ENDPOINT` | *(tuỳ chọn)* Endpoint, ví dụ `s3.us-west-004.backblazeb2.com` — bỏ trống để app tự tìm |
 
 ## Biến môi trường cần khai báo trên Render
 
@@ -65,22 +65,35 @@ Mọi cấu hình (kể cả B2) đều đọc từ **biến môi trường**, k
 | `B2_KEY_ID` | ✔ | keyID |
 | `B2_APP_KEY` | ✔ | applicationKey |
 | `B2_BUCKET` | ✔ | tên bucket |
-| `B2_ENDPOINT` | ✔ | ví dụ `s3.us-west-004.backblazeb2.com` |
+| `B2_ENDPOINT` | | Bỏ trống = tự tìm. Nếu điền: `s3.<region>.backblazeb2.com` |
 | `B2_CDN_URL` | | URL CDN/public nếu bucket public |
 | `MAX_UPLOAD_MB` | | mặc định `100` |
 | `PYTHON_VERSION` | | `3.12.8` |
 
 Dùng Blueprint thì Render hỏi `APP_PASSWORD` và 4 biến `B2_*` ngay lúc tạo; các biến khác đã có sẵn trong `render.yaml`. Sửa biến sau này: Environment → sửa → **Save Changes** (Render tự khởi động lại).
 
+## Đổi tên service thành `tom-learning-english`
+
+`render.yaml` đã đặt tên service là `tom-learning-english`.
+
+- **Service đã tạo trước đó (tên cũ `english-52-week-tracker`):**
+  1. Render → service → **Settings → Name**, đổi thành `tom-learning-english` → Save. Làm bước này **trước khi** Blueprint đồng bộ, nếu không Render sẽ tạo thêm một service mới.
+  2. URL `.onrender.com` được cố định lúc tạo service, nên đổi tên **không đổi URL**.
+- **Muốn URL là `tom-learning-english.onrender.com`** (nếu tên này còn trống):
+  1. Xoá service cũ (*Settings → Delete Web Service*) và Blueprint cũ.
+  2. Tạo lại Blueprint từ nhánh `main`.
+
+  Dữ liệu nằm trên B2 nên không mất: service mới tự tải DB về.
+
 ## Bước 2 — Tạo service trên Render (gói Free)
 
 1. Đăng nhập <https://render.com> bằng GitHub.
 2. Dashboard → **New + → Blueprint** → **Connect GitHub**, cấp quyền repo `quanglm1/learn-english` → chọn repo và nhánh.
-3. Render đọc `render.yaml` và hiện web service `english-52-week-tracker` (**Free**, Singapore). Điền các biến:
+3. Render đọc `render.yaml` và hiện web service `tom-learning-english` (**Free**, Singapore). Điền các biến:
    - `APP_PASSWORD`: mật khẩu đăng nhập app (≥ 12 ký tự).
-   - `B2_KEY_ID`, `B2_APP_KEY`, `B2_BUCKET`, `B2_ENDPOINT`: lấy từ Bước 1.
+   - `B2_KEY_ID`, `B2_APP_KEY`, `B2_BUCKET`: lấy từ Bước 1. `B2_ENDPOINT` có thể bỏ trống.
 4. Bấm **Apply / Deploy Blueprint**. Theo dõi ở tab **Logs**: lần đầu sẽ có dòng `no remote database … starting fresh`; các lần sau là `pulled database from B2`.
-5. Mở URL `https://english-52-week-tracker-xxxx.onrender.com` rồi đăng nhập.
+5. Mở URL `https://tom-learning-english-xxxx.onrender.com` rồi đăng nhập.
 
 <details><summary>Tạo thủ công (không dùng Blueprint)</summary>
 
@@ -132,13 +145,28 @@ Nếu muốn không bị ngủ và không phụ thuộc B2 cho database, sửa `
 
 Có thể giữ `DB_SYNC=b2` cùng với disk để có thêm bản sao trên B2.
 
+## B2 endpoint là gì?
+
+Endpoint là địa chỉ máy chủ S3 của **vùng (region)** chứa bucket, dạng `s3.<region>.backblazeb2.com`, ví dụ `s3.us-west-004.backblazeb2.com` hoặc `s3.eu-central-003.backblazeb2.com`. Xem ở *Buckets* → thẻ bucket → dòng **Endpoint**.
+
+Không dùng các địa chỉ sau làm endpoint:
+- `f004.backblazeb2.com` (Friendly URL, chỉ dùng để tải file)
+- `api.backblazeb2.com` (API riêng của B2)
+- endpoint của vùng khác
+
+Dùng sai thì Backblaze trả `302 Found` (lỗi `ClientError (302) … PutObject: Found`). Bản hiện tại tự xử lý việc này:
+- **Bỏ trống `B2_ENDPOINT`:** app gọi `b2_authorize_account` bằng key để lấy endpoint đúng.
+- **Endpoint sai vùng hoặc không phải dạng `s3.…`:** app tự đổi sang endpoint đúng và ghi cảnh báo trong Logs.
+
 ## Xử lý sự cố
 
 | Hiện tượng | Nguyên nhân / cách xử lý |
 |---|---|
 | Trang “🔒 Cần đặt mật khẩu” | Chưa đặt `APP_PASSWORD` |
 | Trang “☁️ Cần cấu hình Backblaze B2” | `DB_SYNC=b2` nhưng thiếu một trong 4 biến `B2_*` |
-| Deploy lỗi, log có `EndpointConnectionError` / `AccessDenied` lúc khởi động | Sai `B2_ENDPOINT` hoặc key, hoặc key không có quyền Read and Write trên bucket. App cố ý dừng để không tạo DB rỗng |
+| Trang “☁️ Cần cấu hình Backblaze B2” kèm lý do (sai key, không thấy bucket, key thiếu quyền…) | Sửa biến tương ứng trong Environment → Save. App chặn mọi thao tác ghi cho tới khi B2 hoạt động, nên không có DB rỗng đè dữ liệu |
+| Log có `ClientError (302) … Found` | Endpoint sai vùng (bản cũ). Cập nhật code mới nhất hoặc xoá `B2_ENDPOINT` |
+| Deploy báo health check thất bại | `/healthz` trả 503 khi cấu hình B2 lỗi; xem dòng `STARTUP BLOCKED:` trong Logs |
 | Cảnh báo “Đã lưu nhưng chưa đồng bộ được lên B2” | B2 tạm lỗi; app tự thử lại ở lần truy cập sau. Có thể bấm **Đồng bộ ngay** ở trang Sao lưu |
 | Mở app lâu (30–60 giây) | Service Free đang thức dậy sau khi ngủ — bình thường |
 | Upload báo “File quá lớn” | Tăng `MAX_UPLOAD_MB` hoặc nén file |
