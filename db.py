@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sqlite3
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -88,7 +89,55 @@ CREATE TABLE IF NOT EXISTS weekly_reviews (
     notes              TEXT,
     created_at         TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
 );
+
+CREATE TABLE IF NOT EXISTS recordings (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    week_number     INTEGER NOT NULL REFERENCES weeks(week_number) ON DELETE CASCADE,
+    rec_date        TEXT NOT NULL CHECK (rec_date GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+    topic           TEXT,
+    storage         TEXT NOT NULL CHECK (storage IN ('local', 'b2')),
+    storage_key     TEXT NOT NULL UNIQUE,
+    filename        TEXT,
+    content_type    TEXT,
+    size_bytes      INTEGER CHECK (size_bytes IS NULL OR size_bytes >= 0),
+    duration_sec    INTEGER CHECK (duration_sec IS NULL OR duration_sec >= 0),
+    transcript      TEXT,
+    notes           TEXT,
+    otter_accuracy  INTEGER CHECK (otter_accuracy IS NULL OR otter_accuracy BETWEEN 0 AND 100),
+    self_score      REAL CHECK (self_score IS NULL OR self_score BETWEEN 1.0 AND 5.0),
+    created_at      TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+);
+CREATE INDEX IF NOT EXISTS idx_recordings_week ON recordings(week_number);
+
+CREATE TABLE IF NOT EXISTS listening_notes (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    week_number  INTEGER NOT NULL REFERENCES weeks(week_number) ON DELETE CASCADE,
+    note_date    TEXT NOT NULL CHECK (note_date GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+    source       TEXT NOT NULL CHECK (length(trim(source)) > 0),
+    url          TEXT,
+    minutes      INTEGER CHECK (minutes IS NULL OR minutes > 0),
+    activity     TEXT NOT NULL DEFAULT 'listen'
+                 CHECK (activity IN ('listen', 'dictation', 'shadowing', 'podcast', 'video', 'meeting')),
+    notes        TEXT,
+    new_phrases  TEXT,
+    done         INTEGER NOT NULL DEFAULT 0 CHECK (done IN (0, 1)),
+    done_at      TEXT,
+    created_at   TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+);
+CREATE INDEX IF NOT EXISTS idx_listening_week ON listening_notes(week_number);
+
+CREATE TABLE IF NOT EXISTS task_checks (
+    week_number  INTEGER NOT NULL REFERENCES weeks(week_number) ON DELETE CASCADE,
+    task_key     TEXT NOT NULL CHECK (length(task_key) BETWEEN 1 AND 20),
+    done_at      TEXT NOT NULL,
+    PRIMARY KEY (week_number, task_key)
+);
 """
+
+LISTEN_ACTIVITIES = {
+    "listen": "Nghe hiểu", "dictation": "Nghe chép chính tả", "shadowing": "Shadowing",
+    "podcast": "Podcast", "video": "Video", "meeting": "Họp/phỏng vấn thật",
+}
 
 BRANCHES: Dict[str, str] = {
     "D": "Branch D - Scale Up: Tăng độ khó — luyện phản xạ khi bị ngắt lời, trả lời câu hỏi "
@@ -749,4 +798,177 @@ def export_json(conn: sqlite3.Connection) -> Dict[str, Any]:
         "daily_logs": rows("SELECT * FROM daily_logs ORDER BY log_date, id"),
         "vocabulary": rows("SELECT * FROM vocabulary ORDER BY id"),
         "weekly_reviews": rows("SELECT * FROM weekly_reviews ORDER BY week_number"),
+        "recordings": rows("SELECT * FROM recordings ORDER BY id"),
+        "listening_notes": rows("SELECT * FROM listening_notes ORDER BY id"),
+        "task_checks": rows("SELECT * FROM task_checks ORDER BY week_number, task_key"),
     }
+
+
+# --------------------------------------------------------------------------- weekly task checklist
+def get_task_checks(conn: sqlite3.Connection, week: int) -> Dict[str, str]:
+    return {r["task_key"]: r["done_at"] for r in conn.execute(
+        "SELECT task_key, done_at FROM task_checks WHERE week_number=?", (_validate_week(week),))}
+
+
+def toggle_task(conn: sqlite3.Connection, week: int, task_key: str) -> bool:
+    """Flip a task's done state. Returns the new state."""
+    week = _validate_week(week)
+    if not re.fullmatch(r"[a-z]+[0-9]{0,2}", task_key or ""):
+        raise ValueError("Mã bài tập không hợp lệ")
+    with conn:
+        cur = conn.execute("DELETE FROM task_checks WHERE week_number=? AND task_key=?", (week, task_key))
+        if cur.rowcount:
+            return False
+        conn.execute("INSERT INTO task_checks (week_number, task_key, done_at) VALUES (?, ?, ?)",
+                     (week, task_key, _now()))
+        return True
+
+
+# --------------------------------------------------------------------------- listening notes
+def _opt_int(v: Any) -> Optional[int]:
+    if v is None or str(v).strip() == "":
+        return None
+    return int(v)
+
+
+def add_listening_note(
+    conn: sqlite3.Connection, source: str, week: Optional[int] = None, note_date: Optional[str] = None,
+    url: Optional[str] = None, minutes: Any = None, activity: str = "listen", notes: Optional[str] = None,
+    new_phrases: Optional[str] = None, done: bool = False,
+) -> int:
+    source = (source or "").strip()
+    if not source:
+        raise ValueError("Cần nhập nguồn nghe (tên podcast/video/bài)")
+    if activity not in LISTEN_ACTIVITIES:
+        raise ValueError(f"Loại hoạt động không hợp lệ: {activity}")
+    if url and not re.match(r"^https?://", url.strip()):
+        raise ValueError("Link phải bắt đầu bằng http:// hoặc https://")
+    minutes_i = _opt_int(minutes)
+    if minutes_i is not None and minutes_i <= 0:
+        raise ValueError("Số phút phải > 0")
+    week = _validate_week(week) if week is not None else get_current_week_number(conn)
+    note_date = _validate_date(note_date) if note_date else _today()
+    with conn:
+        cur = conn.execute(
+            """INSERT INTO listening_notes (week_number, note_date, source, url, minutes, activity,
+                                           notes, new_phrases, done, done_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            (week, note_date, source, (url or "").strip() or None, minutes_i, activity,
+             notes, new_phrases, 1 if done else 0, _now() if done else None),
+        )
+    return int(cur.lastrowid)
+
+
+def update_listening_note(conn: sqlite3.Connection, note_id: int, **fields: Any) -> None:
+    allowed = {"source", "url", "minutes", "activity", "notes", "new_phrases", "note_date"}
+    sets, params = [], []
+    for k, v in fields.items():
+        if k not in allowed:
+            continue
+        if k == "activity" and v not in LISTEN_ACTIVITIES:
+            raise ValueError("Loại hoạt động không hợp lệ")
+        if k == "minutes":
+            v = _opt_int(v)
+        if k == "note_date":
+            v = _validate_date(v)
+        if k == "url" and v and not re.match(r"^https?://", v.strip()):
+            raise ValueError("Link phải bắt đầu bằng http:// hoặc https://")
+        sets.append(f"{k}=?")
+        params.append(v if v != "" else None)
+    if not sets:
+        return
+    with conn:
+        conn.execute(f"UPDATE listening_notes SET {', '.join(sets)} WHERE id=?", (*params, int(note_id)))
+
+
+def toggle_listening_done(conn: sqlite3.Connection, note_id: int) -> bool:
+    with conn:
+        conn.execute(
+            """UPDATE listening_notes SET done = 1 - done,
+                   done_at = CASE WHEN done = 0 THEN ? ELSE NULL END WHERE id=?""",
+            (_now(), int(note_id)))
+    row = conn.execute("SELECT done FROM listening_notes WHERE id=?", (int(note_id),)).fetchone()
+    if row is None:
+        raise LookupError("Không tìm thấy ghi chú nghe")
+    return bool(row["done"])
+
+
+def list_listening_notes(conn: sqlite3.Connection, week: Optional[int] = None,
+                         status: Optional[str] = None, limit: int = 200) -> List[sqlite3.Row]:
+    sql, params = "SELECT * FROM listening_notes WHERE 1=1", []
+    if week is not None:
+        sql += " AND week_number=?"
+        params.append(_validate_week(week))
+    if status == "todo":
+        sql += " AND done=0"
+    elif status == "done":
+        sql += " AND done=1"
+    sql += " ORDER BY done, note_date DESC, id DESC LIMIT ?"
+    params.append(limit)
+    return conn.execute(sql, params).fetchall()
+
+
+def delete_listening_note(conn: sqlite3.Connection, note_id: int) -> bool:
+    with conn:
+        return conn.execute("DELETE FROM listening_notes WHERE id=?", (int(note_id),)).rowcount > 0
+
+
+# --------------------------------------------------------------------------- speaking recordings
+def add_recording(
+    conn: sqlite3.Connection, storage: str, storage_key: str, week: Optional[int] = None,
+    rec_date: Optional[str] = None, topic: Optional[str] = None, filename: Optional[str] = None,
+    content_type: Optional[str] = None, size_bytes: Optional[int] = None, notes: Optional[str] = None,
+) -> int:
+    week = _validate_week(week) if week is not None else get_current_week_number(conn)
+    rec_date = _validate_date(rec_date) if rec_date else _today()
+    with conn:
+        cur = conn.execute(
+            """INSERT INTO recordings (week_number, rec_date, topic, storage, storage_key, filename,
+                                      content_type, size_bytes, notes)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            (week, rec_date, topic, storage, storage_key, filename, content_type, size_bytes, notes))
+    return int(cur.lastrowid)
+
+
+def update_recording(conn: sqlite3.Connection, rec_id: int, **fields: Any) -> None:
+    allowed = {"topic", "transcript", "notes", "otter_accuracy", "self_score", "duration_sec"}
+    sets, params = [], []
+    for k, v in fields.items():
+        if k not in allowed:
+            continue
+        if isinstance(v, str):
+            v = v.strip()
+        if v == "":
+            v = None
+        if k in ("otter_accuracy", "duration_sec") and v is not None:
+            v = int(float(v))
+            if k == "otter_accuracy" and not 0 <= v <= 100:
+                raise ValueError("Otter accuracy phải trong khoảng 0–100%")
+        if k == "self_score" and v is not None:
+            v = float(v)
+            if not 1.0 <= v <= 5.0:
+                raise ValueError("Điểm tự chấm phải trong khoảng 1.0–5.0")
+        sets.append(f"{k}=?")
+        params.append(v)
+    if sets:
+        with conn:
+            conn.execute(f"UPDATE recordings SET {', '.join(sets)} WHERE id=?", (*params, int(rec_id)))
+
+
+def get_recording(conn: sqlite3.Connection, rec_id: int) -> Optional[sqlite3.Row]:
+    return conn.execute("SELECT * FROM recordings WHERE id=?", (int(rec_id),)).fetchone()
+
+
+def list_recordings(conn: sqlite3.Connection, week: Optional[int] = None, limit: int = 200) -> List[sqlite3.Row]:
+    if week is not None:
+        return conn.execute("SELECT * FROM recordings WHERE week_number=? ORDER BY rec_date DESC, id DESC LIMIT ?",
+                            (_validate_week(week), limit)).fetchall()
+    return conn.execute("SELECT * FROM recordings ORDER BY rec_date DESC, id DESC LIMIT ?", (limit,)).fetchall()
+
+
+def delete_recording_row(conn: sqlite3.Connection, rec_id: int) -> Optional[sqlite3.Row]:
+    row = get_recording(conn, rec_id)
+    if row is not None:
+        with conn:
+            conn.execute("DELETE FROM recordings WHERE id=?", (int(rec_id),))
+    return row

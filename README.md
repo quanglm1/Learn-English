@@ -4,7 +4,12 @@ Web app (và CLI) theo dõi lộ trình 52 tuần từ tiếng Anh trung cấp �
 
 - Giao diện web render phía server (Flask), dùng tốt trên điện thoại và desktop, có dark mode.
 - Dữ liệu lưu trong SQLite. File DB **tự tạo khi chạy lần đầu**, không commit vào git, không bao giờ bị ghi đè, tự sao lưu hằng ngày.
-- Giáo trình dựa trên *Lộ trình toàn diện 52 tuần – 5 kỹ năng*: 2 ca Sáng (nạp) và Tối (xuất), test Chủ Nhật, test tháng, benchmark quý, 368 cụm từ lõi kèm nghĩa và câu ví dụ.
+- Giáo trình dựa trên *Lộ trình toàn diện 52 tuần – 5 kỹ năng*: 2 ca Sáng (nạp) và Tối (xuất), test Chủ Nhật, test tháng, benchmark quý, **840 cụm từ** (đủ 20 cụm/tuần ở Q1–Q3 và 15 cụm/tuần ở Q4), cụm nào cũng có nghĩa và câu ví dụ.
+- **Nghe:** ghi chú nguồn đã nghe (link, phút, ý chính, cụm mới) và đánh dấu đã nghe/chưa nghe.
+- **Nói:** upload file ghi âm lên **Backblaze B2** (S3 API, có thể đặt CDN phía trước), nghe lại ngay trên app, dán transcript Otter.ai, ghi % Otter đúng, tự chấm điểm, ghi nhận xét.
+- Checklist đánh dấu từng bài tập trong tuần và bài test Chủ Nhật.
+
+👉 **Hướng dẫn deploy từng bước: [`DEPLOY.md`](DEPLOY.md)**
 
 Đặc tả đầy đủ: [`requirements.md`](requirements.md).
 
@@ -13,6 +18,7 @@ Web app (và CLI) theo dõi lộ trình 52 tuần từ tiếng Anh trung cấp �
 ```
 ├── app.py                     # Web app (Flask, server-side rendering)
 ├── db.py                      # Tầng SQLite + nghiệp vụ + backup/restore
+├── storage.py                 # Lưu file ghi âm: Backblaze B2 (S3 API) hoặc ổ đĩa
 ├── tracker.py                 # CLI (dùng chung db.py)
 ├── templates/  static/        # Giao diện
 ├── data/syllabus_52_weeks.json  # Giáo trình (nguồn nội dung duy nhất)
@@ -39,6 +45,8 @@ python3 tracker.py stats
 ```
 
 ## Deploy lên Render
+
+Chi tiết từng bước (kể cả tạo bucket Backblaze B2): [`DEPLOY.md`](DEPLOY.md). Tóm tắt:
 
 1. Push repo lên GitHub.
 2. Render Dashboard → **New → Blueprint** → chọn repo. Render đọc `render.yaml` và tạo web service kèm **Persistent Disk 1 GB** gắn ở `/var/data`.
@@ -72,6 +80,10 @@ python3 tracker.py stats
 | `APP_PASSWORD` | (trống) | Mật khẩu đăng nhập. Bắt buộc khi chạy trên Render |
 | `SECRET_KEY` | ngẫu nhiên | Khoá ký cookie phiên đăng nhập |
 | `TZ` | hệ thống | Múi giờ tính "hôm nay", ví dụ `Asia/Ho_Chi_Minh` |
+| `B2_KEY_ID`, `B2_APP_KEY`, `B2_BUCKET`, `B2_ENDPOINT` | (trống) | Backblaze B2 cho file ghi âm. Trống → lưu ở `UPLOAD_DIR` |
+| `B2_CDN_URL` | (trống) | URL công khai/CDN của bucket public. Trống → dùng link có chữ ký hạn 1 giờ |
+| `UPLOAD_DIR` | `<thư mục DB>/uploads` | Nơi lưu file ghi âm khi chưa cấu hình B2 |
+| `MAX_UPLOAD_MB` | `100` | Dung lượng upload tối đa |
 
 ## Chỉnh nội dung giáo trình
 

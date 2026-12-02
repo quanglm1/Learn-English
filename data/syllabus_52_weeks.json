@@ -141,6 +141,66 @@
           "phrase": "my core strength is",
           "meaning": "thế mạnh chính của tôi là",
           "example": "My core strength is turning vague requirements into working software."
+        },
+        {
+          "phrase": "in charge of",
+          "meaning": "phụ trách",
+          "example": "I'm in charge of the payment module."
+        },
+        {
+          "phrase": "domain expertise",
+          "meaning": "chuyên môn về lĩnh vực",
+          "example": "I have deep domain expertise in banking."
+        },
+        {
+          "phrase": "passionate about",
+          "meaning": "đam mê",
+          "example": "I'm passionate about clean architecture."
+        },
+        {
+          "phrase": "seasoned",
+          "meaning": "dày dạn kinh nghiệm",
+          "example": "She's a seasoned engineer with ten years in fintech."
+        },
+        {
+          "phrase": "go-to person",
+          "meaning": "người mọi người tìm đến",
+          "example": "I'm the go-to person for database issues."
+        },
+        {
+          "phrase": "full-stack",
+          "meaning": "làm cả front-end và back-end",
+          "example": "I started my career as a full-stack developer."
+        },
+        {
+          "phrase": "transition into",
+          "meaning": "chuyển sang (vai trò)",
+          "example": "I transitioned into a backend role two years ago."
+        },
+        {
+          "phrase": "area of focus",
+          "meaning": "lĩnh vực tập trung",
+          "example": "My main area of focus is system reliability."
+        },
+        {
+          "phrase": "proficient in",
+          "meaning": "thành thạo",
+          "example": "I'm proficient in Java, Go and SQL."
+        },
+        {
+          "phrase": "take on",
+          "meaning": "đảm nhận",
+          "example": "I recently took on the role of tech lead."
+        },
+        {
+          "phrase": "outside of work",
+          "meaning": "ngoài công việc",
+          "example": "Outside of work, I enjoy running and reading."
+        },
+        {
+          "phrase": "track record of",
+          "meaning": "thành tích về",
+          "example": "I have a track record of shipping on time."
         }
       ]
     },
@@ -204,6 +264,66 @@
           "phrase": "liaise with",
           "meaning": "làm đầu mối liên lạc với",
           "example": "I liaise with the client's product team every week."
+        },
+        {
+          "phrase": "delegate",
+          "meaning": "giao việc",
+          "example": "I delegate testing tasks to junior engineers."
+        },
+        {
+          "phrase": "point of contact",
+          "meaning": "đầu mối liên hệ",
+          "example": "I'm the main point of contact for the client."
+        },
+        {
+          "phrase": "touch base with",
+          "meaning": "trao đổi nhanh với",
+          "example": "I touch base with the designer every morning."
+        },
+        {
+          "phrase": "keep someone posted",
+          "meaning": "cập nhật cho ai đó",
+          "example": "I'll keep you posted on the progress."
+        },
+        {
+          "phrase": "hand over",
+          "meaning": "bàn giao",
+          "example": "I handed over the module before my vacation."
+        },
+        {
+          "phrase": "step in",
+          "meaning": "đứng ra hỗ trợ",
+          "example": "I stepped in when our QA engineer was sick."
+        },
+        {
+          "phrase": "weigh in on",
+          "meaning": "góp ý về",
+          "example": "Could you weigh in on this design?"
+        },
+        {
+          "phrase": "pitch in",
+          "meaning": "chung tay",
+          "example": "Everyone pitched in to meet the deadline."
+        },
+        {
+          "phrase": "on behalf of",
+          "meaning": "thay mặt",
+          "example": "I'm writing on behalf of the backend team."
+        },
+        {
+          "phrase": "report to",
+          "meaning": "báo cáo cho",
+          "example": "I report to the head of engineering."
+        },
+        {
+          "phrase": "team player",
+          "meaning": "người làm việc nhóm tốt",
+          "example": "I'm a team player, but I can also work independently."
+        },
+        {
+          "phrase": "division of labor",
+          "meaning": "sự phân công công việc",
+          "example": "We agreed on a clear division of labor."
         }
       ]
     },
@@ -267,6 +387,66 @@
           "phrase": "ship to production",
           "meaning": "đưa lên production",
           "example": "We ship to production twice a week."
+        },
+        {
+          "phrase": "sprint planning",
+          "meaning": "họp lập kế hoạch sprint",
+          "example": "We estimate tickets during sprint planning."
+        },
+        {
+          "phrase": "retrospective",
+          "meaning": "họp nhìn lại sprint",
+          "example": "In the retrospective, we discussed slow reviews."
+        },
+        {
+          "phrase": "merge",
+          "meaning": "gộp code",
+          "example": "I merged the pull request after two approvals."
+        },
+        {
+          "phrase": "pull request",
+          "meaning": "yêu cầu gộp code (PR)",
+          "example": "Please review my pull request when you have time."
+        },
+        {
+          "phrase": "deploy",
+          "meaning": "triển khai",
+          "example": "We deploy every Tuesday and Thursday."
+        },
+        {
+          "phrase": "release cycle",
+          "meaning": "chu kỳ phát hành",
+          "example": "Our release cycle is two weeks."
+        },
+        {
+          "phrase": "iterate on",
+          "meaning": "cải tiến lặp lại",
+          "example": "We iterate on the design based on user feedback."
+        },
+        {
+          "phrase": "prioritize",
+          "meaning": "ưu tiên",
+          "example": "The product owner prioritizes the backlog every week."
+        },
+        {
+          "phrase": "turnaround time",
+          "meaning": "thời gian xử lý xong",
+          "example": "Our turnaround time for bug fixes is 24 hours."
+        },
+        {
+          "phrase": "in parallel",
+          "meaning": "song song",
+          "example": "The frontend and backend teams work in parallel."
+        },
+        {
+          "phrase": "set up",
+          "meaning": "thiết lập",
+          "example": "I set up the CI pipeline for the new service."
+        },
+        {
+          "phrase": "definition of done",
+          "meaning": "tiêu chí hoàn thành",
+          "example": "Tests and docs are part of our definition of done."
         }
       ]
     },
@@ -325,6 +505,46 @@
           "phrase": "highlight",
           "meaning": "điểm nổi bật",
           "example": "The highlight of the month was the successful launch."
+        },
+        {
+          "phrase": "progress report",
+          "meaning": "báo cáo tiến độ",
+          "example": "I send a progress report every Friday."
+        },
+        {
+          "phrase": "key achievements",
+          "meaning": "thành tựu chính",
+          "example": "Here are our key achievements this month."
+        },
+        {
+          "phrase": "overall",
+          "meaning": "nhìn chung",
+          "example": "Overall, the team delivered on time."
+        },
+        {
+          "phrase": "going well",
+          "meaning": "đang suôn sẻ",
+          "example": "The migration is going well."
+        },
+        {
+          "phrase": "room to grow",
+          "meaning": "chỗ để phát triển thêm",
+          "example": "There's still room to grow in our test coverage."
+        },
+        {
+          "phrase": "looking ahead",
+          "meaning": "nhìn về phía trước",
+          "example": "Looking ahead, we'll focus on performance."
+        },
+        {
+          "phrase": "month over month",
+          "meaning": "so với tháng trước",
+          "example": "Active users grew 10% month over month."
+        },
+        {
+          "phrase": "carry over",
+          "meaning": "chuyển sang kỳ sau",
+          "example": "Two tickets will carry over to the next sprint."
         }
       ]
     },
@@ -388,6 +608,66 @@
           "phrase": "success criteria",
           "meaning": "tiêu chí thành công",
           "example": "Our success criteria are speed and accuracy."
+        },
+        {
+          "phrase": "business requirement",
+          "meaning": "yêu cầu nghiệp vụ",
+          "example": "The business requirement is to support three currencies."
+        },
+        {
+          "phrase": "budget",
+          "meaning": "ngân sách",
+          "example": "The project has a fixed budget."
+        },
+        {
+          "phrase": "in scope",
+          "meaning": "trong phạm vi",
+          "example": "Reporting is in scope for phase one."
+        },
+        {
+          "phrase": "project sponsor",
+          "meaning": "người bảo trợ dự án",
+          "example": "The CFO is our project sponsor."
+        },
+        {
+          "phrase": "launch",
+          "meaning": "ra mắt",
+          "example": "We plan to launch in September."
+        },
+        {
+          "phrase": "target users",
+          "meaning": "người dùng mục tiêu",
+          "example": "Our target users are small business owners."
+        },
+        {
+          "phrase": "use case",
+          "meaning": "trường hợp sử dụng",
+          "example": "The main use case is monthly invoicing."
+        },
+        {
+          "phrase": "go live",
+          "meaning": "chính thức vận hành",
+          "example": "The system went live last Monday."
+        },
+        {
+          "phrase": "proof of concept",
+          "meaning": "bản thử nghiệm ý tưởng (PoC)",
+          "example": "We built a proof of concept in two weeks."
+        },
+        {
+          "phrase": "roll out",
+          "meaning": "triển khai rộng",
+          "example": "We rolled out the app to all stores."
+        },
+        {
+          "phrase": "project charter",
+          "meaning": "điều lệ dự án",
+          "example": "The project charter defines the goals and budget."
+        },
+        {
+          "phrase": "key results",
+          "meaning": "kết quả then chốt",
+          "example": "We track two key results every quarter."
         }
       ]
     },
@@ -451,6 +731,66 @@
           "phrase": "be decoupled from",
           "meaning": "được tách rời khỏi",
           "example": "Notifications are decoupled from orders through a queue."
+        },
+        {
+          "phrase": "microservices",
+          "meaning": "kiến trúc vi dịch vụ",
+          "example": "We split the monolith into microservices."
+        },
+        {
+          "phrase": "monolith",
+          "meaning": "ứng dụng nguyên khối",
+          "example": "The old system was one large monolith."
+        },
+        {
+          "phrase": "message queue",
+          "meaning": "hàng đợi thông điệp",
+          "example": "Orders go into a message queue first."
+        },
+        {
+          "phrase": "API gateway",
+          "meaning": "cổng API",
+          "example": "All requests pass through the API gateway."
+        },
+        {
+          "phrase": "stateless",
+          "meaning": "phi trạng thái",
+          "example": "Our app servers are stateless."
+        },
+        {
+          "phrase": "read replica",
+          "meaning": "bản sao chỉ đọc",
+          "example": "We added a read replica to the database."
+        },
+        {
+          "phrase": "caching layer",
+          "meaning": "tầng cache",
+          "example": "A caching layer reduced database load."
+        },
+        {
+          "phrase": "upstream",
+          "meaning": "phía nguồn (dịch vụ gọi tới trước)",
+          "example": "The upstream service sends events every second."
+        },
+        {
+          "phrase": "downstream",
+          "meaning": "phía sau (dịch vụ nhận dữ liệu)",
+          "example": "Three downstream services depend on this API."
+        },
+        {
+          "phrase": "event-driven",
+          "meaning": "hướng sự kiện",
+          "example": "We moved to an event-driven architecture."
+        },
+        {
+          "phrase": "data pipeline",
+          "meaning": "luồng xử lý dữ liệu",
+          "example": "The data pipeline runs every night."
+        },
+        {
+          "phrase": "third-party service",
+          "meaning": "dịch vụ bên thứ ba",
+          "example": "We rely on a third-party service for SMS."
         }
       ]
     },
@@ -514,6 +854,66 @@
           "phrase": "heads-up",
           "meaning": "báo trước",
           "example": "Just a heads-up: the demo might move to Thursday."
+        },
+        {
+          "phrase": "at risk",
+          "meaning": "có nguy cơ",
+          "example": "The launch date is at risk."
+        },
+        {
+          "phrase": "critical path",
+          "meaning": "đường găng",
+          "example": "The database migration is on the critical path."
+        },
+        {
+          "phrase": "unblock",
+          "meaning": "gỡ vướng",
+          "example": "Can you help unblock me on the API key?"
+        },
+        {
+          "phrase": "follow up on",
+          "meaning": "theo dõi tiếp",
+          "example": "I'll follow up on the vendor's reply."
+        },
+        {
+          "phrase": "status update",
+          "meaning": "cập nhật trạng thái",
+          "example": "I post a status update in Slack every evening."
+        },
+        {
+          "phrase": "percent complete",
+          "meaning": "phần trăm hoàn thành",
+          "example": "The feature is about 80 percent complete."
+        },
+        {
+          "phrase": "waiting on",
+          "meaning": "đang chờ",
+          "example": "We're waiting on the client's approval."
+        },
+        {
+          "phrase": "by end of week",
+          "meaning": "trước cuối tuần",
+          "example": "I'll finish the tests by end of week."
+        },
+        {
+          "phrase": "catch up on",
+          "meaning": "làm bù",
+          "example": "I need to catch up on code reviews today."
+        },
+        {
+          "phrase": "RAG status",
+          "meaning": "trạng thái Xanh/Vàng/Đỏ",
+          "example": "The project's RAG status is yellow this week."
+        },
+        {
+          "phrase": "deadline",
+          "meaning": "hạn chót",
+          "example": "The deadline for phase one is March 15."
+        },
+        {
+          "phrase": "in progress",
+          "meaning": "đang thực hiện",
+          "example": "Three tickets are still in progress."
         }
       ]
     },
@@ -577,6 +977,41 @@
           "phrase": "the big picture",
           "meaning": "bức tranh tổng thể",
           "example": "Before the details, here's the big picture."
+        },
+        {
+          "phrase": "simply put",
+          "meaning": "nói đơn giản",
+          "example": "Simply put, the app saves the team time."
+        },
+        {
+          "phrase": "think of it as",
+          "meaning": "hãy hình dung nó như",
+          "example": "Think of it as a post office for data."
+        },
+        {
+          "phrase": "analogy",
+          "meaning": "phép so sánh",
+          "example": "Let me use an analogy to explain it."
+        },
+        {
+          "phrase": "in more detail",
+          "meaning": "chi tiết hơn",
+          "example": "Let me explain the flow in more detail."
+        },
+        {
+          "phrase": "for context",
+          "meaning": "để có bối cảnh",
+          "example": "For context, we run 50 microservices."
+        },
+        {
+          "phrase": "the gist",
+          "meaning": "ý chính",
+          "example": "The gist is that we need a new database."
+        },
+        {
+          "phrase": "technical audience",
+          "meaning": "người nghe có chuyên môn kỹ thuật",
+          "example": "For a technical audience, I'd show the sequence diagram."
         }
       ]
     },
@@ -640,6 +1075,66 @@
           "phrase": "escalate",
           "meaning": "báo cáo lên cấp cao hơn",
           "example": "I escalated the issue to the on-call manager."
+        },
+        {
+          "phrase": "service degradation",
+          "meaning": "suy giảm chất lượng dịch vụ",
+          "example": "We saw service degradation for 15 minutes."
+        },
+        {
+          "phrase": "error rate",
+          "meaning": "tỉ lệ lỗi",
+          "example": "The error rate spiked to 12%."
+        },
+        {
+          "phrase": "spike",
+          "meaning": "tăng đột biến",
+          "example": "We noticed a spike in CPU usage."
+        },
+        {
+          "phrase": "on call",
+          "meaning": "trực sự cố",
+          "example": "I was on call when the alert fired."
+        },
+        {
+          "phrase": "page someone",
+          "meaning": "gọi người trực",
+          "example": "The system paged me at 2 a.m."
+        },
+        {
+          "phrase": "detect",
+          "meaning": "phát hiện",
+          "example": "We detected the issue through monitoring."
+        },
+        {
+          "phrase": "severity",
+          "meaning": "mức độ nghiêm trọng",
+          "example": "It was a severity-one incident."
+        },
+        {
+          "phrase": "go down",
+          "meaning": "bị sập",
+          "example": "The checkout service went down at 9 p.m."
+        },
+        {
+          "phrase": "status page",
+          "meaning": "trang trạng thái dịch vụ",
+          "example": "We updated the status page every 30 minutes."
+        },
+        {
+          "phrase": "customer complaints",
+          "meaning": "khiếu nại của khách hàng",
+          "example": "We received 40 customer complaints."
+        },
+        {
+          "phrase": "triage",
+          "meaning": "phân loại để xử lý",
+          "example": "We triaged the bugs by severity."
+        },
+        {
+          "phrase": "war room",
+          "meaning": "phòng xử lý khẩn cấp",
+          "example": "We opened a war room on Zoom."
         }
       ]
     },
@@ -703,6 +1198,66 @@
           "phrase": "patch",
           "meaning": "bản vá",
           "example": "The vendor released a patch for the bug."
+        },
+        {
+          "phrase": "debug",
+          "meaning": "gỡ lỗi",
+          "example": "I spent the morning debugging the payment flow."
+        },
+        {
+          "phrase": "reproduce",
+          "meaning": "tái hiện",
+          "example": "I couldn't reproduce the bug locally."
+        },
+        {
+          "phrase": "stack trace",
+          "meaning": "dấu vết ngăn xếp lỗi",
+          "example": "The stack trace points to a null value."
+        },
+        {
+          "phrase": "log files",
+          "meaning": "tệp log",
+          "example": "I checked the log files for errors."
+        },
+        {
+          "phrase": "fix forward",
+          "meaning": "sửa tiếp thay vì quay lui",
+          "example": "We decided to fix forward instead of rolling back."
+        },
+        {
+          "phrase": "regression",
+          "meaning": "lỗi hồi quy",
+          "example": "The new release caused a regression in search."
+        },
+        {
+          "phrase": "restore service",
+          "meaning": "khôi phục dịch vụ",
+          "example": "We restored service at 10:15."
+        },
+        {
+          "phrase": "trace back to",
+          "meaning": "lần ngược về",
+          "example": "We traced the problem back to a config change."
+        },
+        {
+          "phrase": "verify",
+          "meaning": "xác minh",
+          "example": "QA verified the fix on staging."
+        },
+        {
+          "phrase": "temporary fix",
+          "meaning": "bản sửa tạm",
+          "example": "This is a temporary fix until next sprint."
+        },
+        {
+          "phrase": "5 Whys",
+          "meaning": "phương pháp hỏi \"tại sao\" 5 lần",
+          "example": "We used the 5 Whys to find the real cause."
+        },
+        {
+          "phrase": "deploy a fix",
+          "meaning": "triển khai bản sửa",
+          "example": "We deployed a fix within an hour."
         }
       ]
     },
@@ -766,6 +1321,66 @@
           "phrase": "moving forward",
           "meaning": "từ nay về sau",
           "example": "Moving forward, every release will have a rollback plan."
+        },
+        {
+          "phrase": "dashboard",
+          "meaning": "bảng theo dõi",
+          "example": "We built a dashboard for API latency."
+        },
+        {
+          "phrase": "threshold",
+          "meaning": "ngưỡng",
+          "example": "The alert fires when the threshold is exceeded."
+        },
+        {
+          "phrase": "observability",
+          "meaning": "khả năng quan sát hệ thống",
+          "example": "We invested in observability this quarter."
+        },
+        {
+          "phrase": "runbook",
+          "meaning": "sổ tay vận hành",
+          "example": "Follow the runbook when this alert fires."
+        },
+        {
+          "phrase": "safeguard",
+          "meaning": "biện pháp bảo vệ",
+          "example": "We added a safeguard against duplicate payments."
+        },
+        {
+          "phrase": "automated test",
+          "meaning": "kiểm thử tự động",
+          "example": "Every bug fix now comes with an automated test."
+        },
+        {
+          "phrase": "health check",
+          "meaning": "kiểm tra tình trạng",
+          "example": "The load balancer runs a health check every 10 seconds."
+        },
+        {
+          "phrase": "blameless",
+          "meaning": "không đổ lỗi cá nhân",
+          "example": "We run blameless post-mortems."
+        },
+        {
+          "phrase": "follow-through",
+          "meaning": "sự theo đến cùng",
+          "example": "Good follow-through on action items is key."
+        },
+        {
+          "phrase": "therefore",
+          "meaning": "vì vậy",
+          "example": "The disk was full; therefore, writes failed."
+        },
+        {
+          "phrase": "furthermore",
+          "meaning": "hơn nữa",
+          "example": "Furthermore, we'll review all configs monthly."
+        },
+        {
+          "phrase": "in addition",
+          "meaning": "ngoài ra",
+          "example": "In addition, we updated the documentation."
         }
       ]
     },
@@ -824,6 +1439,46 @@
           "phrase": "memory leak",
           "meaning": "rò rỉ bộ nhớ",
           "example": "We found a memory leak in the image service."
+        },
+        {
+          "phrase": "scalable",
+          "meaning": "có khả năng mở rộng",
+          "example": "We need a more scalable solution."
+        },
+        {
+          "phrase": "load test",
+          "meaning": "kiểm thử tải",
+          "example": "We ran a load test with 10,000 users."
+        },
+        {
+          "phrase": "peak traffic",
+          "meaning": "lưu lượng đỉnh",
+          "example": "Peak traffic happens on Black Friday."
+        },
+        {
+          "phrase": "capacity planning",
+          "meaning": "hoạch định năng lực hệ thống",
+          "example": "Capacity planning starts three months ahead."
+        },
+        {
+          "phrase": "resource usage",
+          "meaning": "mức dùng tài nguyên",
+          "example": "We cut resource usage by 30%."
+        },
+        {
+          "phrase": "profiling",
+          "meaning": "đo đạc hiệu năng code",
+          "example": "Profiling showed a slow JSON parser."
+        },
+        {
+          "phrase": "fine-tune",
+          "meaning": "tinh chỉnh",
+          "example": "We fine-tuned the database settings."
+        },
+        {
+          "phrase": "query optimization",
+          "meaning": "tối ưu truy vấn",
+          "example": "Query optimization cut the report time in half."
         }
       ]
     },
@@ -909,6 +1564,66 @@
           "phrase": "to put it simply",
           "meaning": "nói đơn giản là",
           "example": "To put it simply, the database is the bottleneck."
+        },
+        {
+          "phrase": "ultimately",
+          "meaning": "rốt cuộc",
+          "example": "Ultimately, it's a business decision."
+        },
+        {
+          "phrase": "the main point is",
+          "meaning": "ý chính là",
+          "example": "The main point is that we need more testing."
+        },
+        {
+          "phrase": "here's why",
+          "meaning": "đây là lý do",
+          "example": "I'd choose option B, and here's why."
+        },
+        {
+          "phrase": "in a word",
+          "meaning": "nói một từ thôi",
+          "example": "In a word: yes."
+        },
+        {
+          "phrase": "first and foremost",
+          "meaning": "trước hết và quan trọng nhất",
+          "example": "First and foremost, we need to fix security."
+        },
+        {
+          "phrase": "to illustrate",
+          "meaning": "để minh hoạ",
+          "example": "To illustrate, look at last month's numbers."
+        },
+        {
+          "phrase": "case in point",
+          "meaning": "ví dụ điển hình",
+          "example": "Case in point: the outage in May."
+        },
+        {
+          "phrase": "that's why",
+          "meaning": "đó là lý do",
+          "example": "That's why I recommend a phased approach."
+        },
+        {
+          "phrase": "long story short",
+          "meaning": "nói ngắn gọn",
+          "example": "Long story short, the deal is done."
+        },
+        {
+          "phrase": "the upshot is",
+          "meaning": "kết quả là",
+          "example": "The upshot is that we can launch earlier."
+        },
+        {
+          "phrase": "for instance",
+          "meaning": "chẳng hạn",
+          "example": "For instance, the login page takes 4 seconds to load."
+        },
+        {
+          "phrase": "I'd suggest",
+          "meaning": "tôi đề nghị",
+          "example": "I'd suggest we start with a pilot."
         }
       ]
     },
@@ -972,6 +1687,66 @@
           "phrase": "what does success look like",
           "meaning": "thế nào là thành công",
           "example": "What does success look like for this feature?"
+        },
+        {
+          "phrase": "requirement gathering",
+          "meaning": "thu thập yêu cầu",
+          "example": "Requirement gathering took two weeks."
+        },
+        {
+          "phrase": "open question",
+          "meaning": "câu hỏi còn bỏ ngỏ",
+          "example": "We still have three open questions."
+        },
+        {
+          "phrase": "specify",
+          "meaning": "chỉ rõ",
+          "example": "Could you specify the expected data volume?"
+        },
+        {
+          "phrase": "elaborate",
+          "meaning": "nói rõ thêm",
+          "example": "Could you elaborate on that requirement?"
+        },
+        {
+          "phrase": "vague",
+          "meaning": "mơ hồ",
+          "example": "The requirement is a bit vague."
+        },
+        {
+          "phrase": "double-check",
+          "meaning": "kiểm tra lại",
+          "example": "Let me double-check with the team."
+        },
+        {
+          "phrase": "do you mean",
+          "meaning": "ý bạn là",
+          "example": "Do you mean real-time or near real-time?"
+        },
+        {
+          "phrase": "in other words",
+          "meaning": "nói cách khác",
+          "example": "In other words, users can't edit after submitting?"
+        },
+        {
+          "phrase": "to make sure I understand",
+          "meaning": "để chắc tôi hiểu đúng",
+          "example": "To make sure I understand, the report is weekly?"
+        },
+        {
+          "phrase": "user story",
+          "meaning": "câu chuyện người dùng",
+          "example": "Each user story needs acceptance criteria."
+        },
+        {
+          "phrase": "nice-to-have",
+          "meaning": "có thì tốt",
+          "example": "Dark mode is a nice-to-have."
+        },
+        {
+          "phrase": "must-have",
+          "meaning": "bắt buộc phải có",
+          "example": "Single sign-on is a must-have."
         }
       ]
     },
@@ -1035,6 +1810,66 @@
           "phrase": "out of the box",
           "meaning": "có sẵn, dùng ngay",
           "example": "The library supports retries out of the box."
+        },
+        {
+          "phrase": "boundary condition",
+          "meaning": "điều kiện biên",
+          "example": "We tested every boundary condition."
+        },
+        {
+          "phrase": "null value",
+          "meaning": "giá trị rỗng",
+          "example": "The crash happened on a null value."
+        },
+        {
+          "phrase": "timeout",
+          "meaning": "hết thời gian chờ",
+          "example": "We set a 30-second timeout on the API call."
+        },
+        {
+          "phrase": "retry",
+          "meaning": "thử lại",
+          "example": "The client retries three times before failing."
+        },
+        {
+          "phrase": "graceful degradation",
+          "meaning": "suy giảm có kiểm soát",
+          "example": "Graceful degradation keeps the core features running."
+        },
+        {
+          "phrase": "invalid input",
+          "meaning": "dữ liệu đầu vào không hợp lệ",
+          "example": "We show a clear error for invalid input."
+        },
+        {
+          "phrase": "concurrency",
+          "meaning": "xử lý đồng thời",
+          "example": "Concurrency bugs are hard to reproduce."
+        },
+        {
+          "phrase": "Given-When-Then",
+          "meaning": "cấu trúc viết tiêu chí Given–When–Then",
+          "example": "We write acceptance criteria in Given-When-Then format."
+        },
+        {
+          "phrase": "happy path",
+          "meaning": "luồng chạy bình thường",
+          "example": "We tested the happy path first."
+        },
+        {
+          "phrase": "error handling",
+          "meaning": "xử lý lỗi",
+          "example": "Good error handling builds user trust."
+        },
+        {
+          "phrase": "duplicate request",
+          "meaning": "yêu cầu trùng lặp",
+          "example": "We ignore duplicate requests with an idempotency key."
+        },
+        {
+          "phrase": "rate limit",
+          "meaning": "giới hạn tần suất gọi",
+          "example": "The API has a rate limit of 100 calls per minute."
         }
       ]
     },
@@ -1093,6 +1928,46 @@
           "phrase": "let me play that back",
           "meaning": "để tôi nhắc lại xem tôi hiểu đúng chưa",
           "example": "Let me play that back to make sure I got it right."
+        },
+        {
+          "phrase": "agreed-upon",
+          "meaning": "đã thống nhất",
+          "example": "Here are the agreed-upon requirements."
+        },
+        {
+          "phrase": "outstanding items",
+          "meaning": "việc còn tồn đọng",
+          "example": "We have two outstanding items."
+        },
+        {
+          "phrase": "approval",
+          "meaning": "sự phê duyệt",
+          "example": "We're waiting for final approval."
+        },
+        {
+          "phrase": "attendees",
+          "meaning": "người tham dự",
+          "example": "Attendees: Anna, Tom and me."
+        },
+        {
+          "phrase": "decision log",
+          "meaning": "nhật ký quyết định",
+          "example": "I've added it to the decision log."
+        },
+        {
+          "phrase": "for the record",
+          "meaning": "để ghi nhận chính thức",
+          "example": "For the record, the client approved the change."
+        },
+        {
+          "phrase": "summarize",
+          "meaning": "tóm tắt",
+          "example": "Let me summarize the key decisions."
+        },
+        {
+          "phrase": "confirm in writing",
+          "meaning": "xác nhận bằng văn bản",
+          "example": "Could you confirm in writing by Friday?"
         }
       ]
     },
@@ -1156,6 +2031,66 @@
           "phrase": "escalation",
           "meaning": "sự báo cáo lên cấp trên",
           "example": "If it's not fixed by Monday, we'll need an escalation."
+        },
+        {
+          "phrase": "risk register",
+          "meaning": "sổ theo dõi rủi ro",
+          "example": "I've added it to the risk register."
+        },
+        {
+          "phrase": "likelihood",
+          "meaning": "khả năng xảy ra",
+          "example": "The likelihood is low, but the impact is high."
+        },
+        {
+          "phrase": "red flag",
+          "meaning": "dấu hiệu đáng lo",
+          "example": "Missing test data is a red flag."
+        },
+        {
+          "phrase": "early warning",
+          "meaning": "cảnh báo sớm",
+          "example": "This is an early warning, not a crisis."
+        },
+        {
+          "phrase": "worst-case scenario",
+          "meaning": "kịch bản xấu nhất",
+          "example": "In the worst-case scenario, we'd slip one week."
+        },
+        {
+          "phrase": "mitigation plan",
+          "meaning": "kế hoạch giảm thiểu",
+          "example": "Here's our mitigation plan."
+        },
+        {
+          "phrase": "foresee",
+          "meaning": "thấy trước",
+          "example": "We didn't foresee the API limits."
+        },
+        {
+          "phrase": "address",
+          "meaning": "xử lý (vấn đề)",
+          "example": "We need to address this before launch."
+        },
+        {
+          "phrase": "surface",
+          "meaning": "đưa (vấn đề) ra",
+          "example": "I want to surface this issue early."
+        },
+        {
+          "phrase": "it's worth noting",
+          "meaning": "đáng lưu ý là",
+          "example": "It's worth noting that the vendor is late."
+        },
+        {
+          "phrase": "no surprises",
+          "meaning": "không có bất ngờ",
+          "example": "Our goal is no surprises for the client."
+        },
+        {
+          "phrase": "transparent",
+          "meaning": "minh bạch",
+          "example": "I want to be transparent about the risks."
         }
       ]
     },
@@ -1219,6 +2154,66 @@
           "phrase": "make up for lost time",
           "meaning": "bù lại thời gian đã mất",
           "example": "We'll add a second engineer to make up for lost time."
+        },
+        {
+          "phrase": "delay",
+          "meaning": "sự chậm trễ",
+          "example": "I apologize for the delay."
+        },
+        {
+          "phrase": "unforeseen",
+          "meaning": "không lường trước",
+          "example": "Due to unforeseen issues, we need two more days."
+        },
+        {
+          "phrase": "regrettably",
+          "meaning": "đáng tiếc là",
+          "example": "Regrettably, the release will be late."
+        },
+        {
+          "phrase": "get back on track",
+          "meaning": "quay lại đúng tiến độ",
+          "example": "We'll get back on track by next week."
+        },
+        {
+          "phrase": "extend the deadline",
+          "meaning": "gia hạn",
+          "example": "Could we extend the deadline to Friday?"
+        },
+        {
+          "phrase": "fallback option",
+          "meaning": "phương án dự phòng",
+          "example": "Our fallback option is a manual process."
+        },
+        {
+          "phrase": "descope",
+          "meaning": "cắt bớt phạm vi",
+          "example": "We could descope the reports to meet the date."
+        },
+        {
+          "phrase": "accelerate",
+          "meaning": "đẩy nhanh",
+          "example": "We can accelerate testing with two more QA engineers."
+        },
+        {
+          "phrase": "workload",
+          "meaning": "khối lượng công việc",
+          "example": "Our workload doubled this month."
+        },
+        {
+          "phrase": "apologize for the inconvenience",
+          "meaning": "xin lỗi vì sự bất tiện",
+          "example": "We apologize for the inconvenience."
+        },
+        {
+          "phrase": "take responsibility",
+          "meaning": "nhận trách nhiệm",
+          "example": "We take responsibility for the delay."
+        },
+        {
+          "phrase": "new target date",
+          "meaning": "ngày mục tiêu mới",
+          "example": "The new target date is June 5."
         }
       ]
     },
@@ -1282,6 +2277,66 @@
           "phrase": "the situation was",
           "meaning": "tình huống là",
           "example": "The situation was that our checkout page kept timing out."
+        },
+        {
+          "phrase": "implement",
+          "meaning": "triển khai",
+          "example": "I implemented a new caching strategy."
+        },
+        {
+          "phrase": "initiate",
+          "meaning": "khởi xướng",
+          "example": "I initiated weekly knowledge-sharing sessions."
+        },
+        {
+          "phrase": "lead",
+          "meaning": "dẫn dắt",
+          "example": "I led a team of four engineers."
+        },
+        {
+          "phrase": "design",
+          "meaning": "thiết kế",
+          "example": "I designed the new data model."
+        },
+        {
+          "phrase": "automate",
+          "meaning": "tự động hoá",
+          "example": "I automated the release process."
+        },
+        {
+          "phrase": "identify",
+          "meaning": "xác định",
+          "example": "I identified the main bottleneck."
+        },
+        {
+          "phrase": "propose",
+          "meaning": "đề xuất",
+          "example": "I proposed a new testing strategy."
+        },
+        {
+          "phrase": "overhaul",
+          "meaning": "đại tu",
+          "example": "We overhauled the legacy billing system."
+        },
+        {
+          "phrase": "build from scratch",
+          "meaning": "xây từ đầu",
+          "example": "I built the reporting tool from scratch."
+        },
+        {
+          "phrase": "own",
+          "meaning": "làm chủ, chịu trách nhiệm",
+          "example": "I owned the project end to end."
+        },
+        {
+          "phrase": "step up",
+          "meaning": "đứng ra nhận trách nhiệm",
+          "example": "When our lead left, I stepped up."
+        },
+        {
+          "phrase": "champion",
+          "meaning": "ủng hộ, thúc đẩy",
+          "example": "I championed code reviews in my team."
         }
       ]
     },
@@ -1345,6 +2400,41 @@
           "phrase": "double",
           "meaning": "tăng gấp đôi",
           "example": "We doubled the number of daily deployments."
+        },
+        {
+          "phrase": "increase by",
+          "meaning": "tăng thêm",
+          "example": "We increased conversion by 12%."
+        },
+        {
+          "phrase": "save X hours",
+          "meaning": "tiết kiệm X giờ",
+          "example": "The script saves the team 10 hours a week."
+        },
+        {
+          "phrase": "from X to Y",
+          "meaning": "từ X đến Y",
+          "example": "Load time went from 4 seconds to 1 second."
+        },
+        {
+          "phrase": "approximately",
+          "meaning": "xấp xỉ",
+          "example": "We processed approximately 2 million records."
+        },
+        {
+          "phrase": "significant",
+          "meaning": "đáng kể",
+          "example": "It was a significant improvement."
+        },
+        {
+          "phrase": "metrics",
+          "meaning": "các chỉ số",
+          "example": "We tracked the metrics daily."
+        },
+        {
+          "phrase": "tangible results",
+          "meaning": "kết quả hữu hình",
+          "example": "The project delivered tangible results."
         }
       ]
     },
@@ -1408,6 +2498,66 @@
           "phrase": "weigh the options",
           "meaning": "cân nhắc các lựa chọn",
           "example": "Let's weigh the options before we commit."
+        },
+        {
+          "phrase": "compelling",
+          "meaning": "thuyết phục",
+          "example": "There's a compelling case for option A."
+        },
+        {
+          "phrase": "downside",
+          "meaning": "mặt hạn chế",
+          "example": "The downside is higher cost."
+        },
+        {
+          "phrase": "upside",
+          "meaning": "mặt lợi",
+          "example": "The upside is faster delivery."
+        },
+        {
+          "phrase": "outweigh",
+          "meaning": "lớn hơn, trội hơn",
+          "example": "The benefits outweigh the costs."
+        },
+        {
+          "phrase": "consideration",
+          "meaning": "yếu tố cân nhắc",
+          "example": "Cost is our main consideration."
+        },
+        {
+          "phrase": "feasible",
+          "meaning": "khả thi",
+          "example": "Is it feasible within two weeks?"
+        },
+        {
+          "phrase": "alternatively",
+          "meaning": "hoặc là, cách khác",
+          "example": "Alternatively, we could use a managed service."
+        },
+        {
+          "phrase": "it comes down to",
+          "meaning": "rốt cuộc phụ thuộc vào",
+          "example": "It comes down to budget."
+        },
+        {
+          "phrase": "decision criteria",
+          "meaning": "tiêu chí ra quyết định",
+          "example": "Our decision criteria are cost, speed and risk."
+        },
+        {
+          "phrase": "build vs. buy",
+          "meaning": "tự xây hay mua",
+          "example": "We had a build vs. buy discussion."
+        },
+        {
+          "phrase": "vendor lock-in",
+          "meaning": "phụ thuộc nhà cung cấp",
+          "example": "We want to avoid vendor lock-in."
+        },
+        {
+          "phrase": "overhead",
+          "meaning": "chi phí/công sức phát sinh",
+          "example": "Microservices add operational overhead."
         }
       ]
     },
@@ -1471,6 +2621,66 @@
           "phrase": "pay off",
           "meaning": "đem lại kết quả xứng đáng",
           "example": "The investment in monitoring has already paid off."
+        },
+        {
+          "phrase": "refactor",
+          "meaning": "tái cấu trúc code",
+          "example": "We need to refactor the payment module."
+        },
+        {
+          "phrase": "test coverage",
+          "meaning": "độ phủ kiểm thử",
+          "example": "Test coverage is now 80%."
+        },
+        {
+          "phrase": "code quality",
+          "meaning": "chất lượng code",
+          "example": "Code quality affects delivery speed."
+        },
+        {
+          "phrase": "shortcut",
+          "meaning": "lối tắt",
+          "example": "Taking a shortcut now will cost us later."
+        },
+        {
+          "phrase": "quick fix",
+          "meaning": "cách sửa nhanh",
+          "example": "A quick fix won't solve the real problem."
+        },
+        {
+          "phrase": "robust",
+          "meaning": "vững chắc",
+          "example": "We need a robust solution."
+        },
+        {
+          "phrase": "long-term cost",
+          "meaning": "chi phí dài hạn",
+          "example": "Think about the long-term cost of maintenance."
+        },
+        {
+          "phrase": "best practice",
+          "meaning": "cách làm chuẩn",
+          "example": "Code review is an industry best practice."
+        },
+        {
+          "phrase": "reliability",
+          "meaning": "độ tin cậy",
+          "example": "Reliability matters more than new features."
+        },
+        {
+          "phrase": "invest in",
+          "meaning": "đầu tư vào",
+          "example": "We should invest in automation."
+        },
+        {
+          "phrase": "legacy code",
+          "meaning": "code cũ kế thừa",
+          "example": "Legacy code slows us down."
+        },
+        {
+          "phrase": "future-proof",
+          "meaning": "đáp ứng được tương lai",
+          "example": "This design is more future-proof."
         }
       ]
     },
@@ -1534,6 +2744,66 @@
           "phrase": "bring everyone to the table",
           "meaning": "đưa mọi bên cùng ngồi lại",
           "example": "I brought everyone to the table to agree on priorities."
+        },
+        {
+          "phrase": "liaison",
+          "meaning": "người làm cầu nối",
+          "example": "I acted as the liaison between the two teams."
+        },
+        {
+          "phrase": "silo",
+          "meaning": "ốc đảo (làm việc tách biệt)",
+          "example": "We broke down silos between teams."
+        },
+        {
+          "phrase": "shared goal",
+          "meaning": "mục tiêu chung",
+          "example": "We focused on our shared goal."
+        },
+        {
+          "phrase": "kickoff meeting",
+          "meaning": "buổi họp khởi động",
+          "example": "We held a kickoff meeting with all teams."
+        },
+        {
+          "phrase": "point person",
+          "meaning": "người phụ trách chính",
+          "example": "Anna is the point person for QA."
+        },
+        {
+          "phrase": "workshop",
+          "meaning": "buổi làm việc chung",
+          "example": "We ran a two-day workshop with the client."
+        },
+        {
+          "phrase": "get everyone on board",
+          "meaning": "khiến mọi người đồng thuận",
+          "example": "It took time to get everyone on board."
+        },
+        {
+          "phrase": "coordinate with",
+          "meaning": "phối hợp với",
+          "example": "I coordinated with the data team."
+        },
+        {
+          "phrase": "conflicting priorities",
+          "meaning": "ưu tiên mâu thuẫn",
+          "example": "We had conflicting priorities between teams."
+        },
+        {
+          "phrase": "across teams",
+          "meaning": "giữa các nhóm",
+          "example": "We share knowledge across teams."
+        },
+        {
+          "phrase": "joint effort",
+          "meaning": "nỗ lực chung",
+          "example": "The launch was a joint effort."
+        },
+        {
+          "phrase": "stakeholder management",
+          "meaning": "quản lý các bên liên quan",
+          "example": "Stakeholder management is part of my role."
         }
       ]
     },
@@ -1592,6 +2862,46 @@
           "phrase": "with that in mind",
           "meaning": "với điều đó trong đầu",
           "example": "With that in mind, I'd suggest a phased rollout."
+        },
+        {
+          "phrase": "moving on to",
+          "meaning": "chuyển sang",
+          "example": "Moving on to the next topic: hiring."
+        },
+        {
+          "phrase": "on that note",
+          "meaning": "nhân nói về điều đó",
+          "example": "On that note, let's take a short break."
+        },
+        {
+          "phrase": "as for",
+          "meaning": "còn về",
+          "example": "As for the budget, it's already approved."
+        },
+        {
+          "phrase": "in terms of",
+          "meaning": "về mặt",
+          "example": "In terms of cost, option A is cheaper."
+        },
+        {
+          "phrase": "that said",
+          "meaning": "dù vậy",
+          "example": "That said, there are some risks."
+        },
+        {
+          "phrase": "by the way",
+          "meaning": "nhân tiện",
+          "example": "By the way, the demo has moved to Friday."
+        },
+        {
+          "phrase": "to circle back to",
+          "meaning": "quay lại với",
+          "example": "To circle back to your question, yes, it's possible."
+        },
+        {
+          "phrase": "next up",
+          "meaning": "tiếp theo",
+          "example": "Next up is the security review."
         }
       ]
     },
@@ -1677,6 +2987,66 @@
           "phrase": "de-escalate",
           "meaning": "hạ nhiệt",
           "example": "I de-escalated the situation by setting up a quick call."
+        },
+        {
+          "phrase": "tension",
+          "meaning": "sự căng thẳng",
+          "example": "There was some tension between the teams."
+        },
+        {
+          "phrase": "difference of opinion",
+          "meaning": "khác biệt quan điểm",
+          "example": "We had a difference of opinion on the design."
+        },
+        {
+          "phrase": "resolve differences",
+          "meaning": "giải quyết bất đồng",
+          "example": "We resolved our differences over a call."
+        },
+        {
+          "phrase": "one-on-one",
+          "meaning": "buổi gặp riêng 1-1",
+          "example": "I scheduled a one-on-one to discuss it."
+        },
+        {
+          "phrase": "data-driven",
+          "meaning": "dựa trên dữ liệu",
+          "example": "I proposed a data-driven decision."
+        },
+        {
+          "phrase": "listen actively",
+          "meaning": "lắng nghe chủ động",
+          "example": "I listened actively before responding."
+        },
+        {
+          "phrase": "empathize",
+          "meaning": "đồng cảm",
+          "example": "I tried to empathize with his concerns."
+        },
+        {
+          "phrase": "push for",
+          "meaning": "thúc đẩy, đòi",
+          "example": "I pushed for a code freeze before the release."
+        },
+        {
+          "phrase": "heated discussion",
+          "meaning": "cuộc thảo luận gay gắt",
+          "example": "It became a heated discussion."
+        },
+        {
+          "phrase": "agree to disagree",
+          "meaning": "chấp nhận khác quan điểm",
+          "example": "We agreed to disagree on minor points."
+        },
+        {
+          "phrase": "defuse",
+          "meaning": "xoa dịu",
+          "example": "I defused the situation by focusing on facts."
+        },
+        {
+          "phrase": "move forward",
+          "meaning": "tiến lên",
+          "example": "Once we decided, we moved forward together."
         }
       ]
     },
@@ -1740,6 +3110,66 @@
           "phrase": "bounce back",
           "meaning": "phục hồi trở lại",
           "example": "We bounced back and delivered the next release on time."
+        },
+        {
+          "phrase": "setback",
+          "meaning": "trở ngại, thất bại tạm thời",
+          "example": "It was a big setback for the team."
+        },
+        {
+          "phrase": "misjudge",
+          "meaning": "đánh giá sai",
+          "example": "I misjudged the complexity of the task."
+        },
+        {
+          "phrase": "take the blame",
+          "meaning": "nhận lỗi",
+          "example": "I took the blame for the delay."
+        },
+        {
+          "phrase": "learn from",
+          "meaning": "học từ",
+          "example": "I learned a lot from that mistake."
+        },
+        {
+          "phrase": "mistake",
+          "meaning": "sai lầm",
+          "example": "My mistake was not testing with real data."
+        },
+        {
+          "phrase": "oversight",
+          "meaning": "sơ suất",
+          "example": "It was an oversight on my part."
+        },
+        {
+          "phrase": "fall short",
+          "meaning": "không đạt",
+          "example": "We fell short of our target."
+        },
+        {
+          "phrase": "reflect on",
+          "meaning": "suy ngẫm về",
+          "example": "I reflected on what went wrong."
+        },
+        {
+          "phrase": "turn things around",
+          "meaning": "xoay chuyển tình thế",
+          "example": "We turned things around in the next sprint."
+        },
+        {
+          "phrase": "growth mindset",
+          "meaning": "tư duy phát triển",
+          "example": "That failure helped me build a growth mindset."
+        },
+        {
+          "phrase": "make amends",
+          "meaning": "sửa sai, bù đắp",
+          "example": "I made amends by fixing it over the weekend."
+        },
+        {
+          "phrase": "never again",
+          "meaning": "không bao giờ lặp lại",
+          "example": "Now I always double-check configs — never again."
         }
       ]
     },
@@ -1803,6 +3233,66 @@
           "phrase": "to frame my answer",
           "meaning": "để định khung câu trả lời",
           "example": "To frame my answer, let me start with the constraints."
+        },
+        {
+          "phrase": "let me see",
+          "meaning": "để tôi xem",
+          "example": "Let me see… I'd say three things."
+        },
+        {
+          "phrase": "good question",
+          "meaning": "câu hỏi hay",
+          "example": "Good question — I hadn't thought about that."
+        },
+        {
+          "phrase": "how should I put it",
+          "meaning": "nên nói thế nào nhỉ",
+          "example": "How should I put it… it was challenging."
+        },
+        {
+          "phrase": "I'd say",
+          "meaning": "tôi cho là",
+          "example": "I'd say the biggest risk is data quality."
+        },
+        {
+          "phrase": "first of all",
+          "meaning": "trước hết",
+          "example": "First of all, I'd clarify the requirements."
+        },
+        {
+          "phrase": "secondly",
+          "meaning": "thứ hai là",
+          "example": "Secondly, I'd look at the data."
+        },
+        {
+          "phrase": "finally",
+          "meaning": "cuối cùng",
+          "example": "Finally, I'd measure the results."
+        },
+        {
+          "phrase": "to be honest",
+          "meaning": "thành thật mà nói",
+          "example": "To be honest, I haven't used Kafka in production."
+        },
+        {
+          "phrase": "from my experience",
+          "meaning": "theo kinh nghiệm của tôi",
+          "example": "From my experience, small teams move faster."
+        },
+        {
+          "phrase": "broadly speaking",
+          "meaning": "nói chung",
+          "example": "Broadly speaking, there are two approaches."
+        },
+        {
+          "phrase": "that depends on",
+          "meaning": "còn tuỳ vào",
+          "example": "That depends on the traffic pattern."
+        },
+        {
+          "phrase": "the way I see it",
+          "meaning": "theo cách tôi nhìn nhận",
+          "example": "The way I see it, we need both."
         }
       ]
     },
@@ -1861,6 +3351,46 @@
           "phrase": "time-sensitive",
           "meaning": "gấp, nhạy cảm về thời gian",
           "example": "This fix is time-sensitive, so I'll start now."
+        },
+        {
+          "phrase": "crunch time",
+          "meaning": "giai đoạn nước rút",
+          "example": "It was crunch time before the launch."
+        },
+        {
+          "phrase": "prioritize ruthlessly",
+          "meaning": "ưu tiên quyết liệt",
+          "example": "Under pressure, I prioritize ruthlessly."
+        },
+        {
+          "phrase": "stay focused",
+          "meaning": "giữ tập trung",
+          "example": "I stay focused on the most critical task."
+        },
+        {
+          "phrase": "last-minute change",
+          "meaning": "thay đổi phút chót",
+          "example": "The client made a last-minute change."
+        },
+        {
+          "phrase": "curveball",
+          "meaning": "tình huống bất ngờ",
+          "example": "The new regulation was a real curveball."
+        },
+        {
+          "phrase": "adapt quickly",
+          "meaning": "thích nghi nhanh",
+          "example": "We had to adapt quickly."
+        },
+        {
+          "phrase": "keep a cool head",
+          "meaning": "giữ cái đầu lạnh",
+          "example": "I kept a cool head during the outage."
+        },
+        {
+          "phrase": "burn out",
+          "meaning": "kiệt sức",
+          "example": "We rotate on-call so nobody burns out."
         }
       ]
     },
@@ -1924,6 +3454,66 @@
           "phrase": "if budget weren't an issue",
           "meaning": "nếu ngân sách không phải vấn đề",
           "example": "If budget weren't an issue, I'd add a second region."
+        },
+        {
+          "phrase": "presumably",
+          "meaning": "có lẽ là",
+          "example": "Presumably, the data is already clean."
+        },
+        {
+          "phrase": "provided that",
+          "meaning": "miễn là",
+          "example": "It works, provided that traffic stays below 1,000 requests per second."
+        },
+        {
+          "phrase": "as long as",
+          "meaning": "miễn là",
+          "example": "As long as we have the API key, we can start."
+        },
+        {
+          "phrase": "hypothetically",
+          "meaning": "giả sử",
+          "example": "Hypothetically, what if traffic tripled?"
+        },
+        {
+          "phrase": "outside the scope of",
+          "meaning": "nằm ngoài phạm vi",
+          "example": "Security audits are outside the scope of this proposal."
+        },
+        {
+          "phrase": "dependency on",
+          "meaning": "sự phụ thuộc vào",
+          "example": "There's a dependency on the client's API."
+        },
+        {
+          "phrase": "prerequisite",
+          "meaning": "điều kiện tiên quyết",
+          "example": "Access to production data is a prerequisite."
+        },
+        {
+          "phrase": "known limitation",
+          "meaning": "giới hạn đã biết",
+          "example": "One known limitation is offline mode."
+        },
+        {
+          "phrase": "non-negotiable",
+          "meaning": "không thể thương lượng",
+          "example": "Data privacy is non-negotiable."
+        },
+        {
+          "phrase": "to the best of my knowledge",
+          "meaning": "theo hiểu biết của tôi",
+          "example": "To the best of my knowledge, the API is stable."
+        },
+        {
+          "phrase": "subject to",
+          "meaning": "tuỳ thuộc vào",
+          "example": "The plan is subject to budget approval."
+        },
+        {
+          "phrase": "proposal",
+          "meaning": "bản đề xuất",
+          "example": "I'll send the proposal by Friday."
         }
       ]
     },
@@ -1987,6 +3577,66 @@
           "phrase": "competitive advantage",
           "meaning": "lợi thế cạnh tranh",
           "example": "Real-time tracking gives us a competitive advantage."
+        },
+        {
+          "phrase": "revenue",
+          "meaning": "doanh thu",
+          "example": "The feature increased revenue by 5%."
+        },
+        {
+          "phrase": "profitability",
+          "meaning": "khả năng sinh lời",
+          "example": "Automation improved profitability."
+        },
+        {
+          "phrase": "customer retention",
+          "meaning": "giữ chân khách hàng",
+          "example": "Faster support improved customer retention."
+        },
+        {
+          "phrase": "churn",
+          "meaning": "tỉ lệ khách rời bỏ",
+          "example": "Churn dropped after the redesign."
+        },
+        {
+          "phrase": "operational cost",
+          "meaning": "chi phí vận hành",
+          "example": "We reduced operational cost by 30%."
+        },
+        {
+          "phrase": "value for money",
+          "meaning": "đáng đồng tiền",
+          "example": "The client wants value for money."
+        },
+        {
+          "phrase": "payback period",
+          "meaning": "thời gian hoàn vốn",
+          "example": "The payback period is six months."
+        },
+        {
+          "phrase": "market share",
+          "meaning": "thị phần",
+          "example": "The product helped us grow market share."
+        },
+        {
+          "phrase": "user engagement",
+          "meaning": "mức độ tương tác của người dùng",
+          "example": "User engagement doubled after the launch."
+        },
+        {
+          "phrase": "strategic",
+          "meaning": "mang tính chiến lược",
+          "example": "This is a strategic investment."
+        },
+        {
+          "phrase": "KPI",
+          "meaning": "chỉ số hiệu suất chính",
+          "example": "Our main KPI is monthly active users."
+        },
+        {
+          "phrase": "business case",
+          "meaning": "luận chứng kinh doanh",
+          "example": "I wrote the business case for the migration."
         }
       ]
     },
@@ -2050,6 +3700,66 @@
           "phrase": "cache hit ratio",
           "meaning": "tỉ lệ cache trúng",
           "example": "Our cache hit ratio is about 90%."
+        },
+        {
+          "phrase": "load balancing",
+          "meaning": "cân bằng tải",
+          "example": "Load balancing spreads traffic across servers."
+        },
+        {
+          "phrase": "failover",
+          "meaning": "chuyển đổi dự phòng",
+          "example": "Failover takes less than 30 seconds."
+        },
+        {
+          "phrase": "partition",
+          "meaning": "phân vùng",
+          "example": "Each partition holds one region's data."
+        },
+        {
+          "phrase": "replication",
+          "meaning": "sao chép dữ liệu",
+          "example": "We use asynchronous replication."
+        },
+        {
+          "phrase": "strong consistency",
+          "meaning": "nhất quán mạnh",
+          "example": "Payments need strong consistency."
+        },
+        {
+          "phrase": "CDN",
+          "meaning": "mạng phân phối nội dung",
+          "example": "Static files are served from a CDN."
+        },
+        {
+          "phrase": "rate limiting",
+          "meaning": "cơ chế giới hạn tần suất",
+          "example": "Rate limiting protects our API from abuse."
+        },
+        {
+          "phrase": "idempotent",
+          "meaning": "gọi lặp lại vẫn cho cùng kết quả",
+          "example": "The payment API is idempotent."
+        },
+        {
+          "phrase": "write-heavy",
+          "meaning": "ghi nhiều",
+          "example": "The logging system is write-heavy."
+        },
+        {
+          "phrase": "vertical scaling",
+          "meaning": "mở rộng theo chiều dọc",
+          "example": "Vertical scaling hit its limit."
+        },
+        {
+          "phrase": "data model",
+          "meaning": "mô hình dữ liệu",
+          "example": "Let's start with the data model."
+        },
+        {
+          "phrase": "SLA",
+          "meaning": "cam kết mức dịch vụ",
+          "example": "Our SLA is 99.9% uptime."
         }
       ]
     },
@@ -2113,6 +3823,41 @@
           "phrase": "connect the dots",
           "meaning": "kết nối các ý",
           "example": "Let me connect the dots between cost and latency."
+        },
+        {
+          "phrase": "overarching",
+          "meaning": "bao trùm",
+          "example": "The overarching goal is reliability."
+        },
+        {
+          "phrase": "nuts and bolts",
+          "meaning": "chi tiết thực tế",
+          "example": "Now let's get into the nuts and bolts."
+        },
+        {
+          "phrase": "high-level summary",
+          "meaning": "tóm tắt tổng quan",
+          "example": "Here's a high-level summary for leadership."
+        },
+        {
+          "phrase": "step back",
+          "meaning": "lùi lại nhìn tổng thể",
+          "example": "Let's step back for a second."
+        },
+        {
+          "phrase": "in a broader context",
+          "meaning": "trong bối cảnh rộng hơn",
+          "example": "In a broader context, this supports our cloud strategy."
+        },
+        {
+          "phrase": "get down to the details",
+          "meaning": "đi vào chi tiết",
+          "example": "Let's get down to the details."
+        },
+        {
+          "phrase": "takeaway for the business",
+          "meaning": "điều doanh nghiệp rút ra",
+          "example": "The takeaway for the business is lower cost."
         }
       ]
     },
@@ -2176,6 +3921,66 @@
           "phrase": "if I were to redo it",
           "meaning": "nếu làm lại",
           "example": "If I were to redo it, I'd start with a simpler design."
+        },
+        {
+          "phrase": "root of the issue",
+          "meaning": "gốc rễ vấn đề",
+          "example": "Let's get to the root of the issue."
+        },
+        {
+          "phrase": "in particular",
+          "meaning": "đặc biệt là",
+          "example": "In particular, the write path was slow."
+        },
+        {
+          "phrase": "why did you choose",
+          "meaning": "vì sao bạn chọn",
+          "example": "Why did you choose PostgreSQL over MongoDB?"
+        },
+        {
+          "phrase": "what would happen if",
+          "meaning": "điều gì sẽ xảy ra nếu",
+          "example": "What would happen if the cache went down?"
+        },
+        {
+          "phrase": "how would you scale",
+          "meaning": "bạn sẽ mở rộng thế nào",
+          "example": "How would you scale it to 10x users?"
+        },
+        {
+          "phrase": "justify",
+          "meaning": "chứng minh là đúng",
+          "example": "I justified the decision with load-test data."
+        },
+        {
+          "phrase": "alternative approaches",
+          "meaning": "các cách tiếp cận khác",
+          "example": "We considered two alternative approaches."
+        },
+        {
+          "phrase": "under what conditions",
+          "meaning": "trong điều kiện nào",
+          "example": "Under what conditions would this design fail?"
+        },
+        {
+          "phrase": "consistent",
+          "meaning": "nhất quán",
+          "example": "Keep your answers consistent across rounds."
+        },
+        {
+          "phrase": "detail-oriented",
+          "meaning": "chú trọng chi tiết",
+          "example": "I'm detail-oriented when reviewing designs."
+        },
+        {
+          "phrase": "back up with data",
+          "meaning": "chứng minh bằng dữ liệu",
+          "example": "Always back up your claims with data."
+        },
+        {
+          "phrase": "probe",
+          "meaning": "thăm dò, hỏi sâu",
+          "example": "The interviewer probed my design choices."
         }
       ]
     },
@@ -2239,6 +4044,66 @@
           "phrase": "next steps in the process",
           "meaning": "các bước tiếp theo",
           "example": "What are the next steps in the process?"
+        },
+        {
+          "phrase": "team culture",
+          "meaning": "văn hoá đội nhóm",
+          "example": "How would you describe the team culture?"
+        },
+        {
+          "phrase": "growth opportunities",
+          "meaning": "cơ hội phát triển",
+          "example": "What growth opportunities are there in this role?"
+        },
+        {
+          "phrase": "onboarding process",
+          "meaning": "quy trình hội nhập",
+          "example": "What does the onboarding process look like?"
+        },
+        {
+          "phrase": "decision-making",
+          "meaning": "việc ra quyết định",
+          "example": "How does decision-making work in the team?"
+        },
+        {
+          "phrase": "tech stack",
+          "meaning": "bộ công nghệ sử dụng",
+          "example": "What's your current tech stack?"
+        },
+        {
+          "phrase": "key priorities",
+          "meaning": "ưu tiên chính",
+          "example": "What are the key priorities for this quarter?"
+        },
+        {
+          "phrase": "ideal candidate",
+          "meaning": "ứng viên lý tưởng",
+          "example": "What does the ideal candidate look like to you?"
+        },
+        {
+          "phrase": "what keeps you up at night",
+          "meaning": "điều gì khiến bạn trăn trở",
+          "example": "What keeps you up at night about this product?"
+        },
+        {
+          "phrase": "stakeholder expectations",
+          "meaning": "kỳ vọng của các bên liên quan",
+          "example": "How do you manage stakeholder expectations?"
+        },
+        {
+          "phrase": "long-term vision",
+          "meaning": "tầm nhìn dài hạn",
+          "example": "What's the long-term vision for the product?"
+        },
+        {
+          "phrase": "remote collaboration",
+          "meaning": "phối hợp từ xa",
+          "example": "How does the team handle remote collaboration?"
+        },
+        {
+          "phrase": "performance review",
+          "meaning": "đánh giá hiệu suất",
+          "example": "How often do you do performance reviews?"
         }
       ]
     },
@@ -2302,6 +4167,66 @@
           "phrase": "thank you for having me",
           "meaning": "cảm ơn đã mời tôi",
           "example": "Thank you for having me today."
+        },
+        {
+          "phrase": "filler words",
+          "meaning": "từ đệm (um, uh, like)",
+          "example": "I need to cut down on filler words."
+        },
+        {
+          "phrase": "eye contact",
+          "meaning": "giao tiếp bằng mắt",
+          "example": "Keep eye contact with the camera."
+        },
+        {
+          "phrase": "body language",
+          "meaning": "ngôn ngữ cơ thể",
+          "example": "My body language looked nervous."
+        },
+        {
+          "phrase": "strengths and weaknesses",
+          "meaning": "điểm mạnh và điểm yếu",
+          "example": "Let's go over my strengths and weaknesses."
+        },
+        {
+          "phrase": "self-assessment",
+          "meaning": "tự đánh giá",
+          "example": "My self-assessment was too harsh."
+        },
+        {
+          "phrase": "noticeable improvement",
+          "meaning": "tiến bộ rõ rệt",
+          "example": "There's a noticeable improvement since last week."
+        },
+        {
+          "phrase": "work on",
+          "meaning": "cải thiện",
+          "example": "I'm working on my pronunciation."
+        },
+        {
+          "phrase": "take notes",
+          "meaning": "ghi chép",
+          "example": "I took notes during the feedback session."
+        },
+        {
+          "phrase": "mock interview",
+          "meaning": "phỏng vấn thử",
+          "example": "I did a mock interview on Pramp."
+        },
+        {
+          "phrase": "rehearse",
+          "meaning": "tập dượt",
+          "example": "I rehearsed my answers out loud."
+        },
+        {
+          "phrase": "confident",
+          "meaning": "tự tin",
+          "example": "I felt more confident in the second round."
+        },
+        {
+          "phrase": "appreciate the feedback",
+          "meaning": "trân trọng góp ý",
+          "example": "I really appreciate the feedback."
         }
       ]
     },
@@ -2360,6 +4285,46 @@
           "phrase": "articulate",
           "meaning": "diễn đạt rõ ràng",
           "example": "She can articulate complex ideas simply."
+        },
+        {
+          "phrase": "wordy",
+          "meaning": "dài dòng",
+          "example": "My first answer was too wordy."
+        },
+        {
+          "phrase": "cut down",
+          "meaning": "cắt bớt",
+          "example": "I cut my answer down to 90 seconds."
+        },
+        {
+          "phrase": "crisp",
+          "meaning": "gọn gàng, sắc nét",
+          "example": "End with a crisp summary."
+        },
+        {
+          "phrase": "succinct",
+          "meaning": "súc tích",
+          "example": "Her answers were succinct and clear."
+        },
+        {
+          "phrase": "polish",
+          "meaning": "trau chuốt",
+          "example": "I polished my STAR stories."
+        },
+        {
+          "phrase": "coherent",
+          "meaning": "mạch lạc",
+          "example": "Make sure your story is coherent."
+        },
+        {
+          "phrase": "redundant",
+          "meaning": "thừa",
+          "example": "Remove redundant sentences."
+        },
+        {
+          "phrase": "flow",
+          "meaning": "mạch (diễn đạt)",
+          "example": "The flow of my answer was much better."
         }
       ]
     },
@@ -2445,6 +4410,41 @@
           "phrase": "lock down the scope",
           "meaning": "chốt phạm vi",
           "example": "Let's lock down the scope before we start."
+        },
+        {
+          "phrase": "feature request",
+          "meaning": "yêu cầu tính năng",
+          "example": "We received a new feature request."
+        },
+        {
+          "phrase": "statement of work",
+          "meaning": "bản mô tả công việc (SOW)",
+          "example": "It's not in the statement of work."
+        },
+        {
+          "phrase": "additional cost",
+          "meaning": "chi phí phát sinh",
+          "example": "This would require additional cost."
+        },
+        {
+          "phrase": "scope change",
+          "meaning": "thay đổi phạm vi",
+          "example": "Any scope change needs approval."
+        },
+        {
+          "phrase": "re-estimate",
+          "meaning": "ước lượng lại",
+          "example": "We'll need to re-estimate the timeline."
+        },
+        {
+          "phrase": "agreed scope",
+          "meaning": "phạm vi đã thống nhất",
+          "example": "Let's stick to the agreed scope."
+        },
+        {
+          "phrase": "gold-plating",
+          "meaning": "làm thêm những thứ không được yêu cầu",
+          "example": "Avoid gold-plating — deliver what was agreed."
         }
       ]
     },
@@ -2508,6 +4508,41 @@
           "phrase": "yes, and",
           "meaning": "đồng ý, và thêm là",
           "example": "Yes, and we can add the export in the next sprint."
+        },
+        {
+          "phrase": "unfortunately",
+          "meaning": "thật không may",
+          "example": "Unfortunately, that's not possible this sprint."
+        },
+        {
+          "phrase": "not feasible",
+          "meaning": "không khả thi",
+          "example": "That timeline is not feasible."
+        },
+        {
+          "phrase": "I'd recommend against",
+          "meaning": "tôi khuyên không nên",
+          "example": "I'd recommend against skipping QA."
+        },
+        {
+          "phrase": "let's revisit",
+          "meaning": "hãy xem xét lại",
+          "example": "Let's revisit this next month."
+        },
+        {
+          "phrase": "at this stage",
+          "meaning": "ở giai đoạn này",
+          "example": "At this stage, we can't add new features."
+        },
+        {
+          "phrase": "with all due respect",
+          "meaning": "với tất cả sự tôn trọng",
+          "example": "With all due respect, that's a big risk."
+        },
+        {
+          "phrase": "hold off on",
+          "meaning": "tạm hoãn",
+          "example": "Let's hold off on that until Phase 2."
         }
       ]
     },
@@ -2571,6 +4606,41 @@
           "phrase": "iterate based on feedback",
           "meaning": "cải tiến dựa trên phản hồi",
           "example": "We'll iterate based on feedback from the pilot."
+        },
+        {
+          "phrase": "milestone-based",
+          "meaning": "theo cột mốc",
+          "example": "We propose a milestone-based plan."
+        },
+        {
+          "phrase": "staggered release",
+          "meaning": "phát hành so le từng phần",
+          "example": "A staggered release reduces risk."
+        },
+        {
+          "phrase": "headcount",
+          "meaning": "số lượng nhân sự",
+          "example": "We need more headcount to go faster."
+        },
+        {
+          "phrase": "bandwidth",
+          "meaning": "khả năng nhận thêm việc",
+          "example": "The team has no bandwidth this month."
+        },
+        {
+          "phrase": "negotiate",
+          "meaning": "đàm phán",
+          "example": "We negotiated a new deadline."
+        },
+        {
+          "phrase": "counter-proposal",
+          "meaning": "đề xuất ngược lại",
+          "example": "Here's our counter-proposal."
+        },
+        {
+          "phrase": "trade time for scope",
+          "meaning": "đổi thời gian lấy phạm vi",
+          "example": "We can trade time for scope."
         }
       ]
     },
@@ -2634,6 +4704,41 @@
           "phrase": "finalize",
           "meaning": "hoàn tất, chốt",
           "example": "Let's finalize the contract by Friday."
+        },
+        {
+          "phrase": "common understanding",
+          "meaning": "sự hiểu biết chung",
+          "example": "We now have a common understanding."
+        },
+        {
+          "phrase": "on board",
+          "meaning": "đồng ý tham gia",
+          "example": "Is everyone on board with this plan?"
+        },
+        {
+          "phrase": "sign the contract",
+          "meaning": "ký hợp đồng",
+          "example": "We'll sign the contract next week."
+        },
+        {
+          "phrase": "terms",
+          "meaning": "điều khoản",
+          "example": "The terms look fine to us."
+        },
+        {
+          "phrase": "next phase",
+          "meaning": "giai đoạn tiếp theo",
+          "example": "Let's plan the next phase."
+        },
+        {
+          "phrase": "in good faith",
+          "meaning": "với thiện chí",
+          "example": "We negotiated in good faith."
+        },
+        {
+          "phrase": "long-term partnership",
+          "meaning": "quan hệ đối tác lâu dài",
+          "example": "We value our long-term partnership."
         }
       ]
     },
@@ -2697,6 +4802,41 @@
           "phrase": "before we dive in",
           "meaning": "trước khi vào việc chính",
           "example": "Before we dive in, how's everyone doing?"
+        },
+        {
+          "phrase": "long time no see",
+          "meaning": "lâu rồi không gặp",
+          "example": "Long time no see! How have you been?"
+        },
+        {
+          "phrase": "how have you been",
+          "meaning": "dạo này bạn thế nào",
+          "example": "How have you been lately?"
+        },
+        {
+          "phrase": "I hope you're doing well",
+          "meaning": "hy vọng bạn vẫn khoẻ",
+          "example": "I hope you're doing well."
+        },
+        {
+          "phrase": "what's the weather like",
+          "meaning": "thời tiết bên đó thế nào",
+          "example": "What's the weather like in New York today?"
+        },
+        {
+          "phrase": "time zone",
+          "meaning": "múi giờ",
+          "example": "What time is it in your time zone?"
+        },
+        {
+          "phrase": "holiday season",
+          "meaning": "mùa lễ",
+          "example": "Are you traveling during the holiday season?"
+        },
+        {
+          "phrase": "glad to hear that",
+          "meaning": "vui khi nghe vậy",
+          "example": "Glad to hear that!"
         }
       ]
     },
@@ -2760,6 +4900,41 @@
           "phrase": "who's going to own this",
           "meaning": "ai sẽ phụ trách việc này",
           "example": "Who's going to own the data migration?"
+        },
+        {
+          "phrase": "agenda item",
+          "meaning": "mục trong chương trình họp",
+          "example": "Let's move to the next agenda item."
+        },
+        {
+          "phrase": "timebox",
+          "meaning": "giới hạn thời gian",
+          "example": "Let's timebox this discussion to 10 minutes."
+        },
+        {
+          "phrase": "parking lot",
+          "meaning": "danh sách ý để bàn sau",
+          "example": "I'll put that in the parking lot."
+        },
+        {
+          "phrase": "any other business",
+          "meaning": "còn vấn đề gì khác",
+          "example": "Any other business before we close?"
+        },
+        {
+          "phrase": "go around the room",
+          "meaning": "lần lượt từng người",
+          "example": "Let's go around the room for updates."
+        },
+        {
+          "phrase": "keep it brief",
+          "meaning": "nói ngắn gọn",
+          "example": "Please keep it brief, we have 5 minutes left."
+        },
+        {
+          "phrase": "hand it over to",
+          "meaning": "nhường lời cho",
+          "example": "Let me hand it over to Sarah."
         }
       ]
     },
@@ -2818,6 +4993,46 @@
           "phrase": "at a glance",
           "meaning": "nhìn qua",
           "example": "Here are the results at a glance."
+        },
+        {
+          "phrase": "in summary",
+          "meaning": "tóm lại",
+          "example": "In summary, we're on track."
+        },
+        {
+          "phrase": "recommendation",
+          "meaning": "khuyến nghị",
+          "example": "My recommendation: approve phase two."
+        },
+        {
+          "phrase": "decision needed",
+          "meaning": "cần quyết định",
+          "example": "Decision needed by Friday: vendor A or B."
+        },
+        {
+          "phrase": "key risks",
+          "meaning": "rủi ro chính",
+          "example": "The key risks are listed below."
+        },
+        {
+          "phrase": "high-level update",
+          "meaning": "bản cập nhật tổng quan",
+          "example": "Here's a high-level update for leadership."
+        },
+        {
+          "phrase": "keep this brief",
+          "meaning": "viết ngắn gọn",
+          "example": "I'll keep this brief."
+        },
+        {
+          "phrase": "actionable",
+          "meaning": "có thể hành động ngay",
+          "example": "Make your summary actionable."
+        },
+        {
+          "phrase": "background information",
+          "meaning": "thông tin nền",
+          "example": "Background information is in the appendix."
         }
       ]
     },
@@ -2881,6 +5096,41 @@
           "phrase": "touch base",
           "meaning": "liên lạc lại ngắn gọn",
           "example": "Let's touch base again next Tuesday."
+        },
+        {
+          "phrase": "as promised",
+          "meaning": "như đã hứa",
+          "example": "As promised, here are the slides."
+        },
+        {
+          "phrase": "attached",
+          "meaning": "đính kèm",
+          "example": "Please see the attached document."
+        },
+        {
+          "phrase": "friendly reminder",
+          "meaning": "lời nhắc nhẹ",
+          "example": "Just a friendly reminder about Friday's deadline."
+        },
+        {
+          "phrase": "due date",
+          "meaning": "hạn",
+          "example": "The due date for the report is Monday."
+        },
+        {
+          "phrase": "ownership",
+          "meaning": "trách nhiệm sở hữu",
+          "example": "Please confirm ownership of each item."
+        },
+        {
+          "phrase": "recap email",
+          "meaning": "email tóm tắt",
+          "example": "I'll send a recap email within an hour."
+        },
+        {
+          "phrase": "following up on",
+          "meaning": "xin hỏi tiếp về",
+          "example": "I'm following up on our call yesterday."
         }
       ]
     },
@@ -2944,6 +5194,41 @@
           "phrase": "elevator pitch",
           "meaning": "lời giới thiệu ngắn 60 giây",
           "example": "I practiced my elevator pitch every morning."
+        },
+        {
+          "phrase": "accomplished",
+          "meaning": "xuất sắc, giàu thành tích",
+          "example": "I'm an accomplished backend engineer."
+        },
+        {
+          "phrase": "portfolio",
+          "meaning": "hồ sơ sản phẩm",
+          "example": "You can see my work in my portfolio."
+        },
+        {
+          "phrase": "headline",
+          "meaning": "dòng tiêu đề (LinkedIn)",
+          "example": "My LinkedIn headline highlights fintech."
+        },
+        {
+          "phrase": "endorsement",
+          "meaning": "sự xác nhận kỹ năng",
+          "example": "I received endorsements for system design."
+        },
+        {
+          "phrase": "quantifiable achievements",
+          "meaning": "thành tích định lượng được",
+          "example": "My CV focuses on quantifiable achievements."
+        },
+        {
+          "phrase": "transferable skills",
+          "meaning": "kỹ năng chuyển đổi được",
+          "example": "Communication is a transferable skill."
+        },
+        {
+          "phrase": "personal brand",
+          "meaning": "thương hiệu cá nhân",
+          "example": "I'm building my personal brand on LinkedIn."
         }
       ]
     },
@@ -3007,6 +5292,41 @@
           "phrase": "I'm excited about this opportunity",
           "meaning": "tôi rất hào hứng với cơ hội này",
           "example": "I'm excited about this opportunity and want to make it work."
+        },
+        {
+          "phrase": "benefits",
+          "meaning": "phúc lợi",
+          "example": "What benefits are included in the offer?"
+        },
+        {
+          "phrase": "equity",
+          "meaning": "cổ phần",
+          "example": "Does the offer include equity?"
+        },
+        {
+          "phrase": "paid time off",
+          "meaning": "ngày nghỉ có lương",
+          "example": "How many days of paid time off do you offer?"
+        },
+        {
+          "phrase": "negotiable",
+          "meaning": "có thể thương lượng",
+          "example": "Is the start date negotiable?"
+        },
+        {
+          "phrase": "counteroffer",
+          "meaning": "đề nghị lại (về lương)",
+          "example": "I'd like to make a counteroffer."
+        },
+        {
+          "phrase": "start date",
+          "meaning": "ngày bắt đầu làm",
+          "example": "My earliest start date is May 1."
+        },
+        {
+          "phrase": "accept the offer",
+          "meaning": "nhận lời mời làm việc",
+          "example": "I'm happy to accept the offer."
         }
       ]
     },
@@ -3065,6 +5385,46 @@
           "phrase": "by day 90",
           "meaning": "đến ngày thứ 90",
           "example": "By day 90, I aim to own one service end to end."
+        },
+        {
+          "phrase": "hit the ground running",
+          "meaning": "bắt tay làm việc hiệu quả ngay",
+          "example": "I want to hit the ground running."
+        },
+        {
+          "phrase": "onboarding",
+          "meaning": "quá trình hội nhập",
+          "example": "Onboarding usually takes two weeks."
+        },
+        {
+          "phrase": "learning curve",
+          "meaning": "quá trình làm quen",
+          "example": "The learning curve was steep."
+        },
+        {
+          "phrase": "add value",
+          "meaning": "tạo ra giá trị",
+          "example": "I want to add value from the first month."
+        },
+        {
+          "phrase": "long-term goal",
+          "meaning": "mục tiêu dài hạn",
+          "example": "My long-term goal is to become a staff engineer."
+        },
+        {
+          "phrase": "milestone review",
+          "meaning": "đánh giá theo mốc",
+          "example": "We'll do a milestone review at day 60."
+        },
+        {
+          "phrase": "ramp up",
+          "meaning": "tăng tốc dần",
+          "example": "It took me a month to ramp up."
+        },
+        {
+          "phrase": "lifelong learner",
+          "meaning": "người học suốt đời",
+          "example": "I'm a lifelong learner."
         }
       ]
     },

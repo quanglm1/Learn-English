@@ -91,3 +91,21 @@
   {%- elif test_type == 'final' %}<span class="badge completed">Tốt nghiệp</span>{% endif -%}
   {%- if pass_score %} <span class="badge">Đạt ≥ {{ '%.1f' % pass_score }}</span>{% endif -%}
 {%- endmacro %}
+
+{% macro task_list(tasks, prefix, week_number, checks, next_url) %}
+<ul class="checklist">
+  {% for t in tasks %}{% set key = prefix ~ loop.index0 %}{% set done = key in checks %}
+  <li class="{{ 'done' if done }}">
+    <form method="post" action="{{ url_for('week_task', n=week_number, key=key) }}">
+      {{ csrf() }}<input type="hidden" name="next" value="{{ next_url }}">
+      <button class="check" title="{{ 'Bỏ đánh dấu' if done else 'Đánh dấu đã làm' }}" aria-pressed="{{ 'true' if done else 'false' }}">{{ '✔' if done else '' }}</button>
+    </form>
+    <span>{{ t }}</span>
+  </li>
+  {% endfor %}
+</ul>
+{% endmacro %}
+
+{% macro audio_player(r) %}
+<audio controls preload="none" src="{{ url_for('media', rid=r.id) }}" style="width:100%"></audio>
+{% endmacro %}

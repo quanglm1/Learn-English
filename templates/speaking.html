@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, audio_player with context %}
+{% block title %}Nói · Bài ghi âm{% endblock %}
+{% block content %}
+<h1>🎙️ Nói</h1>
+{% if storage_kind != 'b2' %}
+<div class="notice">Chưa cấu hình Backblaze B2 — file đang lưu trên ổ đĩa server. Xem mục <b>Backblaze B2</b> trong <code>DEPLOY.md</code> để bật lưu trữ trên B2.</div>
+{% endif %}
+
+<section class="card">
+  <h2>⬆️ Upload bài nói</h2>
+  <p class="muted">Bài nói tuần {{ week.week_number }}: {{ speak_task }}</p>
+  <form method="post" action="{{ url_for('speaking_upload') }}" enctype="multipart/form-data" class="stack">
+    {{ csrf() }}<input type="hidden" name="next" value="{{ request.full_path }}">
+    <label>File ghi âm (m4a, mp3, wav, ogg, webm… tối đa {{ max_mb }} MB)</label>
+    <input type="file" name="file" accept="{{ accept }}" required>
+    <label>Chủ đề / câu hỏi đã trả lời</label>
+    <input type="text" name="topic" placeholder="VD: Tell me about a time you failed (STAR)">
+    <div class="form-row">
+      <div><label>Tuần</label><input type="number" name="week" min="1" max="52" value="{{ week.week_number }}"></div>
+      <div><label>Ngày</label><input type="date" name="date" value="{{ today.isoformat() }}"></div>
+    </div>
+    <label>Ghi chú</label>
+    <input type="text" name="notes" placeholder="VD: lần 2, nói chậm hơn">
+    <button class="btn primary block">Upload</button>
+  </form>
+</section>
+
+<form method="get" class="row" style="margin-bottom:12px">
+  <select name="w" style="max-width:180px"><option value="">Mọi tuần</option>
+    {% for i in range(1, 53) %}<option value="{{ i }}" {{ 'selected' if week_filter == i }}>Tuần {{ i }}</option>{% endfor %}</select>
+  <button class="btn">Lọc</button>
+</form>
+
+{% for r in rows %}
+<section class="card" id="rec-{{ r.id }}">
+  <div class="spread">
+    <div><b>{{ r.topic or r.filename }}</b><br>
+      <small>{{ r.rec_date }} · <a href="{{ url_for('week', n=r.week_number) }}">Tuần {{ r.week_number }}</a>
+        {% if r.size_bytes %} · {{ (r.size_bytes / 1048576)|round(1) }} MB{% endif %} · {{ 'B2' if r.storage == 'b2' else 'server' }}</small></div>
+    <div class="row">
+      {% if r.otter_accuracy is not none %}<span class="badge {{ 'completed' if r.otter_accuracy >= 88 else ('in_progress' if r.otter_accuracy >= 80 else 'morning') }}">Otter {{ r.otter_accuracy }}%</span>{% endif %}
+      {% if r.self_score %}<span class="badge">★ {{ '%.1f' % r.self_score }}</span>{% endif %}
+    </div>
+  </div>
+  <div style="margin:8px 0">{{ audio_player(r) }}</div>
+  {% if r.notes %}<p class="muted">{{ r.notes }}</p>{% endif %}
+  {% if r.transcript %}<details><summary><small>Transcript</small></summary><div style="white-space:pre-line">{{ r.transcript }}</div></details>{% endif %}
+  <details>
+    <summary><small>✍️ Chấm & ghi nhận xét</small></summary>
+    <form method="post" action="{{ url_for('speaking_update', rid=r.id) }}" class="stack">
+      {{ csrf() }}<input type="hidden" name="next" value="{{ request.full_path }}">
+      <label>Chủ đề</label><input type="text" name="topic" value="{{ r.topic or '' }}">
+      <div class="form-row">
+        <div><label>Otter.ai đúng (%)</label><input type="number" name="otter_accuracy" min="0" max="100" value="{{ r.otter_accuracy if r.otter_accuracy is not none else '' }}"></div>
+        <div><label>Tự chấm (1–5)</label><input type="number" name="self_score" min="1" max="5" step="0.1" value="{{ r.self_score or '' }}"></div>
+      </div>
+      <label>Transcript (dán từ Otter.ai/Whisper)</label>
+      <textarea name="transcript" rows="4">{{ r.transcript or '' }}</textarea>
+      <label>Nhận xét: lỗi phát âm, từ đệm, chỗ ngập ngừng…</label>
+      <textarea name="notes">{{ r.notes or '' }}</textarea>
+      <button class="btn small primary">Lưu</button>
+    </form>
+    <form method="post" action="{{ url_for('speaking_delete', rid=r.id) }}" onsubmit="return confirm('Xoá bài nói này (cả file ghi âm)?')" style="margin-top:6px">
+      {{ csrf() }}<input type="hidden" name="next" value="{{ request.full_path }}">
+      <button class="btn small danger">Xoá bài nói</button>
+    </form>
+  </details>
+</section>
+{% else %}
+<div class="card"><p class="muted">Chưa có bài nói nào. Ghi âm bằng điện thoại (Voice Memos/Ghi âm) rồi upload ở trên.</p></div>
+{% endfor %}
+{% endblock %}

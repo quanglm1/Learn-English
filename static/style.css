@@ -163,3 +163,19 @@ th { color: var(--muted); font-weight: 600; font-size: .8rem; }
 .inline { display: inline; }
 .center { text-align: center; }
 .login-box { max-width: 360px; margin: 12vh auto; }
+
+/* checklist */
+ul.checklist { list-style: none; padding: 0; margin: .3rem 0; }
+ul.checklist li { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; }
+ul.checklist li.done span { color: var(--muted); text-decoration: line-through; }
+ul.checklist form { margin: 0; }
+.check { width: 26px; height: 26px; flex: 0 0 26px; border-radius: 8px; border: 2px solid var(--border);
+  background: var(--surface); color: #fff; font-weight: 700; cursor: pointer; padding: 0; line-height: 1; }
+li.done .check { background: var(--ok); border-color: var(--ok); }
+.item-done { opacity: .75; }
+.mini-stats { display: flex; gap: 14px; flex-wrap: wrap; font-size: .9rem; color: var(--muted); }
+.mini-stats b { color: var(--text); }
+.topnav a { padding: 8px 9px; }
+.topnav { overflow-x: auto; scrollbar-width: none; }
+.topnav::-webkit-scrollbar { display: none; }
+.topnav a { white-space: nowrap; }

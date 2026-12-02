@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import csrf, vocab_item, vocab_add_form, skill_tags, test_badge with context %}
+{% from "_macros.html" import csrf, vocab_item, vocab_add_form, skill_tags, test_badge, task_list, audio_player with context %}
 {% block title %}Tuần {{ w.week_number }} · {{ w.title }}{% endblock %}
 {% block content %}
 <div class="spread">
@@ -16,18 +16,33 @@
 <div class="grid two">
   <section class="card">
     <h2>☀️ Ca Sáng · Nạp</h2>
-    <ul class="tasks">{% for t in morning_tasks %}<li>{{ t }}</li>{% endfor %}</ul>
+    {{ task_list(morning_tasks, 'm', w.week_number, checks, url_for('week', n=w.week_number)) }}
   </section>
   <section class="card">
     <h2>🌙 Ca Tối · Xuất</h2>
-    <ul class="tasks">{% for t in evening_tasks %}<li>{{ t }}</li>{% endfor %}</ul>
+    {{ task_list(evening_tasks, 'e', w.week_number, checks, url_for('week', n=w.week_number)) }}
   </section>
 </div>
 
 <section class="card">
   <h2>🎯 Bài test Chủ Nhật {{ test_badge(w.test_type, w.pass_score) }}</h2>
-  <p>{{ w.sunday_test }}</p>
+  {{ task_list([w.sunday_test], 't', w.week_number, checks, url_for('week', n=w.week_number)) }}
 </section>
+
+<div class="grid two">
+  <section class="card">
+    <div class="spread"><h2>🎧 Nghe tuần này</h2><a href="{{ url_for('listening', w=w.week_number) }}">Mở</a></div>
+    {% if listening %}<ul class="clean">{% for n in listening[:6] %}
+      <li>{{ '✔' if n.done else '○' }} {{ n.source }}{% if n.minutes %} <small>· {{ n.minutes }}'</small>{% endif %}</li>{% endfor %}</ul>
+    {% else %}<p class="muted">Chưa có ghi chú nghe.</p>{% endif %}
+  </section>
+  <section class="card">
+    <div class="spread"><h2>🎙️ Bài nói tuần này</h2><a href="{{ url_for('speaking', w=w.week_number) }}">Mở</a></div>
+    {% if recordings %}<ul class="clean">{% for r in recordings[:4] %}
+      <li><small>{{ r.rec_date }} · {{ r.topic or r.filename }}{% if r.otter_accuracy is not none %} · Otter {{ r.otter_accuracy }}%{% endif %}</small>{{ audio_player(r) }}</li>{% endfor %}</ul>
+    {% else %}<p class="muted">Chưa có bài nói.</p>{% endif %}
+  </section>
+</div>
 
 <section class="card">
   <div class="spread">

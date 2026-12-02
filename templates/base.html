@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#2f6fed">
   <title>{% block title %}English 52 Weeks{% endblock %}</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=3">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=4">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
 </head>
 <body>
@@ -20,6 +20,8 @@
       {{ nav_link('dashboard', 'Hôm nay', '') }}
       {{ nav_link('weeks', 'Lộ trình', '', ('week',)) }}
       {{ nav_link('vocab', 'Từ vựng', '') }}
+      {{ nav_link('listening', 'Nghe', '') }}
+      {{ nav_link('speaking', 'Nói', '') }}
       {{ nav_link('quiz', 'Ôn tập', '') }}
       {{ nav_link('logs', 'Nhật ký', '') }}
       {{ nav_link('guide', 'Hướng dẫn', '') }}
@@ -41,10 +43,10 @@
 </main>
 <nav class="tabbar">
   {{ nav_link('dashboard', 'Hôm nay', '🏠') }}
-  {{ nav_link('weeks', 'Lộ trình', '🗺️', ('week',)) }}
   {{ nav_link('vocab', 'Từ vựng', '🔤') }}
-  {{ nav_link('quiz', 'Ôn tập', '🧠') }}
-  {{ nav_link('more', 'Khác', '☰', ('logs', 'guide', 'backup')) }}
+  {{ nav_link('listening', 'Nghe', '🎧') }}
+  {{ nav_link('speaking', 'Nói', '🎙️') }}
+  {{ nav_link('more', 'Khác', '☰', ('weeks', 'week', 'quiz', 'logs', 'guide', 'backup')) }}
 </nav>
 <script src="{{ url_for('static', filename='app.js') }}?v=3" defer></script>
 </body>

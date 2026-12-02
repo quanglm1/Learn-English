@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import log_form, vocab_item, skill_tags, test_badge with context %}
+{% from "_macros.html" import log_form, vocab_item, skill_tags, test_badge, task_list, csrf with context %}
 {% block title %}Hôm nay · English 52{% endblock %}
 {% block content %}
 <div class="spread">
@@ -36,7 +36,11 @@
       <h2>{{ '☀️' if key == 'morning' else '🌙' }} {{ sess.label }}</h2>
       {% if key in done_sessions %}<span class="badge completed">✔ Đã học</span>{% else %}<span class="badge">{{ sess.duration }}</span>{% endif %}
     </div>
-    <ul class="tasks">{% for t in tasks %}<li>{{ t }}</li>{% endfor %}</ul>
+    {{ task_list(tasks, 'm' if key == 'morning' else 'e', week.week_number, checks, url_for('dashboard')) }}
+    <p class="row" style="margin:4px 0 6px">
+      {% if key == 'morning' %}<a class="btn small" href="{{ url_for('listening') }}">🎧 Ghi chú nghe{% if today_listening %} · {{ today_listening }} hôm nay{% endif %}</a>
+      {% else %}<a class="btn small" href="{{ url_for('speaking') }}">🎙️ Upload bài nói{% if today_recordings %} · {{ today_recordings }} hôm nay{% endif %}</a>{% endif %}
+    </p>
     <details>
       <summary>Cách làm từng bước</summary>
       <ol>{% for st in sess.steps %}<li><span class="skill {{ st.skill }}">{{ SKILL_LABELS[st.skill] }}</span> {{ st.minutes }}' — {{ st.text }}</li>{% endfor %}</ol>
@@ -48,6 +52,20 @@
   </section>
   {% endfor %}
 </div>
+
+{% if listening_todo %}
+<section class="card">
+  <div class="spread"><h2>🎧 Cần nghe</h2><a href="{{ url_for('listening', status='todo') }}">Tất cả</a></div>
+  <ul class="clean">
+  {% for n in listening_todo %}
+    <li class="row" style="flex-wrap:nowrap">
+      <form method="post" action="{{ url_for('listening_toggle', nid=n.id) }}">{{ csrf() }}<input type="hidden" name="next" value="{{ url_for('dashboard') }}"><button class="check" title="Đánh dấu đã nghe"></button></form>
+      <span>{% if n.url %}<a href="{{ n.url }}" target="_blank" rel="noopener noreferrer">{{ n.source }}</a>{% else %}{{ n.source }}{% endif %} <small>· T{{ n.week_number }}</small></span>
+    </li>
+  {% endfor %}
+  </ul>
+</section>
+{% endif %}
 
 <section class="card">
   <div class="spread">

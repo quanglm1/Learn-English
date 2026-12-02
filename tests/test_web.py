@@ -62,6 +62,25 @@ class WebTestCase(unittest.TestCase):
         self.assertIn("Branch D", r.get_data(as_text=True))
         self.assertEqual(self.client.get("/backup/download").data[:15], b"SQLite format 3")
 
+    def test_listening_speaking(self):
+        import io
+        tok = self._login()
+        r = self.client.post("/listening", data={"csrf": tok, "source": "Lenny's Podcast", "minutes": "10",
+                                                 "activity": "podcast"}, follow_redirects=True)
+        self.assertIn("Đã lưu ghi chú nghe", r.get_data(as_text=True))
+        r = self.client.post("/speaking/upload", data={"csrf": tok, "week": "1", "topic": "Intro",
+                                                       "file": (io.BytesIO(b"fake-audio"), "intro.m4a")},
+                             content_type="multipart/form-data", follow_redirects=True)
+        self.assertIn("Đã upload", r.get_data(as_text=True))
+        conn = self.app.db.get_connection()
+        rid = conn.execute("SELECT MAX(id) FROM recordings").fetchone()[0]
+        conn.close()
+        self.assertEqual(self.client.get(f"/media/{rid}").data, b"fake-audio")
+        for url in ["/listening", "/speaking", "/week/1"]:
+            self.assertEqual(self.client.get(url).status_code, 200, url)
+        self.client.post(f"/speaking/{rid}/delete", data={"csrf": tok})
+        self.assertEqual(self.client.get(f"/media/{rid}").status_code, 404)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -58,6 +58,18 @@
 - Chống trùng không phân biệt hoa/thường (unique index trên `LOWER(phrase)`); thêm lại cụm đã có sẽ cập nhật nghĩa/ví dụ.
 - Tra cứu theo ID hoặc cụm từ. Khi `times_used >= 3` → tự đặt `mastered = 1`.
 
+### FR-06 — Nghe: ghi chú & đánh dấu (`listening_notes`)
+- Mỗi mục: tuần, ngày, nguồn (bắt buộc), link `http(s)`, số phút, loại (nghe hiểu/chép chính tả/shadowing/podcast/video/họp thật), ghi chú ý chính & câu nghe chưa ra, cụm từ mới, trạng thái **đã nghe/chưa nghe** (có thời điểm đánh dấu).
+- Thêm sẵn ở trạng thái “chưa nghe” để làm danh sách cần nghe; trang Hôm nay hiện tối đa 5 mục cần nghe, tick 1 chạm.
+
+### FR-07 — Nói: bài ghi âm (`recordings`) lưu trên Backblaze B2
+- Upload file âm thanh (`mp3, m4a, aac, wav, ogg, opus, webm, flac, mp4, amr, 3gp`; tối đa `MAX_UPLOAD_MB`), kèm tuần, ngày, chủ đề/câu hỏi, ghi chú.
+- Lưu trữ qua S3 API của Backblaze B2 (key `recordings/wNN/<thời gian>-<id>-<tên>.ext`); phát lại bằng link có chữ ký hạn 1 giờ (bucket private) hoặc `B2_CDN_URL` (bucket public/CDN). Chưa cấu hình B2 → lưu ở ổ đĩa và app tự phục vụ (hỗ trợ tua/Range).
+- Ghi nhận cho mỗi bài: transcript (Otter.ai/Whisper), % Otter nhận đúng (0–100), tự chấm 1.0–5.0, nhận xét. Xoá bài nói xoá luôn file trên B2.
+
+### FR-08 — Checklist bài tập tuần (`task_checks`)
+- Mỗi bài tập ca Sáng (`m0..m2`), ca Tối (`e0..e1`) và bài test Chủ Nhật (`t0`) có thể đánh dấu đã làm/bỏ đánh dấu, hiển thị ở trang Hôm nay và trang Tuần.
+
 ### FR-03b — Ôn tập (Quiz)
 - Sinh ngẫu nhiên N cụm (5–100) trong khoảng tuần chọn, có thể chỉ lấy cụm chưa mastered; hai chiều hỏi; tự đánh dấu và hiển thị % (mốc đạt 85%).
 
@@ -102,6 +114,9 @@ Mã thoát: `0` thành công, `2` lỗi dữ liệu đầu vào (thông báo ra 
 - `weeks(week_number PK 1..52, phase, title, focus, sources JSON, tasks JSON, sunday_test, vocab_target, test_type CHECK, pass_score CHECK 1–5, status CHECK, started_at, completed_at)`
 - `daily_logs(id, log_date CHECK định dạng, week_number FK, session CHECK, minutes CHECK > 0, skills, notes, created_at)`
 - `vocabulary(id, phrase, meaning, example, week_number FK, times_used CHECK ≥ 0, mastered CHECK 0/1, created_at, last_used_at)` + unique index `LOWER(phrase)`
+- `recordings(id, week_number FK, rec_date, topic, storage CHECK local/b2, storage_key UNIQUE, filename, content_type, size_bytes, duration_sec, transcript, notes, otter_accuracy CHECK 0–100, self_score CHECK 1–5, created_at)`
+- `listening_notes(id, week_number FK, note_date, source, url, minutes CHECK > 0, activity CHECK, notes, new_phrases, done CHECK 0/1, done_at, created_at)`
+- `task_checks(week_number FK, task_key, done_at, PK(week_number, task_key))`
 - `weekly_reviews(id, week_number FK UNIQUE, review_date, 5 điểm CHECK 1.0–5.0, average_score, weakest_skill CHECK, adjustment_branch, recommendation, notes, created_at)`
 
 ## 6. Yêu cầu phi chức năng
@@ -126,4 +141,4 @@ Nguồn: *Lộ trình toàn diện 52 tuần: Từ vựng – Nghe – Nói – 
 | Q3 – Phỏng vấn chuyên sâu | 27–39 | Xung đột, nhận trách nhiệm, câu giờ, áp lực cao, giả định/ràng buộc (RFP), giá trị kinh doanh, system design, chuyển tầng Biz/Tech, drill-down 3 tầng, câu hỏi ngược, mock 45' | Tháng: T30 (≥3.3), T34 (≥3.4) · Quý: T39 (≥3.5) |
 | Q4 – Đàm phán & Thực chiến | 40–52 | Scope creep, pushback, phased delivery, đồng thuận, small talk, điều phối họp, BLUF, CV/LinkedIn/Elevator pitch, offer, 30-60-90, phỏng vấn thật | Tháng: T43 (≥3.6), T47 (≥3.8) · T50 mock 60' (≥4.0) · Tốt nghiệp T52 (≥4.0 mọi trụ cột) |
 
-Mục tiêu từ vựng: 20 cụm/tuần ở Q1–Q3 (tuần ôn 15 cụm), 15 cụm/tuần ở Q4. Mỗi tuần nạp sẵn 7–8 cụm lõi (tổng 368 cụm, có nghĩa và câu ví dụ ngữ cảnh công việc); phần còn lại người học tự nhặt từ bài đọc và thêm vào app.
+Mục tiêu từ vựng: 20 cụm/tuần ở Q1–Q3 (tuần ôn 15 cụm), 15 cụm/tuần ở Q4. Mỗi tuần nạp **đủ chỉ tiêu** (tổng 840 cụm), đa dạng loại: collocation, phrasal verb, idiom, từ khoá chuyên môn, mẫu câu phỏng vấn/họp; cụm nào cũng có nghĩa tiếng Việt và câu ví dụ trong ngữ cảnh công việc kỹ sư. Người học vẫn có thể thêm cụm tự nhặt.

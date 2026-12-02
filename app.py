@@ -22,6 +22,7 @@ from flask import (Flask, abort, flash, g, redirect, render_template, request,
                    send_file, session, url_for)
 
 import db
+import storage
 
 SKILL_LABELS = {"vocab": "Từ vựng", "reading": "Đọc", "writing": "Viết",
                 "listening": "Nghe", "speaking": "Nói"}
@@ -41,8 +42,9 @@ app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
     SESSION_COOKIE_SECURE=ON_RENDER,
-    MAX_CONTENT_LENGTH=50 * 1024 * 1024,
+    MAX_CONTENT_LENGTH=int(os.environ.get("MAX_UPLOAD_MB", "100")) * 1024 * 1024,
 )
+STORAGE = storage.from_env(db.DB_PATH.parent / "uploads")
 
 # Create the database (and seed the syllabus) once at startup if it does not exist yet.
 _boot = db.open_db()
@@ -96,6 +98,7 @@ def _inject():
         "SKILLS": db.SKILLS,
         "SESSION_SKILLS": SESSION_SKILLS,
         "meta": db.load_syllabus_meta(),
+        "LISTEN_ACTIVITIES": db.LISTEN_ACTIVITIES,
         "auth_enabled": bool(APP_PASSWORD),
         "today": date.today(),
     }
@@ -168,6 +171,12 @@ def dashboard():
         is_sunday=date.today().weekday() == 6, now_hour=datetime.now().hour,
         backup_reminder=backup_reminder and has_any_data,
         last_review=stats["last_review"], week_vocab_count=week_vocab_count,
+        checks=db.get_task_checks(conn, week_no),
+        listening_todo=db.list_listening_notes(conn, status="todo", limit=5),
+        today_listening=conn.execute("SELECT COUNT(*) FROM listening_notes WHERE note_date=? AND done=1",
+                                     (date.today().isoformat(),)).fetchone()[0],
+        today_recordings=conn.execute("SELECT COUNT(*) FROM recordings WHERE rec_date=?",
+                                      (date.today().isoformat(),)).fetchone()[0],
     )
 
 
@@ -232,6 +241,9 @@ def week(n: int):
         "week.html", w=w, morning_tasks=morning_tasks, evening_tasks=evening_tasks, ai_prompt=ai_prompt,
         vocab=vocab_rows, logs=db.get_recent_logs(conn, week=n, limit=10),
         review=db.get_review(conn, n), current=db.get_current_week_number(conn),
+        checks=db.get_task_checks(conn, n),
+        recordings=db.list_recordings(conn, week=n, limit=20),
+        listening=db.list_listening_notes(conn, week=n, limit=50),
         minutes=conn.execute("SELECT COALESCE(SUM(minutes),0) FROM daily_logs WHERE week_number=?",
                              (n,)).fetchone()[0],
     )
@@ -245,6 +257,15 @@ def week_status(n: int):
     except ValueError as exc:
         flash(str(exc), "error")
     return redirect(url_for("week", n=n))
+
+
+@app.post("/week/<int:n>/task/<key>")
+def week_task(n: int, key: str):
+    try:
+        db.toggle_task(get_db(), n, key)
+    except ValueError as exc:
+        flash(str(exc), "error")
+    return redirect(_safe_next(url_for("week", n=n)))
 
 
 @app.post("/week/<int:n>/review")
@@ -311,6 +332,170 @@ def vocab_delete(vid: int):
     if db.delete_vocab(get_db(), vid):
         flash("Đã xoá cụm từ.", "ok")
     return redirect(_safe_next(url_for("vocab")))
+
+
+# --------------------------------------------------------------------------- listening
+def _week_arg(default=None):
+    v = request.args.get("w", "")
+    return int(v) if v.isdigit() and 1 <= int(v) <= 52 else default
+
+
+@app.get("/listening")
+def listening():
+    conn = get_db()
+    current = db.get_current_week_number(conn)
+    week_filter = _week_arg()
+    status = request.args.get("status") or None
+    w = db.get_week(conn, week_filter or current)
+    listen_task = next((t.split(": ", 1)[-1] for t in w["tasks"] if t.startswith("[Sáng] Nghe")), "")
+    rows = db.list_listening_notes(conn, week=week_filter, status=status)
+    totals = conn.execute("SELECT COUNT(*), COALESCE(SUM(done),0), COALESCE(SUM(CASE WHEN done=1 THEN minutes END),0)"
+                          " FROM listening_notes").fetchone()
+    return render_template("listening.html", rows=rows, current=current, week_filter=week_filter,
+                           status=status, listen_task=listen_task, totals=totals, week=w)
+
+
+@app.post("/listening")
+def listening_add():
+    f = request.form
+    try:
+        db.add_listening_note(
+            get_db(), f.get("source", ""), week=int(f["week"]) if f.get("week") else None,
+            note_date=f.get("date") or None, url=f.get("url") or None, minutes=f.get("minutes"),
+            activity=f.get("activity") or "listen", notes=(f.get("notes") or "").strip() or None,
+            new_phrases=(f.get("new_phrases") or "").strip() or None, done=bool(f.get("done")),
+        )
+        flash("Đã lưu ghi chú nghe.", "ok")
+    except ValueError as exc:
+        flash(str(exc), "error")
+    return redirect(_safe_next(url_for("listening")))
+
+
+@app.post("/listening/<int:nid>/toggle")
+def listening_toggle(nid: int):
+    try:
+        done = db.toggle_listening_done(get_db(), nid)
+        flash("✔ Đã đánh dấu đã nghe." if done else "Đã chuyển về chưa nghe.", "ok")
+    except LookupError as exc:
+        flash(str(exc), "error")
+    return redirect(_safe_next(url_for("listening")))
+
+
+@app.post("/listening/<int:nid>")
+def listening_update(nid: int):
+    f = request.form
+    try:
+        db.update_listening_note(get_db(), nid, source=f.get("source", "").strip() or "?",
+                                 url=f.get("url", "").strip(), minutes=f.get("minutes"),
+                                 activity=f.get("activity") or "listen", notes=f.get("notes", "").strip(),
+                                 new_phrases=f.get("new_phrases", "").strip())
+        flash("Đã cập nhật ghi chú.", "ok")
+    except ValueError as exc:
+        flash(str(exc), "error")
+    return redirect(_safe_next(url_for("listening")))
+
+
+@app.post("/listening/<int:nid>/delete")
+def listening_delete(nid: int):
+    if db.delete_listening_note(get_db(), nid):
+        flash("Đã xoá ghi chú.", "ok")
+    return redirect(_safe_next(url_for("listening")))
+
+
+# --------------------------------------------------------------------------- speaking (recordings)
+@app.get("/speaking")
+def speaking():
+    conn = get_db()
+    current = db.get_current_week_number(conn)
+    week_filter = _week_arg()
+    w = db.get_week(conn, week_filter or current)
+    speak_task = next((t.split(": ", 1)[-1] for t in w["tasks"] if t.startswith("[Tối] Nói")), "")
+    return render_template("speaking.html", rows=db.list_recordings(conn, week=week_filter),
+                           current=current, week_filter=week_filter, speak_task=speak_task, week=w,
+                           storage_kind=STORAGE.kind, max_mb=app.config["MAX_CONTENT_LENGTH"] // (1024 * 1024),
+                           accept=",".join(sorted(storage.ALLOWED_EXT)) + ",audio/*")
+
+
+@app.post("/speaking/upload")
+def speaking_upload():
+    f = request.form
+    up = request.files.get("file")
+    if not up or not up.filename:
+        flash("Chưa chọn file ghi âm.", "error")
+        return redirect(_safe_next(url_for("speaking")))
+    conn = get_db()
+    key = None
+    try:
+        ext = storage.safe_ext(up.filename)
+        week = int(f["week"]) if f.get("week") else db.get_current_week_number(conn)
+        if not 1 <= week <= 52:
+            raise ValueError("Tuần phải trong khoảng 1..52")
+        prefix = getattr(STORAGE, "prefix", "")
+        key = storage.make_key(week, up.filename, prefix)
+        ctype = storage.CONTENT_TYPES.get(ext, up.mimetype or "application/octet-stream")
+        size = STORAGE.save(up.stream, key, ctype)
+        db.add_recording(conn, STORAGE.kind, key, week=week, rec_date=f.get("date") or None,
+                         topic=(f.get("topic") or "").strip() or None, filename=up.filename,
+                         content_type=ctype, size_bytes=size, notes=(f.get("notes") or "").strip() or None)
+        flash("🎙️ Đã upload bài nói.", "ok")
+    except ValueError as exc:
+        flash(str(exc), "error")
+    except Exception as exc:  # storage/network errors
+        app.logger.exception("upload failed")
+        if key:
+            try:
+                STORAGE.delete(key)
+            except Exception:
+                pass
+        flash(f"Upload thất bại: {exc.__class__.__name__}. Kiểm tra cấu hình B2.", "error")
+    return redirect(_safe_next(url_for("speaking")))
+
+
+@app.get("/media/<int:rid>")
+def media(rid: int):
+    row = db.get_recording(get_db(), rid)
+    if row is None:
+        abort(404)
+    if row["storage"] == "b2":
+        if STORAGE.kind != "b2":
+            abort(404)
+        return redirect(STORAGE.url(row["storage_key"]))
+    store = STORAGE if STORAGE.kind == "local" else storage.LocalStorage(
+        Path(os.environ.get("UPLOAD_DIR") or db.DB_PATH.parent / "uploads"))
+    try:
+        path = store.path(row["storage_key"])
+    except ValueError:
+        abort(404)
+    if not path.exists():
+        abort(404)
+    return send_file(path, mimetype=row["content_type"] or None, conditional=True,
+                     download_name=row["filename"] or path.name)
+
+
+@app.post("/speaking/<int:rid>")
+def speaking_update(rid: int):
+    f = request.form
+    try:
+        db.update_recording(get_db(), rid, topic=f.get("topic", ""), transcript=f.get("transcript", ""),
+                            notes=f.get("notes", ""), otter_accuracy=f.get("otter_accuracy", ""),
+                            self_score=f.get("self_score", ""))
+        flash("Đã lưu nhận xét bài nói.", "ok")
+    except ValueError as exc:
+        flash(str(exc), "error")
+    return redirect(_safe_next(url_for("speaking")) + f"#rec-{rid}")
+
+
+@app.post("/speaking/<int:rid>/delete")
+def speaking_delete(rid: int):
+    row = db.delete_recording_row(get_db(), rid)
+    if row is not None:
+        try:
+            if row["storage"] == STORAGE.kind:
+                STORAGE.delete(row["storage_key"])
+        except Exception:
+            app.logger.exception("delete object failed")
+        flash("Đã xoá bài nói.", "ok")
+    return redirect(_safe_next(url_for("speaking")))
 
 
 # --------------------------------------------------------------------------- quiz
@@ -446,6 +631,12 @@ def backup_restore():
     except ValueError as exc:
         flash(str(exc), "error")
     return redirect(url_for("backup"))
+
+
+@app.errorhandler(413)
+def _too_large(_err):
+    flash(f"File quá lớn (tối đa {app.config['MAX_CONTENT_LENGTH'] // (1024 * 1024)} MB).", "error")
+    return redirect(url_for("speaking"))
 
 
 @app.errorhandler(400)
