@@ -11,7 +11,7 @@
 
 - **Web app render phía server** (Flask + Jinja2, chạy bằng gunicorn) deploy lên **Render**; giao diện responsive cho điện thoại & desktop, dark mode, không cần JavaScript để dùng được.
 - **CLI** (`tracker.py`) dùng chung tầng dữ liệu, chỉ cần thư viện chuẩn Python.
-- **SQLite** (WAL) trên Render Persistent Disk (`/var/data`). File DB tự tạo khi chạy lần đầu, không commit vào git.
+- **SQLite** (WAL), file DB tự tạo khi chạy lần đầu, không commit vào git. Trên Render Free: đồng bộ lên Backblaze B2 (`dbsync.py`); trên gói trả phí có thể dùng Persistent Disk `/var/data`.
 - Dữ liệu nội dung: `data/syllabus_52_weeks.json` — giáo trình, cấu trúc 2 ca học, nguồn học cố định, thang chấm điểm, mẫu prompt AI.
 
 ### 2.1 Giao diện web
@@ -35,10 +35,16 @@
 
 ### 2.3 Lưu trữ & sao lưu
 
+**Triển khai mặc định: Render Free + SQLite đồng bộ Backblaze B2 (`DB_SYNC=b2`).**
+- Khởi động: tải `db/study_tracker.db` từ B2 (kiểm tra `integrity_check` + đủ bảng). Không có (404) → tạo mới và đẩy lên. Lỗi khác → dừng khởi động (không bao giờ tạo DB rỗng đè dữ liệu).
+- Sau mỗi request POST thành công (trừ login/logout): chụp bản sao nhất quán và đẩy lên B2; lỗi → cảnh báo, đánh dấu `dirty`, tự thử lại ở request sau. Mỗi ngày thêm 1 bản `db/daily/study_tracker-YYYY-MM-DD.db`.
+- Chống ghi đè: so sánh ETag trước khi `put`; nếu khác bản đã biết → lưu bản cục bộ vào `db/conflicts/`, nhận bản trên B2, cảnh báo người dùng.
+- `DB_SYNC=b2` mà thiếu biến B2 → mọi trang trả 503 với hướng dẫn cấu hình.
+
 - DB chỉ được tạo khi chưa tồn tại; nạp giáo trình theo kiểu upsert **nội dung** tuần + `INSERT OR IGNORE` cụm từ → không bao giờ ghi đè trạng thái, log, điểm, từ của người dùng.
 - Migration schema tự động (`ALTER TABLE ADD COLUMN`) cho DB cũ.
 - Snapshot tự động mỗi 24h bằng SQLite backup API, giữ `SNAPSHOT_KEEP` bản; snapshot an toàn trước mỗi lần khôi phục; file khôi phục được kiểm tra `integrity_check` và đủ bảng.
-- Gói Render Free không có disk bền vững → bắt buộc gói Starter+ (ghi rõ trong README và `render.yaml`).
+- Phương án thay thế (trả phí): Render Starter + Persistent Disk `/var/data` (xem DEPLOY.md, “Phương án B”).
 
 ## 3. Yêu cầu chức năng
 

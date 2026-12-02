@@ -22,6 +22,7 @@ from flask import (Flask, abort, flash, g, redirect, render_template, request,
                    send_file, session, url_for)
 
 import db
+import dbsync
 import storage
 
 SKILL_LABELS = {"vocab": "Từ vựng", "reading": "Đọc", "writing": "Viết",
@@ -46,8 +47,18 @@ app.config.update(
 )
 STORAGE = storage.from_env(db.DB_PATH.parent / "uploads")
 
+# Optional: keep the SQLite file in Backblaze B2 (for hosts whose disk is wiped, e.g. Render Free).
+SYNC_ERROR = None
+try:
+    SYNC = dbsync.from_env(db.DB_PATH)
+except dbsync.SyncError as exc:
+    SYNC, SYNC_ERROR = None, str(exc)
+_pulled = SYNC.pull() if SYNC else False  # network errors abort startup on purpose
+
 # Create the database (and seed the syllabus) once at startup if it does not exist yet.
 _boot = db.open_db()
+if SYNC and not _pulled:
+    SYNC.push(_boot)  # first run: put the fresh database in B2
 _boot.close()
 
 
@@ -74,6 +85,8 @@ def _guard():
         return None
     if not APP_PASSWORD and ON_RENDER:
         return render_template("setup_required.html"), 503
+    if SYNC_ERROR:
+        return render_template("setup_required.html", sync_error=SYNC_ERROR), 503
     if APP_PASSWORD and not session.get("auth"):
         return redirect(url_for("login", next=request.full_path))
     if request.method == "POST":
@@ -84,7 +97,31 @@ def _guard():
         db.snapshot_if_due(get_db(), BACKUP_DIR, keep=SNAPSHOT_KEEP)
     except OSError as exc:  # never block the UI because of a backup problem
         app.logger.warning("auto snapshot failed: %s", exc)
+    if SYNC:
+        try:
+            if SYNC.dirty:  # retry a push that failed earlier
+                SYNC.push(get_db())
+            SYNC.push_daily(get_db())
+        except Exception as exc:
+            app.logger.warning("B2 sync retry failed: %s", exc)
     return None
+
+
+NO_SYNC_ENDPOINTS = {"login", "logout"}
+
+
+@app.after_request
+def _sync_after_write(response):
+    if (SYNC and request.method == "POST" and response.status_code < 400
+            and request.endpoint not in NO_SYNC_ENDPOINTS):
+        try:
+            if SYNC.push(get_db()) == "conflict":
+                flash("⚠️ Dữ liệu trên B2 vừa được thay đổi từ nơi khác (thường do đang deploy). "
+                      "Thao tác vừa rồi được lưu riêng ở db/conflicts/ trên B2, hãy kiểm tra và làm lại nếu cần.", "error")
+        except Exception as exc:
+            app.logger.exception("B2 sync failed")
+            flash(f"⚠️ Đã lưu nhưng chưa đồng bộ được lên B2 ({exc.__class__.__name__}). App sẽ tự thử lại.", "error")
+    return response
 
 
 @app.context_processor
@@ -566,7 +603,18 @@ def backup():
         for p in db.list_snapshots(BACKUP_DIR)
     ]
     return render_template("backup.html", snaps=snaps, db_path=db.DB_PATH, backup_dir=BACKUP_DIR,
-                           keep=SNAPSHOT_KEEP, last_download=_last_download(), on_render=ON_RENDER)
+                           keep=SNAPSHOT_KEEP, last_download=_last_download(), on_render=ON_RENDER,
+                           sync=SYNC)
+
+
+@app.post("/backup/sync")
+def backup_sync():
+    # the after_request hook performs the push for every successful POST
+    if SYNC:
+        flash("Đã đồng bộ database lên Backblaze B2.", "ok")
+    else:
+        flash("Chưa bật đồng bộ B2 (DB_SYNC=b2).", "error")
+    return redirect(url_for("backup"))
 
 
 @app.post("/backup/snapshot")

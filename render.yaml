@@ -1,11 +1,14 @@
 # Render Blueprint — https://render.com/docs/blueprint-spec
-# Dashboard → New → Blueprint → chọn repo này. Render sẽ hỏi giá trị APP_PASSWORD.
+# Dashboard → New → Blueprint → chọn repo này. Render sẽ hỏi các biến có `sync: false`.
+#
+# Mặc định: gói FREE. Ổ đĩa của gói Free bị xoá mỗi lần deploy/ngủ, nên database SQLite
+# được đồng bộ lên Backblaze B2 (DB_SYNC=b2): tải về khi khởi động, đẩy lên sau mỗi lần lưu.
+# Muốn dùng ổ đĩa bền vững thay thế: xem "Phương án B" trong DEPLOY.md.
 services:
   - type: web
     name: english-52-week-tracker
     runtime: python
-    # Persistent Disk chỉ có ở gói trả phí (Starter trở lên). Gói Free sẽ MẤT dữ liệu mỗi lần deploy/restart.
-    plan: starter
+    plan: free
     region: singapore
     buildCommand: pip install -r requirements.txt
     # 1 worker để chỉ một tiến trình ghi SQLite; threads để phục vụ song song.
@@ -17,19 +20,15 @@ services:
         value: 3.12.8
       - key: TZ
         value: Asia/Ho_Chi_Minh
-      - key: DATABASE_PATH
-        value: /var/data/study_tracker.db
-      - key: BACKUP_DIR
-        value: /var/data/backups
-      - key: SNAPSHOT_KEEP
-        value: "14"
+      - key: DB_SYNC
+        value: b2
       - key: SECRET_KEY
         generateValue: true
       - key: APP_PASSWORD
         sync: false
       - key: MAX_UPLOAD_MB
         value: "100"
-      # Backblaze B2 cho file ghi âm (xem DEPLOY.md). Bỏ trống thì file lưu trên disk /var/data/uploads.
+      # Backblaze B2: lưu database + file ghi âm (bắt buộc với gói Free). Xem DEPLOY.md.
       - key: B2_KEY_ID
         sync: false
       - key: B2_APP_KEY
@@ -38,7 +37,3 @@ services:
         sync: false
       - key: B2_ENDPOINT
         sync: false
-    disk:
-      name: tracker-data
-      mountPath: /var/data
-      sizeGB: 1

@@ -19,6 +19,7 @@ Web app (và CLI) theo dõi lộ trình 52 tuần từ tiếng Anh trung cấp �
 ├── app.py                     # Web app (Flask, server-side rendering)
 ├── db.py                      # Tầng SQLite + nghiệp vụ + backup/restore
 ├── storage.py                 # Lưu file ghi âm: Backblaze B2 (S3 API) hoặc ổ đĩa
+├── dbsync.py                  # Đồng bộ file SQLite với B2 (cho Render Free)
 ├── tracker.py                 # CLI (dùng chung db.py)
 ├── templates/  static/        # Giao diện
 ├── data/syllabus_52_weeks.json  # Giáo trình (nguồn nội dung duy nhất)
@@ -44,31 +45,29 @@ python3 tracker.py review --vocab 3.5 --reading 3.2 --writing 2.8 --listening 2.
 python3 tracker.py stats
 ```
 
-## Deploy lên Render
+## Deploy lên Render (miễn phí)
 
-Chi tiết từng bước (kể cả tạo bucket Backblaze B2): [`DEPLOY.md`](DEPLOY.md). Tóm tắt:
+Chi tiết từng bước: [`DEPLOY.md`](DEPLOY.md). Tóm tắt:
 
-1. Push repo lên GitHub.
-2. Render Dashboard → **New → Blueprint** → chọn repo. Render đọc `render.yaml` và tạo web service kèm **Persistent Disk 1 GB** gắn ở `/var/data`.
-3. Nhập `APP_PASSWORD` khi được hỏi (mật khẩu đăng nhập app). `SECRET_KEY` được tự sinh.
-4. Mở URL Render cấp, đăng nhập. DB `/var/data/study_tracker.db` được tạo ở lần chạy đầu tiên.
+1. Tạo bucket **private** trên Backblaze B2 và một Application Key có quyền Read and Write.
+2. Render → **New → Blueprint** → chọn repo. `render.yaml` tạo web service gói **Free**.
+3. Điền `APP_PASSWORD` và 4 biến `B2_*` → Apply.
 
-> ⚠️ **Phải dùng gói Starter trở lên.** Gói Free của Render không có Persistent Disk: ổ đĩa bị xoá mỗi lần deploy, restart hoặc khi service ngủ, nên SQLite sẽ mất dữ liệu.
+### Lưu trạng thái học thế nào khi dùng gói Free?
 
-### Vì sao chọn SQLite + Persistent Disk?
+Gói Free xoá ổ đĩa mỗi lần deploy hoặc ngủ, nên app bật `DB_SYNC=b2`:
 
-| Phương án | Ưu | Nhược |
+- **Khởi động:** tải `db/study_tracker.db` từ B2 về. Chưa có thì tạo mới rồi đẩy lên. Không kết nối được B2 thì app **dừng**, nên không bao giờ có DB rỗng đè lên dữ liệu thật.
+- **Sau mỗi lần lưu:** đẩy bản sao nhất quán (SQLite backup API) lên B2. Mỗi ngày giữ thêm 1 bản ở `db/daily/`. Bucket B2 tự giữ các phiên bản cũ.
+- **Chống ghi đè khi deploy:** so sánh ETag trước khi ghi; bản bị xung đột được lưu vào `db/conflicts/`, không mất.
+- Trong app vẫn có snapshot cục bộ, nút tải `.db`/JSON và khôi phục.
+
+| Phương án | Chi phí | Dữ liệu |
 |---|---|---|
-| **SQLite trên Render Disk** (đang dùng) | Đơn giản, không cần dịch vụ ngoài, dữ liệu sống qua mọi lần deploy; Render tự snapshot disk hằng ngày | Cần gói trả phí; chỉ chạy được 1 instance (đủ cho 1 người dùng) |
-| SQLite trên gói Free | Miễn phí | **Mất dữ liệu** mỗi lần deploy/restart — không dùng được |
-| Postgres Free của Render | Miễn phí | DB free hết hạn sau 30 ngày |
-| Postgres/libSQL bên ngoài (Neon, Turso…) | Có gói free | Thêm phụ thuộc, phải viết lại tầng DB |
-
-### Ba lớp bảo vệ dữ liệu
-
-1. **Không ghi đè:** DB chỉ được tạo khi chưa tồn tại. Khi giáo trình thay đổi, app chỉ cập nhật *nội dung* tuần (tiêu đề, bài tập…) và thêm cụm từ mới, không động vào trạng thái tuần, nhật ký, điểm số hay từ bạn tự thêm. Schema mới được migrate tự động bằng `ALTER TABLE`.
-2. **Snapshot tự động:** mỗi 24 giờ app chụp một bản sao vào `/var/data/backups` bằng SQLite backup API (an toàn khi app đang chạy), giữ 14 bản gần nhất.
-3. **Bản sao ngoài server:** trang **Sao lưu** cho tải file `.db` hoặc JSON về máy hoặc Google Drive; trang Hôm nay nhắc nếu quá 7 ngày chưa tải. Có thể khôi phục từ snapshot hoặc từ file tải lên, và app tự chụp dữ liệu hiện tại trước khi khôi phục.
+| **Render Free + SQLite đồng bộ B2** (mặc định) | 0đ (B2 free 10 GB) | An toàn; service ngủ sau 15 phút, mở lại mất 30–60 giây |
+| Render Starter + Persistent Disk | trả phí hằng tháng | An toàn, không ngủ (xem “Phương án B” trong DEPLOY.md) |
+| SQLite trên gói Free, không đồng bộ | 0đ | ❌ Mất dữ liệu mỗi lần deploy hoặc ngủ |
+| Postgres Free của Render | 0đ | ❌ DB free hết hạn sau 30 ngày |
 
 ## Biến môi trường
 
@@ -81,6 +80,8 @@ Chi tiết từng bước (kể cả tạo bucket Backblaze B2): [`DEPLOY.md`](D
 | `SECRET_KEY` | ngẫu nhiên | Khoá ký cookie phiên đăng nhập |
 | `TZ` | hệ thống | Múi giờ tính "hôm nay", ví dụ `Asia/Ho_Chi_Minh` |
 | `B2_KEY_ID`, `B2_APP_KEY`, `B2_BUCKET`, `B2_ENDPOINT` | (trống) | Backblaze B2 cho file ghi âm. Trống → lưu ở `UPLOAD_DIR` |
+| `DB_SYNC` | (trống) | `b2` = tải DB từ B2 khi khởi động, đẩy lên sau mỗi lần ghi |
+| `B2_DB_KEY` | `db/study_tracker.db` | Tên object của DB trên B2 |
 | `B2_CDN_URL` | (trống) | URL công khai/CDN của bucket public. Trống → dùng link có chữ ký hạn 1 giờ |
 | `UPLOAD_DIR` | `<thư mục DB>/uploads` | Nơi lưu file ghi âm khi chưa cấu hình B2 |
 | `MAX_UPLOAD_MB` | `100` | Dung lượng upload tối đa |

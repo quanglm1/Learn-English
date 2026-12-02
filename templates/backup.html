@@ -10,7 +10,7 @@
   <ul class="tasks">
     <li>Database tự tạo khi chạy lần đầu nếu chưa có — không bao giờ ghi đè dữ liệu cũ.</li>
     <li>Mỗi 24 giờ app tự chụp 1 bản sao (giữ {{ keep }} bản gần nhất).</li>
-    {% if on_render %}<li>Trên Render, thư mục này nằm trên <b>Persistent Disk</b> nên không mất khi deploy/restart.</li>{% endif %}
+    {% if sync %}<li>Ổ đĩa server có thể bị xoá (Render Free) — bản gốc của dữ liệu nằm trên <b>Backblaze B2</b>.</li>{% elif on_render %}<li>Trên Render, thư mục này nằm trên <b>Persistent Disk</b> nên không mất khi deploy/restart.</li>{% endif %}
     <li>Nên <b>tải 1 bản về máy/Google Drive mỗi tuần</b> để phòng trường hợp mất cả disk.
       {% if last_download %}Lần tải gần nhất: {{ last_download.strftime('%d/%m/%Y %H:%M') }}.{% else %}Bạn chưa tải bản nào.{% endif %}</li>
   </ul>
@@ -19,6 +19,19 @@
     <a class="btn" href="{{ url_for('backup_export') }}">⬇️ Xuất JSON</a>
     <form method="post" action="{{ url_for('backup_snapshot') }}" class="inline">{{ csrf() }}<button class="btn">📸 Chụp bản sao ngay</button></form>
   </div>
+</section>
+
+<section class="card">
+  <h2>☁️ Đồng bộ Backblaze B2</h2>
+  {% if sync %}
+  <p>✅ Đang bật. Database được tải về từ B2 khi app khởi động và đẩy lên <code>{{ sync.bucket }}/{{ sync.key }}</code> sau mỗi lần lưu. Mỗi ngày có thêm 1 bản ở <code>db/daily/</code>.</p>
+  <p class="muted">Lần đồng bộ gần nhất: {{ sync.last_push.strftime('%d/%m/%Y %H:%M:%S') if sync.last_push else 'chưa có trong phiên chạy này' }}
+    {% if sync.dirty %} · <b style="color:var(--err)">đang chờ thử lại{% if sync.last_error %}: {{ sync.last_error }}{% endif %}</b>{% endif %}
+    {% if sync.conflicts %} · {{ sync.conflicts }} xung đột (xem db/conflicts/){% endif %}</p>
+  <form method="post" action="{{ url_for('backup_sync') }}">{{ csrf() }}<button class="btn">🔄 Đồng bộ ngay</button></form>
+  {% else %}
+  <p class="muted">Đang tắt — database chỉ nằm trên ổ đĩa server. Bật bằng biến <code>DB_SYNC=b2</code> (bắt buộc khi chạy Render Free).</p>
+  {% endif %}
 </section>
 
 <section class="card">
