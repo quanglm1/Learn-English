@@ -1,0 +1,458 @@
+"""Server-rendered web UI for the English 52-Week Tracker (Flask).
+
+Environment variables:
+    DATABASE_PATH   SQLite file (default: data/study_tracker.db). Created on first run if missing.
+    BACKUP_DIR      Snapshot folder (default: <db folder>/backups).
+    APP_PASSWORD    Login password. Required when running on Render.
+    SECRET_KEY      Session signing key (random per process if unset).
+    TZ              Timezone for "today", e.g. Asia/Ho_Chi_Minh.
+"""
+from __future__ import annotations
+
+import hmac
+import os
+import random
+import secrets
+import sqlite3
+import tempfile
+from datetime import date, datetime, timedelta
+from pathlib import Path
+
+from flask import (Flask, abort, flash, g, redirect, render_template, request,
+                   send_file, session, url_for)
+
+import db
+
+SKILL_LABELS = {"vocab": "Từ vựng", "reading": "Đọc", "writing": "Viết",
+                "listening": "Nghe", "speaking": "Nói"}
+STATUS_LABELS = {"pending": "Chưa học", "in_progress": "Đang học", "completed": "Hoàn thành"}
+SESSION_SKILLS = {"morning": ["reading", "vocab", "listening"], "evening": ["writing", "speaking"]}
+WEEKDAYS = ["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ Nhật"]
+
+BACKUP_DIR = Path(os.environ.get("BACKUP_DIR") or db.DB_PATH.parent / "backups")
+SNAPSHOT_KEEP = int(os.environ.get("SNAPSHOT_KEEP", "14"))
+APP_PASSWORD = os.environ.get("APP_PASSWORD", "")
+ON_RENDER = bool(os.environ.get("RENDER"))
+
+app = Flask(__name__)
+app.config.update(
+    SECRET_KEY=os.environ.get("SECRET_KEY") or secrets.token_hex(32),
+    PERMANENT_SESSION_LIFETIME=timedelta(days=30),
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=ON_RENDER,
+    MAX_CONTENT_LENGTH=50 * 1024 * 1024,
+)
+
+# Create the database (and seed the syllabus) once at startup if it does not exist yet.
+_boot = db.open_db()
+_boot.close()
+
+
+# --------------------------------------------------------------------------- request lifecycle
+def get_db() -> sqlite3.Connection:
+    if "db" not in g:
+        g.db = db.get_connection()
+    return g.db
+
+
+@app.teardown_appcontext
+def _close_db(_exc):
+    conn = g.pop("db", None)
+    if conn is not None:
+        conn.close()
+
+
+PUBLIC_ENDPOINTS = {"login", "static", "healthz"}
+
+
+@app.before_request
+def _guard():
+    if request.endpoint in PUBLIC_ENDPOINTS:
+        return None
+    if not APP_PASSWORD and ON_RENDER:
+        return render_template("setup_required.html"), 503
+    if APP_PASSWORD and not session.get("auth"):
+        return redirect(url_for("login", next=request.full_path))
+    if request.method == "POST":
+        token = request.form.get("csrf", "")
+        if not token or not hmac.compare_digest(token, session.get("csrf", "")):
+            abort(400, "Phiên làm việc hết hạn, hãy tải lại trang.")
+    try:
+        db.snapshot_if_due(get_db(), BACKUP_DIR, keep=SNAPSHOT_KEEP)
+    except OSError as exc:  # never block the UI because of a backup problem
+        app.logger.warning("auto snapshot failed: %s", exc)
+    return None
+
+
+@app.context_processor
+def _inject():
+    if "csrf" not in session:
+        session["csrf"] = secrets.token_urlsafe(24)
+    return {
+        "csrf_token": session["csrf"],
+        "SKILL_LABELS": SKILL_LABELS,
+        "STATUS_LABELS": STATUS_LABELS,
+        "SKILLS": db.SKILLS,
+        "SESSION_SKILLS": SESSION_SKILLS,
+        "meta": db.load_syllabus_meta(),
+        "auth_enabled": bool(APP_PASSWORD),
+        "today": date.today(),
+    }
+
+
+def _safe_next(default: str = "/") -> str:
+    nxt = request.form.get("next") or request.args.get("next") or ""
+    if nxt.startswith("/") and not nxt.startswith("//"):
+        return nxt
+    return default
+
+
+# --------------------------------------------------------------------------- auth
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if not APP_PASSWORD:
+        return redirect(url_for("dashboard"))
+    if request.method == "POST":
+        if hmac.compare_digest(request.form.get("password", ""), APP_PASSWORD):
+            session.clear()
+            session.permanent = True
+            session["auth"] = True
+            return redirect(_safe_next(url_for("dashboard")))
+        flash("Sai mật khẩu.", "error")
+    return render_template("login.html", next=request.args.get("next", "/"))
+
+
+@app.post("/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("login"))
+
+
+@app.get("/healthz")
+def healthz():
+    get_db().execute("SELECT 1").fetchone()
+    return {"ok": True}
+
+
+# --------------------------------------------------------------------------- dashboard
+def _split_tasks(tasks):
+    morning = [t.replace("[Sáng] ", "", 1) for t in tasks if t.startswith("[Sáng]")]
+    evening = [t.replace("[Tối] ", "", 1) for t in tasks if t.startswith("[Tối]")]
+    return morning, evening
+
+
+@app.get("/")
+def dashboard():
+    conn = get_db()
+    week_no = db.get_current_week_number(conn)
+    week = db.get_week(conn, week_no)
+    morning_tasks, evening_tasks = _split_tasks(week["tasks"])
+    today_logs = db.list_logs(conn, log_date=date.today().isoformat())
+    done_sessions = {lg["session"] for lg in today_logs}
+    practice = db.list_vocab(conn, unmastered=True, max_week=week_no)
+    # current week first, then oldest unmastered phrases for spaced review
+    practice = sorted(practice, key=lambda v: (v["week_number"] != week_no, v["times_used"], v["week_number"] or 0))[:6]
+    stats = db.get_stats(conn)
+    chart = db.daily_minutes(conn, days=14)
+    max_minutes = max([m for _, m in chart] + [60])
+    last_dl = _last_download()
+    backup_reminder = last_dl is None or (datetime.now() - last_dl).days >= 7
+    has_any_data = stats["sessions"] > 0
+    week_vocab_count = conn.execute(
+        "SELECT COUNT(*) FROM vocabulary WHERE week_number=?", (week_no,)).fetchone()[0]
+    return render_template(
+        "dashboard.html", week=week, morning_tasks=morning_tasks, evening_tasks=evening_tasks,
+        today_logs=today_logs, done_sessions=done_sessions, practice=practice, stats=stats,
+        chart=chart, max_minutes=max_minutes, weekday=WEEKDAYS[date.today().weekday()],
+        is_sunday=date.today().weekday() == 6, now_hour=datetime.now().hour,
+        backup_reminder=backup_reminder and has_any_data,
+        last_review=stats["last_review"], week_vocab_count=week_vocab_count,
+    )
+
+
+# --------------------------------------------------------------------------- logs
+@app.post("/log")
+def add_log():
+    f = request.form
+    try:
+        db.add_daily_log(
+            get_db(), f.get("session", ""), int(f.get("minutes") or 0), f.getlist("skills"),
+            week=int(f["week"]) if f.get("week") else None,
+            log_date=f.get("date") or None, notes=(f.get("notes") or "").strip() or None,
+        )
+        flash("Đã ghi phiên học. Tốt lắm! 💪", "ok")
+    except ValueError as exc:
+        flash(str(exc), "error")
+    return redirect(_safe_next(url_for("dashboard")))
+
+
+@app.post("/log/<int:log_id>/delete")
+def delete_log(log_id: int):
+    if db.delete_log(get_db(), log_id):
+        flash("Đã xoá phiên học.", "ok")
+    return redirect(_safe_next(url_for("logs")))
+
+
+@app.get("/logs")
+def logs():
+    conn = get_db()
+    return render_template("logs.html", logs=db.list_logs(conn, limit=200),
+                           current_week=db.get_current_week_number(conn),
+                           SESSION_SKILLS=SESSION_SKILLS)
+
+
+# --------------------------------------------------------------------------- weeks
+@app.get("/weeks")
+def weeks():
+    conn = get_db()
+    rows = db.list_weeks(conn)
+    phases = []
+    for r in rows:
+        if not phases or phases[-1][0] != r["phase"]:
+            phases.append((r["phase"], []))
+        phases[-1][1].append(r)
+    return render_template("weeks.html", phases=phases, current=db.get_current_week_number(conn))
+
+
+@app.get("/week/<int:n>")
+def week(n: int):
+    if not 1 <= n <= 52:
+        abort(404)
+    conn = get_db()
+    w = db.get_week(conn, n)
+    morning_tasks, evening_tasks = _split_tasks(w["tasks"])
+    vocab_rows = db.list_vocab(conn, week=n)
+    template = db.load_syllabus_meta().get("ai_prompt_template")
+    ai_prompt = template.format(
+        week=n, title=w["title"],
+        phrases=", ".join(v["phrase"] for v in vocab_rows) or "(ôn tập các cụm đã học)",
+    ) if template else None
+    return render_template(
+        "week.html", w=w, morning_tasks=morning_tasks, evening_tasks=evening_tasks, ai_prompt=ai_prompt,
+        vocab=vocab_rows, logs=db.get_recent_logs(conn, week=n, limit=10),
+        review=db.get_review(conn, n), current=db.get_current_week_number(conn),
+        minutes=conn.execute("SELECT COALESCE(SUM(minutes),0) FROM daily_logs WHERE week_number=?",
+                             (n,)).fetchone()[0],
+    )
+
+
+@app.post("/week/<int:n>/status")
+def week_status(n: int):
+    try:
+        db.set_week_status(get_db(), n, request.form.get("status", ""))
+        flash("Đã cập nhật trạng thái tuần.", "ok")
+    except ValueError as exc:
+        flash(str(exc), "error")
+    return redirect(url_for("week", n=n))
+
+
+@app.post("/week/<int:n>/review")
+def week_review(n: int):
+    try:
+        scores = {s: float(request.form.get(s, "")) for s in db.SKILLS}
+        res = db.save_weekly_review(get_db(), scores, week=n,
+                                    notes=(request.form.get("notes") or "").strip() or None)
+    except ValueError as exc:
+        flash(f"Không lưu được: {exc}", "error")
+        return redirect(url_for("week", n=n) + "#review")
+    flash(f"Đã chấm tuần {n} (TB {res['average']:.2f}) → nhánh {res['branch']}. "
+          + (f"Tuần {res['next_week']} đã mở!" if res["next_week"] else "🎉 Hoàn thành 52 tuần!"), "ok")
+    return redirect(url_for("week", n=n) + "#review")
+
+
+# --------------------------------------------------------------------------- vocabulary
+@app.get("/vocab")
+def vocab():
+    conn = get_db()
+    a = request.args
+    week_filter = int(a["w"]) if a.get("w", "").isdigit() and 1 <= int(a["w"]) <= 52 else None
+    current = db.get_current_week_number(conn)
+    scope = a.get("scope", "upto")
+    rows = db.list_vocab(
+        conn, week=week_filter, unmastered=a.get("filter") == "unmastered",
+        search=a.get("q") or None, max_week=current if scope == "upto" and not week_filter else None,
+    )
+    if a.get("filter") == "mastered":
+        rows = [r for r in rows if r["mastered"]]
+    return render_template("vocab.html", rows=rows, args=a, current=current, scope=scope)
+
+
+@app.post("/vocab")
+def vocab_add():
+    f = request.form
+    try:
+        _, created = db.add_or_update_vocab(
+            get_db(), f.get("phrase", ""), meaning=(f.get("meaning") or "").strip() or None,
+            example=(f.get("example") or "").strip() or None,
+            week=int(f["week"]) if f.get("week") else None, used=bool(f.get("used")),
+        )
+        flash("Đã thêm cụm từ mới." if created else "Cụm từ đã có — đã cập nhật nghĩa/ví dụ.", "ok")
+    except ValueError as exc:
+        flash(str(exc), "error")
+    return redirect(_safe_next(url_for("vocab")))
+
+
+@app.post("/vocab/<int:vid>/use")
+def vocab_use(vid: int):
+    try:
+        row = db.mark_vocab_used(get_db(), str(vid))
+        if row["mastered"] and row["times_used"] == db.MASTERY_THRESHOLD:
+            flash(f"★ '{row['phrase']}' đã MASTERED!", "ok")
+        else:
+            flash(f"'{row['phrase']}': đã dùng {row['times_used']} lần.", "ok")
+    except LookupError as exc:
+        flash(str(exc), "error")
+    return redirect(_safe_next(url_for("vocab")))
+
+
+@app.post("/vocab/<int:vid>/delete")
+def vocab_delete(vid: int):
+    if db.delete_vocab(get_db(), vid):
+        flash("Đã xoá cụm từ.", "ok")
+    return redirect(_safe_next(url_for("vocab")))
+
+
+# --------------------------------------------------------------------------- quiz
+def _int_arg(name: str, default: int, lo: int, hi: int) -> int:
+    try:
+        return max(lo, min(hi, int(request.args.get(name, default))))
+    except (TypeError, ValueError):
+        return default
+
+
+@app.get("/quiz")
+def quiz():
+    conn = get_db()
+    current = db.get_current_week_number(conn)
+    wto = _int_arg("to", current, 1, 52)
+    wfrom = _int_arg("from", max(1, current - 3), 1, 52)
+    if wfrom > wto:
+        wfrom, wto = wto, wfrom
+    n = _int_arg("n", 30, 5, 100)
+    mode = "en" if request.args.get("mode") == "en" else "vi"
+    only_unmastered = request.args.get("unmastered") == "1"
+    rows = conn.execute(
+        "SELECT * FROM vocabulary WHERE week_number BETWEEN ? AND ?"
+        + (" AND mastered = 0" if only_unmastered else "")
+        + " AND meaning IS NOT NULL AND meaning <> ''",
+        (wfrom, wto),
+    ).fetchall()
+    items = random.sample(rows, min(n, len(rows)))
+    return render_template("quiz.html", items=items, wfrom=wfrom, wto=wto, n=n, mode=mode,
+                           only_unmastered=only_unmastered)
+
+
+@app.get("/more")
+def more():
+    return render_template("more.html")
+
+
+# --------------------------------------------------------------------------- guide
+@app.get("/guide")
+def guide():
+    return render_template("guide.html", branches=db.BRANCHES)
+
+
+# --------------------------------------------------------------------------- backup
+DOWNLOAD_MARK = BACKUP_DIR / ".last_download"
+
+
+def _last_download():
+    try:
+        return datetime.fromtimestamp(DOWNLOAD_MARK.stat().st_mtime)
+    except OSError:
+        return None
+
+
+def _mark_download():
+    try:
+        BACKUP_DIR.mkdir(parents=True, exist_ok=True)
+        DOWNLOAD_MARK.touch()
+    except OSError:
+        pass
+
+
+@app.get("/backup")
+def backup():
+    snaps = [
+        {"name": p.name, "size": p.stat().st_size,
+         "time": datetime.fromtimestamp(p.stat().st_mtime)}
+        for p in db.list_snapshots(BACKUP_DIR)
+    ]
+    return render_template("backup.html", snaps=snaps, db_path=db.DB_PATH, backup_dir=BACKUP_DIR,
+                           keep=SNAPSHOT_KEEP, last_download=_last_download(), on_render=ON_RENDER)
+
+
+@app.post("/backup/snapshot")
+def backup_snapshot():
+    p = db.make_snapshot(get_db(), BACKUP_DIR, keep=SNAPSHOT_KEEP, label="manual")
+    flash(f"Đã tạo bản sao lưu {p.name}", "ok")
+    return redirect(url_for("backup"))
+
+
+@app.get("/backup/download")
+def backup_download():
+    tmpdir = Path(tempfile.mkdtemp())
+    name = f"study_tracker-{datetime.now():%Y%m%d-%H%M%S}.db"
+    path = db.backup_to(get_db(), tmpdir / name)
+    _mark_download()
+    return send_file(path, as_attachment=True, download_name=name, mimetype="application/x-sqlite3")
+
+
+@app.get("/backup/file/<name>")
+def backup_file(name: str):
+    match = [p for p in db.list_snapshots(BACKUP_DIR) if p.name == name]
+    if not match:
+        abort(404)
+    _mark_download()
+    return send_file(match[0], as_attachment=True, download_name=name)
+
+
+@app.get("/backup/export.json")
+def backup_export():
+    import json
+    tmpdir = Path(tempfile.mkdtemp())
+    name = f"english-tracker-{datetime.now():%Y%m%d-%H%M%S}.json"
+    path = tmpdir / name
+    path.write_text(json.dumps(db.export_json(get_db()), ensure_ascii=False, indent=2), encoding="utf-8")
+    _mark_download()
+    return send_file(path, as_attachment=True, download_name=name, mimetype="application/json")
+
+
+@app.post("/backup/restore")
+def backup_restore():
+    upload = request.files.get("file")
+    snapshot_name = request.form.get("snapshot")
+    if request.form.get("confirm") != "KHÔI PHỤC":
+        flash("Hãy gõ đúng chữ KHÔI PHỤC để xác nhận.", "error")
+        return redirect(url_for("backup"))
+    tmpdir = Path(tempfile.mkdtemp())
+    if upload and upload.filename:
+        src = tmpdir / "upload.db"
+        upload.save(src)
+    elif snapshot_name:
+        match = [p for p in db.list_snapshots(BACKUP_DIR) if p.name == snapshot_name]
+        if not match:
+            abort(404)
+        src = tmpdir / "snapshot.db"
+        src.write_bytes(match[0].read_bytes())
+    else:
+        flash("Chưa chọn file hoặc bản sao lưu.", "error")
+        return redirect(url_for("backup"))
+    try:
+        safety = db.restore_from_file(get_db(), src, BACKUP_DIR)
+        flash(f"Khôi phục thành công. Dữ liệu cũ đã được lưu ở {safety.name}.", "ok")
+    except ValueError as exc:
+        flash(str(exc), "error")
+    return redirect(url_for("backup"))
+
+
+@app.errorhandler(400)
+def _bad_request(err):
+    flash(getattr(err, "description", "Yêu cầu không hợp lệ"), "error")
+    return redirect(url_for("dashboard"))
+
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", "5000")), debug=True)

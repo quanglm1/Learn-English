@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "_macros.html" import test_badge with context %}
+{% block title %}Lộ trình 52 tuần{% endblock %}
+{% block content %}
+<h1>🗺️ Lộ trình 52 tuần</h1>
+<p class="muted">Bấm vào một tuần để xem bài tập, từ vựng và chấm điểm Chủ Nhật. Viền xanh là tuần đang học, nền xanh lá là tuần đã xong.</p>
+{% for phase, rows in phases %}
+<section class="card">
+  <h2>{{ phase }}</h2>
+  <div class="week-grid">
+    {% for w in rows %}
+    <a class="week-cell {{ w.status }} {{ 'current' if w.week_number == current }}" href="{{ url_for('week', n=w.week_number) }}">
+      <div class="spread"><span class="num">Tuần {{ w.week_number }}</span>
+        {% if w.average_score %}<span class="badge completed">{{ '%.1f' % w.average_score }}</span>{% endif %}</div>
+      <div class="t">{{ w.title }}</div>
+      <div style="margin-top:4px">{{ test_badge(w.test_type, None) }}
+        {% if w.vocab_target %}<small>{{ w.vocab_count }}/{{ w.vocab_target }} cụm</small>{% endif %}</div>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endfor %}
+{% endblock %}

@@ -66,15 +66,15 @@ class TrackerTestCase(unittest.TestCase):
 
     # FR-03
     def test_vocab_case_insensitive_and_mastery(self):
-        vid, created = db.add_or_update_vocab(self.conn, "Circle Back", meaning="quay lại")
+        vid, created = db.add_or_update_vocab(self.conn, "Ping Me Later", meaning="quay lại")
         self.assertTrue(created)
-        vid2, created2 = db.add_or_update_vocab(self.conn, "circle back", example="Let's circle back.")
+        vid2, created2 = db.add_or_update_vocab(self.conn, "ping me later", example="Ping me later today.")
         self.assertEqual(vid, vid2)
         self.assertFalse(created2)
-        db.mark_vocab_used(self.conn, "CIRCLE BACK")
+        db.mark_vocab_used(self.conn, "PING ME LATER")
         row = db.mark_vocab_used(self.conn, str(vid))
         self.assertEqual(row["mastered"], 0)
-        row = db.mark_vocab_used(self.conn, "circle back")
+        row = db.mark_vocab_used(self.conn, "ping me later")
         self.assertEqual((row["times_used"], row["mastered"]), (3, 1))
         self.assertEqual(row["meaning"], "quay lại")
         with self.assertRaises(LookupError):
@@ -104,6 +104,36 @@ class TrackerTestCase(unittest.TestCase):
         self.assertEqual(self.conn.execute("SELECT COUNT(*) FROM weekly_reviews").fetchone()[0], 1)
         self.assertEqual(db.get_review(self.conn, 1)["adjustment_branch"], "D")
 
+    def test_benchmark_and_migration(self):
+        res = db.save_weekly_review(self.conn, dict(vocab=2, reading=2, writing=2, listening=2.5, speaking=2), week=4)
+        self.assertEqual(res["benchmark"]["target"], 2.5)
+        self.assertFalse(res["benchmark"]["passed"])
+        res = db.save_weekly_review(self.conn, dict(vocab=4, reading=4, writing=4, listening=4, speaking=3.9), week=52)
+        self.assertFalse(res["benchmark"]["passed"])  # final requires every skill >= 4.0
+        self.assertIsNone(db.save_weekly_review(self.conn, dict(vocab=3, reading=3, writing=3, listening=3, speaking=3), week=1)["benchmark"])
+
+    def test_reseed_keeps_progress_and_user_words(self):
+        db.set_week_status(self.conn, 3, "completed")
+        db.add_or_update_vocab(self.conn, "my own phrase", meaning="x", week=3)
+        db.mark_vocab_used(self.conn, "oversee")
+        db.seed_syllabus_if_empty(self.conn)
+        self.assertEqual(db.get_week(self.conn, 3)["status"], "completed")
+        self.assertIsNotNone(db.find_vocab(self.conn, "my own phrase"))
+        self.assertEqual(db.find_vocab(self.conn, "oversee")["times_used"], 1)
+
+    def test_backup_restore_roundtrip(self):
+        backups = Path(self.tmp.name) / "backups"
+        db.add_daily_log(self.conn, "morning", 30, "reading")
+        snap = db.make_snapshot(self.conn, backups)
+        db.add_daily_log(self.conn, "evening", 30, "writing")
+        safety = db.restore_from_file(self.conn, snap, backups)
+        self.assertEqual(self.conn.execute("SELECT COUNT(*) FROM daily_logs").fetchone()[0], 1)
+        self.assertTrue(safety.exists())
+        bad = Path(self.tmp.name) / "bad.db"
+        bad.write_bytes(b"not a database")
+        with self.assertRaises(ValueError):
+            db.restore_from_file(self.conn, bad, backups)
+
     # FR-05
     def test_streak(self):
         t = date(2026, 3, 10)
@@ -117,7 +147,7 @@ class TrackerTestCase(unittest.TestCase):
         s = db.get_stats(self.conn)
         self.assertEqual((s["total_minutes"], s["sessions"], s["streak"]), (90, 2, 1))
         self.assertEqual(s["total_hours"], 1.5)
-        self.assertEqual(s["vocab_total"], 260)
+        self.assertEqual(s["vocab_total"], 368)
 
     def test_cli_smoke(self):
         old = db.DB_PATH

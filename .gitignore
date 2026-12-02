@@ -1,4 +1,9 @@
-data/study_tracker.db
+data/*.db
+data/*.db-wal
+data/*.db-shm
 data/*.db-journal
+data/backups/
 __pycache__/
 *.pyc
+.venv/
+venv/

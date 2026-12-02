@@ -14,7 +14,11 @@ from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
-DB_PATH = Path(os.environ.get("ENGLISH_TRACKER_DB", DATA_DIR / "study_tracker.db"))
+DB_PATH = Path(
+    os.environ.get("DATABASE_PATH")
+    or os.environ.get("ENGLISH_TRACKER_DB")
+    or DATA_DIR / "study_tracker.db"
+)
 SYLLABUS_PATH = Path(os.environ.get("ENGLISH_TRACKER_SYLLABUS", DATA_DIR / "syllabus_52_weeks.json"))
 
 TOTAL_WEEKS = 52
@@ -32,6 +36,10 @@ CREATE TABLE IF NOT EXISTS weeks (
     sources       TEXT NOT NULL DEFAULT '[]',
     tasks         TEXT NOT NULL DEFAULT '[]',
     sunday_test   TEXT,
+    vocab_target  INTEGER NOT NULL DEFAULT 0 CHECK (vocab_target >= 0),
+    test_type     TEXT NOT NULL DEFAULT 'weekly'
+                  CHECK (test_type IN ('weekly', 'monthly', 'quarter', 'final')),
+    pass_score    REAL CHECK (pass_score IS NULL OR pass_score BETWEEN 1.0 AND 5.0),
     status        TEXT NOT NULL DEFAULT 'pending'
                   CHECK (status IN ('pending', 'in_progress', 'completed')),
     started_at    TEXT,
@@ -100,19 +108,55 @@ BRANCHES: Dict[str, str] = {
 def get_connection(db_path: Optional[Path] = None) -> sqlite3.Connection:
     path = Path(db_path) if db_path else DB_PATH
     path.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(str(path))
+    conn = sqlite3.connect(str(path), timeout=10)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON;")
+    conn.execute("PRAGMA journal_mode = WAL;")
+    conn.execute("PRAGMA busy_timeout = 5000;")
     return conn
+
+
+# Columns added after the first release: (name, definition). Applied with ALTER TABLE on old DBs.
+MIGRATIONS = {
+    "weeks": [
+        ("vocab_target", "INTEGER NOT NULL DEFAULT 0 CHECK (vocab_target >= 0)"),
+        ("test_type", "TEXT NOT NULL DEFAULT 'weekly' CHECK (test_type IN ('weekly','monthly','quarter','final'))"),
+        ("pass_score", "REAL CHECK (pass_score IS NULL OR pass_score BETWEEN 1.0 AND 5.0)"),
+    ],
+}
 
 
 def init_db(conn: sqlite3.Connection) -> None:
     with conn:
         conn.executescript(SCHEMA)
+        for table, cols in MIGRATIONS.items():
+            existing = {r[1] for r in conn.execute(f"PRAGMA table_info({table})")}
+            for name, definition in cols:
+                if name not in existing:
+                    conn.execute(f"ALTER TABLE {table} ADD COLUMN {name} {definition}")
+
+
+_META_CACHE: Dict[str, Any] = {}
+
+
+def load_syllabus_meta(syllabus_path: Optional[Path] = None) -> Dict[str, Any]:
+    """Session structure, fixed sources, rubric and AI prompt template from the syllabus JSON."""
+    path = Path(syllabus_path) if syllabus_path else SYLLABUS_PATH
+    key = str(path)
+    if key not in _META_CACHE:
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            data = {}
+        if not isinstance(data, dict):
+            data = {}
+        _META_CACHE[key] = {k: v for k, v in data.items() if k != "weeks"}
+    return _META_CACHE[key]
 
 
 def seed_syllabus_if_empty(conn: sqlite3.Connection, syllabus_path: Optional[Path] = None) -> int:
-    """Load the syllabus with INSERT OR IGNORE so existing progress is never overwritten.
+    """Load the syllabus. Weeks are upserted (content only), vocabulary uses INSERT OR IGNORE,
+    so existing progress and the user's own words are never overwritten.
 
     Returns the number of newly inserted weeks.
     """
@@ -126,24 +170,42 @@ def seed_syllabus_if_empty(conn: sqlite3.Connection, syllabus_path: Optional[Pat
     inserted = 0
     with conn:
         for w in weeks:
-            cur = conn.execute(
-                """INSERT OR IGNORE INTO weeks
-                   (week_number, phase, title, focus, sources, tasks, sunday_test)
-                   VALUES (?, ?, ?, ?, ?, ?, ?)""",
+            existed = conn.execute(
+                "SELECT 1 FROM weeks WHERE week_number=?", (int(w["week"]),)
+            ).fetchone()
+            # Upsert syllabus *content* only; progress columns (status, dates) are never touched.
+            conn.execute(
+                """INSERT INTO weeks
+                   (week_number, phase, title, focus, sources, tasks, sunday_test,
+                    vocab_target, test_type, pass_score)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                   ON CONFLICT(week_number) DO UPDATE SET
+                     phase=excluded.phase, title=excluded.title, focus=excluded.focus,
+                     sources=excluded.sources, tasks=excluded.tasks, sunday_test=excluded.sunday_test,
+                     vocab_target=excluded.vocab_target, test_type=excluded.test_type,
+                     pass_score=excluded.pass_score""",
                 (
                     int(w["week"]), w["phase"], w["title"], w.get("focus"),
                     json.dumps(w.get("sources", []), ensure_ascii=False),
                     json.dumps(w.get("tasks", []), ensure_ascii=False),
-                    w.get("sunday_test"),
+                    w.get("sunday_test"), int(w.get("vocab_target", 0)),
+                    w.get("test_type", "weekly"), w.get("pass_score"),
                 ),
             )
-            inserted += cur.rowcount
+            inserted += 0 if existed else 1
             for v in w.get("vocabulary", []):
                 conn.execute(
                     """INSERT OR IGNORE INTO vocabulary (phrase, meaning, example, week_number)
                        VALUES (?, ?, ?, ?)""",
                     (v["phrase"].strip(), v.get("meaning"), v.get("example"), int(w["week"])),
                 )
+                # Fill in examples added to the syllabus later, never overwriting user edits.
+                if v.get("example"):
+                    conn.execute(
+                        """UPDATE vocabulary SET example = ?
+                           WHERE LOWER(phrase) = LOWER(?) AND (example IS NULL OR example = '')""",
+                        (v["example"], v["phrase"].strip()),
+                    )
     return inserted
 
 
@@ -354,14 +416,27 @@ def mark_vocab_used(conn: sqlite3.Connection, key: Any) -> sqlite3.Row:
     return conn.execute("SELECT * FROM vocabulary WHERE id=?", (row["id"],)).fetchone()
 
 
-def list_vocab(conn: sqlite3.Connection, week: Optional[int] = None, unmastered: bool = False) -> List[sqlite3.Row]:
+def list_vocab(
+    conn: sqlite3.Connection,
+    week: Optional[int] = None,
+    unmastered: bool = False,
+    search: Optional[str] = None,
+    max_week: Optional[int] = None,
+) -> List[sqlite3.Row]:
     sql = "SELECT * FROM vocabulary WHERE 1=1"
     params: List[Any] = []
     if week is not None:
         sql += " AND week_number = ?"
         params.append(_validate_week(week))
+    if max_week is not None:
+        sql += " AND (week_number IS NULL OR week_number <= ?)"
+        params.append(int(max_week))
     if unmastered:
         sql += " AND mastered = 0"
+    if search:
+        sql += " AND (LOWER(phrase) LIKE ? OR LOWER(COALESCE(meaning,'')) LIKE ?)"
+        like = f"%{search.strip().lower()}%"
+        params += [like, like]
     sql += " ORDER BY week_number, id"
     return conn.execute(sql, params).fetchall()
 
@@ -439,14 +514,31 @@ def save_weekly_review(
                    WHERE week_number=? AND status='pending'""",
                 (now, next_week),
             )
+    benchmark = evaluate_benchmark(conn, week, scores)
     return {
         "week": week,
+        "benchmark": benchmark,
         "next_week": next_week,
         "average": avg,
         "weakest_skill": weakest,
         "branch": code,
         "recommendation": recommendation,
     }
+
+
+def evaluate_benchmark(conn: sqlite3.Connection, week: int, scores: Dict[str, float]) -> Optional[Dict[str, Any]]:
+    """Check the week's pass mark: the average for monthly/quarter tests, every skill for the final."""
+    row = conn.execute("SELECT test_type, pass_score FROM weeks WHERE week_number=?", (week,)).fetchone()
+    if row is None or row["pass_score"] is None:
+        return None
+    target = float(row["pass_score"])
+    values = [float(scores[s]) for s in SKILLS]
+    if row["test_type"] == "final":
+        passed, measured = min(values) >= target, min(values)
+    else:
+        measured = round(sum(values) / len(values), 2)
+        passed = measured >= target
+    return {"target": target, "measured": measured, "passed": passed, "test_type": row["test_type"]}
 
 
 def get_review(conn: sqlite3.Connection, week: int) -> Optional[sqlite3.Row]:
@@ -510,4 +602,151 @@ def get_stats(conn: sqlite3.Connection, today: Optional[date] = None) -> Dict[st
         "vocab_used": int(vocab_used),
         "vocab_mastered": int(vocab_mastered),
         "last_review": dict(last_review) if last_review else None,
+    }
+
+
+# --------------------------------------------------------------------------- web helpers
+def list_weeks(conn: sqlite3.Connection) -> List[sqlite3.Row]:
+    return conn.execute(
+        """SELECT w.week_number, w.phase, w.title, w.status, w.test_type, w.pass_score,
+                  w.vocab_target, r.average_score, r.adjustment_branch,
+                  (SELECT COUNT(*) FROM vocabulary v WHERE v.week_number = w.week_number) AS vocab_count
+           FROM weeks w LEFT JOIN weekly_reviews r ON r.week_number = w.week_number
+           ORDER BY w.week_number"""
+    ).fetchall()
+
+
+def list_logs(conn: sqlite3.Connection, limit: int = 50, log_date: Optional[str] = None) -> List[sqlite3.Row]:
+    if log_date:
+        return conn.execute(
+            "SELECT * FROM daily_logs WHERE log_date=? ORDER BY id", (_validate_date(log_date),)
+        ).fetchall()
+    return conn.execute(
+        "SELECT * FROM daily_logs ORDER BY log_date DESC, id DESC LIMIT ?", (limit,)
+    ).fetchall()
+
+
+def delete_log(conn: sqlite3.Connection, log_id: int) -> bool:
+    with conn:
+        return conn.execute("DELETE FROM daily_logs WHERE id=?", (int(log_id),)).rowcount > 0
+
+
+def delete_vocab(conn: sqlite3.Connection, vocab_id: int) -> bool:
+    with conn:
+        return conn.execute("DELETE FROM vocabulary WHERE id=?", (int(vocab_id),)).rowcount > 0
+
+
+def list_reviews(conn: sqlite3.Connection) -> List[sqlite3.Row]:
+    return conn.execute("SELECT * FROM weekly_reviews ORDER BY week_number").fetchall()
+
+
+def daily_minutes(conn: sqlite3.Connection, days: int = 14, today: Optional[date] = None) -> List[Tuple[str, int]]:
+    today = today or date.today()
+    start = today - timedelta(days=days - 1)
+    rows = dict(
+        conn.execute(
+            "SELECT log_date, SUM(minutes) FROM daily_logs WHERE log_date >= ? GROUP BY log_date",
+            (start.isoformat(),),
+        ).fetchall()
+    )
+    out = []
+    for i in range(days):
+        d = (start + timedelta(days=i)).isoformat()
+        out.append((d, int(rows.get(d, 0))))
+    return out
+
+
+# --------------------------------------------------------------------------- backup & restore
+REQUIRED_TABLES = {"weeks", "daily_logs", "vocabulary", "weekly_reviews"}
+
+
+def backup_to(conn: sqlite3.Connection, dest: Path) -> Path:
+    """Consistent online copy using SQLite's backup API (safe while the app is running)."""
+    dest = Path(dest)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dest.with_suffix(dest.suffix + ".tmp")
+    if tmp.exists():
+        tmp.unlink()
+    target = sqlite3.connect(str(tmp))
+    try:
+        with target:
+            conn.backup(target)
+    finally:
+        target.close()
+    os.replace(tmp, dest)
+    return dest
+
+
+def list_snapshots(backup_dir: Path) -> List[Path]:
+    backup_dir = Path(backup_dir)
+    if not backup_dir.exists():
+        return []
+    return sorted(backup_dir.glob("study_tracker-*.db"), reverse=True)
+
+
+def make_snapshot(conn: sqlite3.Connection, backup_dir: Path, keep: int = 14, label: str = "") -> Path:
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    name = f"study_tracker-{stamp}{('-' + label) if label else ''}.db"
+    path = backup_to(conn, Path(backup_dir) / name)
+    for old in list_snapshots(backup_dir)[keep:]:
+        old.unlink(missing_ok=True)
+    return path
+
+
+def snapshot_if_due(conn: sqlite3.Connection, backup_dir: Path, max_age_hours: float = 24, keep: int = 14) -> Optional[Path]:
+    snaps = list_snapshots(backup_dir)
+    if snaps:
+        age = datetime.now().timestamp() - snaps[0].stat().st_mtime
+        if age < max_age_hours * 3600:
+            return None
+    has_data = conn.execute(
+        "SELECT (SELECT COUNT(*) FROM daily_logs) + (SELECT COUNT(*) FROM weekly_reviews)"
+    ).fetchone()[0]
+    if not has_data and not snaps:
+        return None
+    return make_snapshot(conn, backup_dir, keep=keep, label="auto")
+
+
+def validate_backup_file(path: Path) -> None:
+    try:
+        src = sqlite3.connect(f"file:{Path(path)}?mode=ro", uri=True)
+        try:
+            if src.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
+                raise ValueError("File backup bị lỗi (integrity_check thất bại)")
+            tables = {r[0] for r in src.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        finally:
+            src.close()
+    except sqlite3.DatabaseError as exc:
+        raise ValueError(f"Không phải file SQLite hợp lệ: {exc}") from exc
+    missing = REQUIRED_TABLES - tables
+    if missing:
+        raise ValueError(f"File backup thiếu bảng: {', '.join(sorted(missing))}")
+
+
+def restore_from_file(conn: sqlite3.Connection, src_path: Path, backup_dir: Optional[Path] = None) -> Optional[Path]:
+    """Replace the live database content with ``src_path``.
+
+    A safety snapshot of the current data is taken first (when backup_dir is given).
+    """
+    validate_backup_file(src_path)
+    safety = make_snapshot(conn, backup_dir, label="before-restore") if backup_dir else None
+    src = sqlite3.connect(str(src_path))
+    try:
+        src.backup(conn)
+    finally:
+        src.close()
+    init_db(conn)  # make sure an older backup gets any newer tables/indexes
+    return safety
+
+
+def export_json(conn: sqlite3.Connection) -> Dict[str, Any]:
+    def rows(sql: str) -> List[Dict[str, Any]]:
+        return [dict(r) for r in conn.execute(sql)]
+
+    return {
+        "exported_at": _now(),
+        "weeks_status": rows("SELECT week_number, status, started_at, completed_at FROM weeks ORDER BY week_number"),
+        "daily_logs": rows("SELECT * FROM daily_logs ORDER BY log_date, id"),
+        "vocabulary": rows("SELECT * FROM vocabulary ORDER BY id"),
+        "weekly_reviews": rows("SELECT * FROM weekly_reviews ORDER BY week_number"),
     }

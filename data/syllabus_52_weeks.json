@@ -1,2085 +1,3116 @@
 {
-  "version": 1,
+  "version": 2,
+  "source": "Lộ trình toàn diện 52 tuần: Từ vựng – Nghe – Nói – Đọc – Viết",
+  "session_structure": {
+    "morning": {
+      "label": "Ca Sáng · Khối Nạp: Đọc + Từ vựng + Nghe",
+      "duration": "30–45 phút",
+      "steps": [
+        {
+          "skill": "reading",
+          "minutes": "10–15",
+          "text": "Đọc 1 bài ngắn/tài liệu/email mẫu chuẩn Mỹ → gạch chân 4–5 cụm từ mới (collocations/phrasal verbs)."
+        },
+        {
+          "skill": "vocab",
+          "minutes": "10",
+          "text": "Tra nghĩa Anh–Anh, đặt 1 câu gắn với công việc của bạn, đưa vào Anki và vào tracker."
+        },
+        {
+          "skill": "listening",
+          "minutes": "15–20",
+          "text": "Nghe audio/video chuẩn Mỹ & shadowing 60 giây."
+        }
+      ]
+    },
+    "evening": {
+      "label": "Ca Tối · Khối Xuất: Viết + Nói + Phản xạ",
+      "duration": "30–45 phút",
+      "steps": [
+        {
+          "skill": "writing",
+          "minutes": "15",
+          "text": "Viết 1 đoạn 100–150 từ (email báo cáo, Slack update, tóm tắt họp hoặc dàn ý STAR) → ép dùng hết 4–5 cụm mới của buổi sáng."
+        },
+        {
+          "skill": "speaking",
+          "minutes": "20–25",
+          "text": "Gấp bài viết lại → nói thành tiếng ý đó trong 2–3 phút vào Otter.ai hoặc hội thoại với AI Voice."
+        },
+        {
+          "skill": "writing",
+          "minutes": "5",
+          "text": "Tự soi lỗi: so transcript với bài viết, sửa bằng Grammarly/LanguageTool."
+        }
+      ]
+    }
+  },
+  "fixed_sources": {
+    "reading": "HBR.org, Lenny's Newsletter, Engineering Blogs (Netflix/Uber), spec/email mẫu",
+    "vocab": "Merriam-Webster, YouGlish.com (US), Anki",
+    "listening": "Rachel's English, Sounds American, ByteByteGo, Lenny's Podcast, DailyDictation, HBR IdeaCast",
+    "writing": "Grammarly / LanguageTool (ngữ pháp & văn phong), Hemingway App (độ súc tích)",
+    "speaking": "Otter.ai / Whisper (soi phát âm), Gemini Live / ChatGPT Voice, Pramp.com"
+  },
+  "rubric": {
+    "vocab": [
+      "Quiz cuối tuần < 70%; khi viết và nói chỉ dùng từ đơn giản, lặp từ.",
+      "Quiz 80–85%; áp dụng được 10–12 cụm mới của tuần vào bài viết & nói.",
+      "Quiz > 90%; dùng tự nhiên các collocations đắt giá đúng ngữ cảnh công việc."
+    ],
+    "reading": [
+      "Đọc tài liệu/spec/email chậm, phải tra từ điển liên tục mới hiểu ý chính.",
+      "Hiểu 80% tài liệu chuyên ngành, email khách hàng, ticket Jira mà ít cần tra từ.",
+      "Đọc lướt nhanh tài liệu phức tạp (RFP, ADR, tech blog), nắm ngay ý ngầm và rủi ro."
+    ],
+    "writing": [
+      "Grammarly báo > 5 lỗi/100 từ; email dài dòng, dịch từng chữ từ tiếng Việt.",
+      "< 2 lỗi ngữ pháp/100 từ; email/báo cáo rõ cấu trúc PREP, đủ ý.",
+      "Văn phong súc tích, lịch sự chuẩn Mỹ (BLUF), thuyết phục và chuyên nghiệp."
+    ],
+    "listening": [
+      "Phải bật phụ đề mới hiểu; nghe tốc độ tự nhiên của người Mỹ bị mất dấu.",
+      "Hiểu 75–85% hội thoại/câu hỏi lần đầu; biết hỏi lại tự nhiên khi chưa rõ.",
+      "Hiểu > 90% cuộc họp/phỏng vấn tốc độ bản xứ, kể cả khi tranh luận nhanh."
+    ],
+    "speaking": [
+      "Otter.ai nhận đúng < 80%; ngập ngừng > 3 giây để dịch từ tiếng Việt.",
+      "Otter.ai đúng 80–88%; nói liền mạch 2–3 phút, đủ cấu trúc PREP/STAR.",
+      "Otter.ai > 90%; ngữ điệu Mỹ tự nhiên, phản xạ sắc bén dưới áp lực hỏi vặn."
+    ]
+  },
+  "ai_prompt_template": "Hôm nay là Chủ Nhật của Tuần {week} – Chủ đề: {title}. Tôi đang học tiếng Anh toàn diện 5 kỹ năng để phỏng vấn và làm việc trực tiếp với khách hàng Mỹ.\n\nDưới đây là: (1) Bài viết 150 từ của tôi trong tuần này, (2) Transcript bài nói 3 phút của tôi, và (3) Danh sách cụm từ mới tôi cần áp dụng: {phrases}.\n\nHãy đóng vai một Hiring Manager / Khách hàng Mỹ và chấm điểm tôi theo thang 1–5 cho cả 5 tiêu chí: (1) Mức độ dùng từ vựng mới đúng ngữ cảnh, (2) Kỹ năng Viết (ngữ pháp, độ súc tích, văn phong công sở Mỹ), (3) Độ trôi chảy khi Nói, (4) Phát âm & độ tự nhiên chuẩn Mỹ, (5) Tư duy cấu trúc (PREP/STAR).\n\nSau đó hãy: (a) Sửa trực tiếp bài viết và 3 câu nói ngượng nhất sang văn phong chuẩn Mỹ; (b) Chỉ rõ tuần tới tôi cần điều chỉnh tỷ trọng giữa Đọc – Viết – Nghe – Nói thế nào dựa trên điểm yếu nhất.\n\n--- (1) BÀI VIẾT ---\n\n--- (2) TRANSCRIPT BÀI NÓI ---\n",
   "weeks": [
     {
       "week": 1,
-      "phase": "Q1 - Foundation",
-      "title": "Ending sounds -s/-ed & Self-introduction",
-      "focus": "Phát âm âm cuối -s/-es/-ed; giới thiệu bản thân 60 giây",
+      "phase": "Q1 - Nền tảng: Từ vựng lõi, Ngữ âm Mỹ, Đọc & Viết cập nhật",
+      "title": "Giới thiệu vai trò & chuyên môn",
+      "focus": "Âm cuối -s, -ed, -t, -d",
+      "vocab_target": 20,
+      "test_type": "weekly",
+      "pass_score": null,
       "sources": [
-        "Rachel's English: -s/-ed endings (YouTube) + BBC 6 Minute English (1 tập/ngày)",
-        "Đọc 3 LinkedIn 'About' của kỹ sư Mỹ, gạch chân cách họ tự giới thiệu"
+        "5 mẫu LinkedIn Summary của Senior người Mỹ",
+        "Rachel's English (Ending sounds) + Shadowing 60s"
       ],
       "tasks": [
-        "[Sáng] Listening (15–20'): Rachel's English: -s/-ed endings (YouTube) + BBC 6 Minute English (1 tập/ngày) — nghe chép chính tả 3 phút + shadowing 0.85x",
-        "[Sáng] Reading (15'): Đọc 3 LinkedIn 'About' của kỹ sư Mỹ, gạch chân cách họ tự giới thiệu — nhặt 4–5 collocations",
-        "[Sáng] Vocab (10'): học 5 cụm mục tiêu, đặt 2 câu/cụm về công việc thật của bạn",
-        "[Tối] Writing (20'): Viết đoạn giới thiệu bản thân 120 từ (role, kinh nghiệm, thế mạnh, mục tiêu)",
-        "[Tối] Speaking (20'): Ghi âm self-intro 60s mỗi tối, nghe lại kiểm tra âm cuối -s/-ed"
+        "[Sáng] Đọc (10–15'): 5 mẫu LinkedIn Summary của Senior người Mỹ",
+        "[Sáng] Từ vựng (10'): Nhặt 20 cụm vào Anki + nghe phát âm trên YouGlish",
+        "[Sáng] Nghe (15–20'): Rachel's English (Ending sounds) + Shadowing 60s",
+        "[Tối] Viết (15'): Viết đoạn giới thiệu bản thân 120 từ (check Grammarly)",
+        "[Tối] Nói (20–25'): Gấp bài viết, nói lại 2 phút vào Otter.ai"
       ],
-      "sunday_test": "Ghi âm self-intro 60s không nhìn giấy; dán vào Otter.ai, ≥ 90% âm cuối được nhận diện đúng",
+      "sunday_test": "Từ vựng: nhớ 16/20 cụm · Viết: 120 từ sạch lỗi · Nói: 2 phút, Otter đúng ≥ 80%",
       "vocabulary": [
         {
+          "phrase": "oversee",
+          "meaning": "giám sát, phụ trách chung",
+          "example": "I oversee the backend services for our payment platform."
+        },
+        {
+          "phrase": "specialize in",
+          "meaning": "chuyên về",
+          "example": "I specialize in building scalable APIs."
+        },
+        {
+          "phrase": "hands-on",
+          "meaning": "trực tiếp bắt tay làm",
+          "example": "I'm still very hands-on with coding and code reviews."
+        },
+        {
+          "phrase": "day-to-day",
+          "meaning": "hằng ngày",
+          "example": "My day-to-day work involves coding, reviews and client calls."
+        },
+        {
+          "phrase": "be responsible for",
+          "meaning": "chịu trách nhiệm về",
+          "example": "I'm responsible for the release process."
+        },
+        {
+          "phrase": "have a background in",
+          "meaning": "có nền tảng về",
+          "example": "I have a background in Java and cloud infrastructure."
+        },
+        {
           "phrase": "I'm currently working as",
-          "meaning": "Hiện tôi đang làm vị trí"
+          "meaning": "hiện tôi đang làm vị trí",
+          "example": "I'm currently working as a senior backend engineer."
         },
         {
-          "phrase": "I'm responsible for",
-          "meaning": "Tôi chịu trách nhiệm về"
-        },
-        {
-          "phrase": "I specialize in",
-          "meaning": "Tôi chuyên về"
-        },
-        {
-          "phrase": "I have X years of experience in",
-          "meaning": "Tôi có X năm kinh nghiệm về"
-        },
-        {
-          "phrase": "What I enjoy most is",
-          "meaning": "Điều tôi thích nhất là"
+          "phrase": "my core strength is",
+          "meaning": "thế mạnh chính của tôi là",
+          "example": "My core strength is turning vague requirements into working software."
         }
       ]
     },
     {
       "week": 2,
-      "phase": "Q1 - Foundation",
-      "title": "TH sounds & Your role and team",
-      "focus": "Âm /θ/ /ð/; mô tả vai trò và cấu trúc team",
+      "phase": "Q1 - Nền tảng: Từ vựng lõi, Ngữ âm Mỹ, Đọc & Viết cập nhật",
+      "title": "Trách nhiệm & phối hợp",
+      "focus": "Cặp âm /θ/–/ð/, /r/–/l/",
+      "vocab_target": 20,
+      "test_type": "weekly",
+      "pass_score": null,
       "sources": [
-        "Rachel's English: TH sound; BBC 6 Minute English",
-        "Đọc trang 'Team' / 'Engineering culture' của 2 công ty Mỹ"
+        "3 Job Descriptions (JD) vị trí mục tiêu tại Mỹ",
+        "Sounds American (/θ/, /ð/, /r/, /l/)"
       ],
       "tasks": [
-        "[Sáng] Listening (15–20'): Rachel's English: TH sound; BBC 6 Minute English — nghe chép chính tả 3 phút + shadowing 0.85x",
-        "[Sáng] Reading (15'): Đọc trang 'Team' / 'Engineering culture' của 2 công ty Mỹ — nhặt 4–5 collocations",
-        "[Sáng] Vocab (10'): học 5 cụm mục tiêu, đặt 2 câu/cụm về công việc thật của bạn",
-        "[Tối] Writing (20'): Viết email 100 từ giới thiệu team của bạn cho một khách hàng mới",
-        "[Tối] Speaking (20'): Nói 90s: 'Tell me about your team' — dùng ≥ 3 cụm mới"
+        "[Sáng] Đọc (10–15'): 3 Job Descriptions (JD) vị trí mục tiêu tại Mỹ",
+        "[Sáng] Từ vựng (10'): Nhặt 20 cụm động từ mô tả công việc",
+        "[Sáng] Nghe (15–20'): Sounds American (/θ/, /ð/, /r/, /l/)",
+        "[Tối] Viết (15'): Viết 5 gạch đầu dòng mô tả thành tích trong CV",
+        "[Tối] Nói (20–25'): Trình bày 3 đầu việc chính trong 2.5 phút"
       ],
-      "sunday_test": "Đọc to 10 câu có TH (think, this, though, throughput...), Otter.ai nhận đúng ≥ 8/10",
+      "sunday_test": "Đọc: hiểu 90% JD Mỹ · Viết: 5 bullet CV chuẩn · Nói: 2.5 phút rõ từ khóa",
       "vocabulary": [
         {
-          "phrase": "I report directly to",
-          "meaning": "Tôi báo cáo trực tiếp cho"
+          "phrase": "take ownership of",
+          "meaning": "chủ động nhận trách nhiệm",
+          "example": "I took ownership of the migration from start to finish."
         },
         {
-          "phrase": "cross-functional team",
-          "meaning": "nhóm liên chức năng"
+          "phrase": "collaborate with",
+          "meaning": "phối hợp với",
+          "example": "I collaborate with designers to refine the user flow."
         },
         {
-          "phrase": "I work closely with",
-          "meaning": "Tôi làm việc chặt chẽ với"
+          "phrase": "streamline",
+          "meaning": "tinh gọn (quy trình)",
+          "example": "We streamlined the deployment process with CI/CD."
         },
         {
-          "phrase": "we're a team of",
-          "meaning": "chúng tôi là một nhóm gồm"
+          "phrase": "align with",
+          "meaning": "thống nhất với, khớp với",
+          "example": "I make sure our technical plan aligns with business goals."
         },
         {
-          "phrase": "my day-to-day work involves",
-          "meaning": "công việc hằng ngày của tôi bao gồm"
+          "phrase": "be accountable for",
+          "meaning": "chịu trách nhiệm giải trình về",
+          "example": "I'm accountable for the quality of every release."
+        },
+        {
+          "phrase": "work closely with",
+          "meaning": "làm việc chặt chẽ với",
+          "example": "I work closely with the QA team before each release."
+        },
+        {
+          "phrase": "contribute to",
+          "meaning": "đóng góp vào",
+          "example": "I contributed to reducing our cloud costs by 20%."
+        },
+        {
+          "phrase": "liaise with",
+          "meaning": "làm đầu mối liên lạc với",
+          "example": "I liaise with the client's product team every week."
         }
       ]
     },
     {
       "week": 3,
-      "phase": "Q1 - Foundation",
-      "title": "R/L sounds & Describing your workflow",
-      "focus": "Âm /r/ /l/; mô tả quy trình làm việc (Agile/Scrum)",
+      "phase": "Q1 - Nền tảng: Từ vựng lõi, Ngữ âm Mỹ, Đọc & Viết cập nhật",
+      "title": "Quy trình làm việc",
+      "focus": "Trọng âm từ (word stress)",
+      "vocab_target": 20,
+      "test_type": "weekly",
+      "pass_score": null,
       "sources": [
-        "Rachel's English: R vs L; podcast 'Scrum Master Toolbox' (10 phút)",
-        "Đọc Scrum Guide (scrumguides.org) phần Events"
+        "Tài liệu quy trình Agile/Scrum trên Atlassian Blog",
+        "DailyDictation (chép chính tả 5 câu/ngày)"
       ],
       "tasks": [
-        "[Sáng] Listening (15–20'): Rachel's English: R vs L; podcast 'Scrum Master Toolbox' (10 phút) — nghe chép chính tả 3 phút + shadowing 0.85x",
-        "[Sáng] Reading (15'): Đọc Scrum Guide (scrumguides.org) phần Events — nhặt 4–5 collocations",
-        "[Sáng] Vocab (10'): học 5 cụm mục tiêu, đặt 2 câu/cụm về công việc thật của bạn",
-        "[Tối] Writing (20'): Viết mô tả quy trình từ ticket đến production (150 từ)",
-        "[Tối] Speaking (20'): Nói 2 phút: 'Walk me through your development process'"
+        "[Sáng] Đọc (10–15'): Tài liệu quy trình Agile/Scrum trên Atlassian Blog",
+        "[Sáng] Từ vựng (10'): Học 20 cụm về quy trình",
+        "[Sáng] Nghe (15–20'): DailyDictation (chép chính tả 5 câu/ngày)",
+        "[Tối] Viết (15'): Viết mô tả quy trình làm việc của team (150 từ)",
+        "[Tối] Nói (20–25'): Giải thích quy trình đó trong 3 phút không nhìn giấy"
       ],
-      "sunday_test": "Nói 2 phút về workflow, đếm từ đệm (um/uh) ≤ 8 lần",
+      "sunday_test": "Từ vựng: dùng ≥ 12 cụm · Viết & Nói: mạch lạc quy trình từ đầu đến cuối",
       "vocabulary": [
         {
-          "phrase": "we follow a two-week sprint",
-          "meaning": "chúng tôi làm theo sprint 2 tuần"
+          "phrase": "end-to-end",
+          "meaning": "từ đầu đến cuối",
+          "example": "I own the feature end-to-end, from design to deployment."
         },
         {
-          "phrase": "backlog grooming",
-          "meaning": "rà soát/sắp xếp backlog"
+          "phrase": "workflow",
+          "meaning": "quy trình làm việc",
+          "example": "Our workflow starts with a ticket in Jira."
+        },
+        {
+          "phrase": "coordinate",
+          "meaning": "điều phối",
+          "example": "I coordinate releases with the DevOps team."
+        },
+        {
+          "phrase": "handoff",
+          "meaning": "bàn giao (giữa các bước/người)",
+          "example": "The handoff from design to development happens on Mondays."
+        },
+        {
+          "phrase": "bottleneck",
+          "meaning": "nút thắt cổ chai",
+          "example": "Code review used to be our biggest bottleneck."
         },
         {
           "phrase": "pick up a ticket",
-          "meaning": "nhận một ticket/việc"
+          "meaning": "nhận một đầu việc",
+          "example": "Every morning I pick up a ticket from the sprint board."
         },
         {
           "phrase": "go through code review",
-          "meaning": "qua bước review code"
+          "meaning": "qua bước review code",
+          "example": "Every change has to go through code review."
         },
         {
           "phrase": "ship to production",
-          "meaning": "đưa lên môi trường production"
+          "meaning": "đưa lên production",
+          "example": "We ship to production twice a week."
         }
       ]
     },
     {
       "week": 4,
-      "phase": "Q1 - Foundation",
-      "title": "Word stress & Your tech stack",
-      "focus": "Trọng âm từ kỹ thuật (deVELopment, archiTECture, aNAlysis...)",
+      "phase": "Q1 - Nền tảng: Từ vựng lõi, Ngữ âm Mỹ, Đọc & Viết cập nhật",
+      "title": "Tổng kết tháng 1",
+      "focus": "Nối âm cơ bản",
+      "vocab_target": 15,
+      "test_type": "monthly",
+      "pass_score": 2.5,
       "sources": [
-        "YouGlish: tra 15 từ kỹ thuật bạn hay đọc sai trọng âm",
-        "Đọc 1 bài trên engineering blog (Netflix/Uber/Airbnb Tech Blog)"
+        "Đọc lại toàn bộ bài viết & từ vựng tuần 1–3",
+        "Nghe lại 4 đoạn shadowing cũ không nhìn chữ"
       ],
       "tasks": [
-        "[Sáng] Listening (15–20'): YouGlish: tra 15 từ kỹ thuật bạn hay đọc sai trọng âm — nghe chép chính tả 3 phút + shadowing 0.85x",
-        "[Sáng] Reading (15'): Đọc 1 bài trên engineering blog (Netflix/Uber/Airbnb Tech Blog) — nhặt 4–5 collocations",
-        "[Sáng] Vocab (10'): học 5 cụm mục tiêu, đặt 2 câu/cụm về công việc thật của bạn",
-        "[Tối] Writing (20'): Viết 150 từ: 'Why we chose our tech stack'",
-        "[Tối] Speaking (20'): Nói 2 phút giới thiệu tech stack, nhấn đúng trọng âm"
+        "[Sáng] Đọc (10–15'): Đọc lại toàn bộ bài viết & từ vựng tuần 1–3",
+        "[Sáng] Từ vựng (10'): Ôn 60 cụm tháng 1 + 15 cụm tổng kết",
+        "[Sáng] Nghe (15–20'): Nghe lại 4 đoạn shadowing cũ không nhìn chữ",
+        "[Tối] Viết (15'): Viết email báo cáo tổng kết công việc tháng (150 từ)",
+        "[Tối] Nói (20–25'): Luyện 4/3/2: nói tổng kết tháng 4' → 3' → 2'"
       ],
-      "sunday_test": "Đọc 20 từ kỹ thuật, so với YouGlish; đúng trọng âm ≥ 17/20",
+      "sunday_test": "TEST THÁNG 1: Quiz 30 từ (≥ 85%) + Email 150 từ + Video 3 phút",
       "vocabulary": [
         {
-          "phrase": "our stack is built on",
-          "meaning": "stack của chúng tôi xây trên"
+          "phrase": "wrap up",
+          "meaning": "hoàn tất, kết thúc",
+          "example": "We wrapped up the login feature last Friday."
         },
         {
-          "phrase": "we migrated from X to Y",
-          "meaning": "chúng tôi đã chuyển từ X sang Y"
+          "phrase": "accomplish",
+          "meaning": "đạt được, hoàn thành",
+          "example": "This month we accomplished three major goals."
         },
         {
-          "phrase": "it's well-suited for",
-          "meaning": "nó rất phù hợp cho"
+          "phrase": "top priority",
+          "meaning": "ưu tiên hàng đầu",
+          "example": "Stability is our top priority this quarter."
         },
         {
-          "phrase": "under the hood",
-          "meaning": "bên trong/cơ chế bên dưới"
+          "phrase": "milestone",
+          "meaning": "cột mốc",
+          "example": "We hit the first milestone ahead of schedule."
         },
         {
-          "phrase": "out of the box",
-          "meaning": "có sẵn, dùng ngay"
+          "phrase": "on schedule",
+          "meaning": "đúng lịch",
+          "example": "The project is still on schedule."
+        },
+        {
+          "phrase": "deliver",
+          "meaning": "bàn giao, mang lại",
+          "example": "We delivered the reporting module to the client."
+        },
+        {
+          "phrase": "highlight",
+          "meaning": "điểm nổi bật",
+          "example": "The highlight of the month was the successful launch."
         }
       ]
     },
     {
       "week": 5,
-      "phase": "Q1 - Foundation",
-      "title": "Linking sounds & Describing a project",
-      "focus": "Nối âm (pick_it_up, work_on_it); kể về một dự án",
+      "phase": "Q1 - Nền tảng: Từ vựng lõi, Ngữ âm Mỹ, Đọc & Viết cập nhật",
+      "title": "Tổng quan dự án",
+      "focus": "Nối âm phụ âm – nguyên âm",
+      "vocab_target": 20,
+      "test_type": "weekly",
+      "pass_score": null,
       "sources": [
-        "Rachel's English: Linking; TED-Ed 1 video/ngày",
-        "Đọc 2 case study trên AWS/GCP customer stories"
+        "2 mẫu Project Charter / Kick-off Doc tiếng Anh",
+        "ByteByteGo (1 video kiến trúc 5 phút)"
       ],
       "tasks": [
-        "[Sáng] Listening (15–20'): Rachel's English: Linking; TED-Ed 1 video/ngày — nghe chép chính tả 3 phút + shadowing 0.85x",
-        "[Sáng] Reading (15'): Đọc 2 case study trên AWS/GCP customer stories — nhặt 4–5 collocations",
-        "[Sáng] Vocab (10'): học 5 cụm mục tiêu, đặt 2 câu/cụm về công việc thật của bạn",
-        "[Tối] Writing (20'): Viết project summary 150 từ: bối cảnh – vai trò – kết quả",
-        "[Tối] Speaking (20'): Kể dự án gần nhất trong 2 phút có nối âm tự nhiên"
+        "[Sáng] Đọc (10–15'): 2 mẫu Project Charter / Kick-off Doc tiếng Anh",
+        "[Sáng] Từ vựng (10'): Học 20 cụm tổng quan dự án",
+        "[Sáng] Nghe (15–20'): ByteByteGo (1 video kiến trúc 5 phút)",
+        "[Tối] Viết (15'): Viết bản tóm tắt 1 dự án của bạn (150 từ)",
+        "[Tối] Nói (20–25'): Thuyết trình tổng quan dự án trong 3 phút"
       ],
-      "sunday_test": "Ghi âm 2 phút kể dự án; tự chấm: rõ bối cảnh, vai trò, kết quả có số liệu",
+      "sunday_test": "Viết: bản tóm tắt dự án rõ mục tiêu · Nói: 3 phút trôi chảy",
       "vocabulary": [
         {
-          "phrase": "the goal of the project was",
-          "meaning": "mục tiêu dự án là"
+          "phrase": "kick off",
+          "meaning": "khởi động (dự án/cuộc họp)",
+          "example": "We kicked off the project in early March."
         },
         {
-          "phrase": "I was in charge of",
-          "meaning": "tôi phụ trách"
+          "phrase": "scope",
+          "meaning": "phạm vi",
+          "example": "The scope includes the mobile app and the admin portal."
         },
         {
-          "phrase": "we ran into",
-          "meaning": "chúng tôi gặp phải (vấn đề)"
+          "phrase": "deliverable",
+          "meaning": "sản phẩm bàn giao",
+          "example": "The main deliverable is a working MVP."
         },
         {
-          "phrase": "we ended up",
-          "meaning": "cuối cùng chúng tôi đã"
+          "phrase": "stakeholder",
+          "meaning": "bên liên quan",
+          "example": "We meet the key stakeholders every two weeks."
         },
         {
-          "phrase": "the end result was",
-          "meaning": "kết quả cuối cùng là"
+          "phrase": "objective",
+          "meaning": "mục tiêu",
+          "example": "The main objective is to reduce manual work."
+        },
+        {
+          "phrase": "timeline",
+          "meaning": "lộ trình thời gian",
+          "example": "The timeline is six months."
+        },
+        {
+          "phrase": "requirements",
+          "meaning": "yêu cầu",
+          "example": "We gathered requirements from three departments."
+        },
+        {
+          "phrase": "success criteria",
+          "meaning": "tiêu chí thành công",
+          "example": "Our success criteria are speed and accuracy."
         }
       ]
     },
     {
       "week": 6,
-      "phase": "Q1 - Foundation",
-      "title": "Intonation & Small talk at work",
-      "focus": "Ngữ điệu câu hỏi Yes/No vs Wh-; small talk",
+      "phase": "Q1 - Nền tảng: Từ vựng lõi, Ngữ âm Mỹ, Đọc & Viết cập nhật",
+      "title": "Kiến trúc & hệ thống",
+      "focus": "Giảm âm (to, for, and)",
+      "vocab_target": 20,
+      "test_type": "weekly",
+      "pass_score": null,
       "sources": [
-        "Podcast 'All Ears English' (small talk episodes)",
-        "Đọc bài 'How to make small talk' (HBR hoặc Indeed)"
+        "1 bài blog kỹ thuật ngắn trên Netflix/Uber Tech Blog",
+        "Shadowing 60s video ByteByteGo"
       ],
       "tasks": [
-        "[Sáng] Listening (15–20'): Podcast 'All Ears English' (small talk episodes) — nghe chép chính tả 3 phút + shadowing 0.85x",
-        "[Sáng] Reading (15'): Đọc bài 'How to make small talk' (HBR hoặc Indeed) — nhặt 4–5 collocations",
-        "[Sáng] Vocab (10'): học 5 cụm mục tiêu, đặt 2 câu/cụm về công việc thật của bạn",
-        "[Tối] Writing (20'): Viết 10 câu mở đầu cuộc họp với khách hàng Mỹ",
-        "[Tối] Speaking (20'): Shadowing 2 đoạn hội thoại small talk tốc độ 0.85x rồi 1x"
+        "[Sáng] Đọc (10–15'): 1 bài blog kỹ thuật ngắn trên Netflix/Uber Tech Blog",
+        "[Sáng] Từ vựng (10'): Học 20 cụm kiến trúc & hệ thống",
+        "[Sáng] Nghe (15–20'): Shadowing 60s video ByteByteGo",
+        "[Tối] Viết (15'): Viết giải thích luồng chạy của 1 tính năng/hệ thống",
+        "[Tối] Nói (20–25'): Vẽ sơ đồ và thuyết minh luồng chạy trong 3 phút"
       ],
-      "sunday_test": "Roleplay 3 phút small talk (tự ghi âm hoặc với AI voice); không im lặng > 3s",
+      "sunday_test": "Đọc: tóm tắt được ý chính 1 bài tech blog · Nói: 3 phút giải thích luồng",
       "vocabulary": [
         {
-          "phrase": "How's your week going?",
-          "meaning": "Tuần của bạn thế nào?"
+          "phrase": "architecture",
+          "meaning": "kiến trúc",
+          "example": "Our architecture is based on microservices."
         },
         {
-          "phrase": "Any plans for the weekend?",
-          "meaning": "Cuối tuần có kế hoạch gì không?"
+          "phrase": "component",
+          "meaning": "thành phần",
+          "example": "Each component can be deployed independently."
         },
         {
-          "phrase": "That sounds great",
-          "meaning": "Nghe tuyệt đấy"
+          "phrase": "integrate with",
+          "meaning": "tích hợp với",
+          "example": "The system integrates with Stripe for payments."
         },
         {
-          "phrase": "I can't complain",
-          "meaning": "Cũng ổn cả"
+          "phrase": "throughput",
+          "meaning": "thông lượng",
+          "example": "We increased throughput to 5,000 requests per second."
         },
         {
-          "phrase": "Let's get started",
-          "meaning": "Chúng ta bắt đầu nhé"
+          "phrase": "latency",
+          "meaning": "độ trễ",
+          "example": "We keep p99 latency under 200 milliseconds."
+        },
+        {
+          "phrase": "at a high level",
+          "meaning": "ở mức tổng quan",
+          "example": "At a high level, we have three main services."
+        },
+        {
+          "phrase": "sit behind a load balancer",
+          "meaning": "nằm sau load balancer",
+          "example": "All API servers sit behind a load balancer."
+        },
+        {
+          "phrase": "be decoupled from",
+          "meaning": "được tách rời khỏi",
+          "example": "Notifications are decoupled from orders through a queue."
         }
       ]
     },
     {
       "week": 7,
-      "phase": "Q1 - Foundation",
-      "title": "System architecture overview",
-      "focus": "Mô tả kiến trúc tổng quan hệ thống",
+      "phase": "Q1 - Nền tảng: Từ vựng lõi, Ngữ âm Mỹ, Đọc & Viết cập nhật",
+      "title": "Tiến độ & phụ thuộc",
+      "focus": "Trọng âm câu (sentence stress)",
+      "vocab_target": 20,
+      "test_type": "weekly",
+      "pass_score": null,
       "sources": [
-        "ByteByteGo YouTube: 1 video kiến trúc/ngày",
-        "System Design Primer (GitHub) — phần Load balancer, Cache"
+        "10 mẫu tin nhắn Slack/Teams báo cáo tiến độ chuẩn Mỹ",
+        "Lenny's Podcast (5 phút/ngày, bắt trọng âm câu)"
       ],
       "tasks": [
-        "[Sáng] Listening (15–20'): ByteByteGo YouTube: 1 video kiến trúc/ngày — nghe chép chính tả 3 phút + shadowing 0.85x",
-        "[Sáng] Reading (15'): System Design Primer (GitHub) — phần Load balancer, Cache — nhặt 4–5 collocations",
-        "[Sáng] Vocab (10'): học 5 cụm mục tiêu, đặt 2 câu/cụm về công việc thật của bạn",
-        "[Tối] Writing (20'): Viết mô tả kiến trúc hệ thống hiện tại 150 từ + sơ đồ",
-        "[Tối] Speaking (20'): Vẽ sơ đồ và thuyết minh 3 phút như đang nói với kỹ sư mới"
+        "[Sáng] Đọc (10–15'): 10 mẫu tin nhắn Slack/Teams báo cáo tiến độ chuẩn Mỹ",
+        "[Sáng] Từ vựng (10'): Học 20 cụm tiến độ & phụ thuộc",
+        "[Sáng] Nghe (15–20'): Lenny's Podcast (5 phút/ngày, bắt trọng âm câu)",
+        "[Tối] Viết (15'): Viết 3 tin nhắn cập nhật tiến độ (Xanh/Vàng/Đỏ)",
+        "[Tối] Nói (20–25'): Đóng vai họp stand-up báo cáo tiến độ trong 2.5 phút"
       ],
-      "sunday_test": "Thuyết minh kiến trúc 3 phút; người nghe (hoặc transcript) hiểu được luồng chính",
+      "sunday_test": "Viết: 3 status update < 50 từ/tin · Nói: nhấn đúng trọng âm",
       "vocabulary": [
         {
-          "phrase": "at a high level",
-          "meaning": "ở mức tổng quan"
+          "phrase": "on track",
+          "meaning": "đúng tiến độ",
+          "example": "The API work is on track for Friday."
         },
         {
-          "phrase": "the client talks to",
-          "meaning": "client giao tiếp với"
+          "phrase": "behind schedule",
+          "meaning": "chậm tiến độ",
+          "example": "We're two days behind schedule because of the data issue."
         },
         {
-          "phrase": "sits behind a load balancer",
-          "meaning": "nằm sau load balancer"
+          "phrase": "dependency",
+          "meaning": "sự phụ thuộc",
+          "example": "This task has a dependency on the auth team."
         },
         {
-          "phrase": "is decoupled from",
-          "meaning": "được tách rời khỏi"
+          "phrase": "blocker",
+          "meaning": "điểm bị chặn",
+          "example": "There are no blockers on my side."
         },
         {
-          "phrase": "single point of failure",
-          "meaning": "điểm lỗi duy nhất"
+          "phrase": "ETA",
+          "meaning": "thời gian dự kiến hoàn thành",
+          "example": "The ETA for the report module is next Tuesday."
+        },
+        {
+          "phrase": "ahead of schedule",
+          "meaning": "vượt tiến độ",
+          "example": "The search feature is ahead of schedule."
+        },
+        {
+          "phrase": "I'm blocked on",
+          "meaning": "tôi đang bị chặn bởi",
+          "example": "I'm blocked on access to the staging environment."
+        },
+        {
+          "phrase": "heads-up",
+          "meaning": "báo trước",
+          "example": "Just a heads-up: the demo might move to Thursday."
         }
       ]
     },
     {
       "week": 8,
-      "phase": "Q1 - Foundation",
-      "title": "Data flow & APIs",
-      "focus": "Giải thích luồng dữ liệu, API, request/response",
+      "phase": "Q1 - Nền tảng: Từ vựng lõi, Ngữ âm Mỹ, Đọc & Viết cập nhật",
+      "title": "Tổng kết tháng 2: giải thích đa tầng",
+      "focus": "Ôn tập",
+      "vocab_target": 15,
+      "test_type": "monthly",
+      "pass_score": null,
       "sources": [
-        "Software Engineering Daily (15 phút/ngày)",
-        "Đọc tài liệu API của Stripe (docs.stripe.com) 1 mục/ngày"
+        "Ôn 75 cụm tháng 2 trên Anki + YouGlish",
+        "Shadowing đoạn hội thoại họp dự án"
       ],
       "tasks": [
-        "[Sáng] Listening (15–20'): Software Engineering Daily (15 phút/ngày) — nghe chép chính tả 3 phút + shadowing 0.85x",
-        "[Sáng] Reading (15'): Đọc tài liệu API của Stripe (docs.stripe.com) 1 mục/ngày — nhặt 4–5 collocations",
-        "[Sáng] Vocab (10'): học 5 cụm mục tiêu, đặt 2 câu/cụm về công việc thật của bạn",
-        "[Tối] Writing (20'): Viết mô tả 1 API endpoint bạn làm (mục đích, input, output, lỗi)",
-        "[Tối] Speaking (20'): Giải thích end-to-end 1 request trong 2 phút"
+        "[Sáng] Đọc (10–15'): Ôn 75 cụm tháng 2 trên Anki + YouGlish",
+        "[Sáng] Từ vựng (10'): Ôn 60 cụm tháng 2 + 15 cụm giải thích đa tầng",
+        "[Sáng] Nghe (15–20'): Shadowing đoạn hội thoại họp dự án",
+        "[Tối] Viết (15'): Viết 2 đoạn giải thích cùng 1 dự án (1 cho sếp, 1 cho team)",
+        "[Tối] Nói (20–25'): Trình bày 1 dự án hoàn chỉnh trong 3 phút"
       ],
-      "sunday_test": "Giải thích data flow 2 phút không dùng tiếng Việt, ≤ 3 lần dừng lâu",
+      "sunday_test": "TEST THÁNG 2: Quiz 30 từ + Viết 2 bản mô tả + Nói 3 phút dùng ≥ 10 cụm mới",
       "vocabulary": [
         {
-          "phrase": "the request flows through",
-          "meaning": "request đi qua"
+          "phrase": "high-level",
+          "meaning": "tổng quan",
+          "example": "Let me give you a high-level overview first."
         },
         {
-          "phrase": "we expose an endpoint",
-          "meaning": "chúng tôi cung cấp một endpoint"
+          "phrase": "deep dive",
+          "meaning": "đi sâu",
+          "example": "Next week we'll do a deep dive into the database layer."
         },
         {
-          "phrase": "returns a payload",
-          "meaning": "trả về payload"
+          "phrase": "in layman's terms",
+          "meaning": "nói theo cách dễ hiểu",
+          "example": "In layman's terms, the cache remembers recent answers."
         },
         {
-          "phrase": "is processed asynchronously",
-          "meaning": "được xử lý bất đồng bộ"
+          "phrase": "to give you some context",
+          "meaning": "để bạn có bối cảnh",
+          "example": "To give you some context, we serve two million users."
         },
         {
-          "phrase": "persist to the database",
-          "meaning": "lưu xuống cơ sở dữ liệu"
+          "phrase": "in a nutshell",
+          "meaning": "tóm lại",
+          "example": "In a nutshell, we made the checkout twice as fast."
+        },
+        {
+          "phrase": "break it down",
+          "meaning": "chia nhỏ để giải thích",
+          "example": "Let me break it down into three steps."
+        },
+        {
+          "phrase": "walk you through",
+          "meaning": "dẫn bạn đi qua từng bước",
+          "example": "Let me walk you through the new flow."
+        },
+        {
+          "phrase": "the big picture",
+          "meaning": "bức tranh tổng thể",
+          "example": "Before the details, here's the big picture."
         }
       ]
     },
     {
       "week": 9,
-      "phase": "Q1 - Foundation",
-      "title": "Daily stand-up updates",
-      "focus": "Cập nhật stand-up: yesterday / today / blockers",
+      "phase": "Q1 - Nền tảng: Từ vựng lõi, Ngữ âm Mỹ, Đọc & Viết cập nhật",
+      "title": "Báo cáo sự cố",
+      "focus": "Ngữ điệu câu trần thuật (xuống giọng cuối câu)",
+      "vocab_target": 20,
+      "test_type": "weekly",
+      "pass_score": null,
       "sources": [
-        "Xem 3 video mẫu stand-up meeting (YouTube) + BBC 6 Minute English",
-        "Đọc Atlassian guide về stand-up"
+        "2 bản Incident Report / Post-mortem mẫu trên GitLab/PagerDuty",
+        "Video phân tích sự cố trên YouTube"
       ],
       "tasks": [
-        "[Sáng] Listening (15–20'): Xem 3 video mẫu stand-up meeting (YouTube) + BBC 6 Minute English — nghe chép chính tả 3 phút + shadowing 0.85x",
-        "[Sáng] Reading (15'): Đọc Atlassian guide về stand-up — nhặt 4–5 collocations",
-        "[Sáng] Vocab (10'): học 5 cụm mục tiêu, đặt 2 câu/cụm về công việc thật của bạn",
-        "[Tối] Writing (20'): Viết 5 bản stand-up update dạng Slack (≤ 60 từ mỗi bản)",
-        "[Tối] Speaking (20'): Nói stand-up 45 giây mỗi tối cho ngày làm việc thật"
+        "[Sáng] Đọc (10–15'): 2 bản Incident Report / Post-mortem mẫu trên GitLab/PagerDuty",
+        "[Sáng] Từ vựng (10'): Học 20 cụm báo cáo sự cố",
+        "[Sáng] Nghe (15–20'): Video phân tích sự cố trên YouTube",
+        "[Tối] Viết (15'): Viết phần tóm tắt sự cố (Timeline & Impact – 150 từ)",
+        "[Tối] Nói (20–25'): Kể lại bối cảnh 1 sự cố thực tế trong 2.5 phút"
       ],
-      "sunday_test": "5 bản stand-up liên tiếp, mỗi bản ≤ 45s, đủ 3 phần",
+      "sunday_test": "Viết: đúng thì quá khứ, rõ mốc thời gian · Nói: xuống giọng cuối câu",
       "vocabulary": [
         {
-          "phrase": "yesterday I wrapped up",
-          "meaning": "hôm qua tôi đã hoàn tất"
+          "phrase": "incident",
+          "meaning": "sự cố",
+          "example": "We had a major incident on Tuesday night."
         },
         {
-          "phrase": "today I'm going to focus on",
-          "meaning": "hôm nay tôi sẽ tập trung vào"
+          "phrase": "downtime",
+          "meaning": "thời gian hệ thống ngừng",
+          "example": "The incident caused 20 minutes of downtime."
         },
         {
-          "phrase": "I'm blocked on",
-          "meaning": "tôi đang bị chặn bởi"
+          "phrase": "outage",
+          "meaning": "sự cố ngừng dịch vụ",
+          "example": "The outage affected users in Europe."
         },
         {
-          "phrase": "I'll sync with X offline",
-          "meaning": "tôi sẽ trao đổi riêng với X"
+          "phrase": "root cause",
+          "meaning": "nguyên nhân gốc",
+          "example": "The root cause was an expired certificate."
         },
         {
-          "phrase": "on track",
-          "meaning": "đúng tiến độ"
+          "phrase": "investigate",
+          "meaning": "điều tra",
+          "example": "We're still investigating the issue."
+        },
+        {
+          "phrase": "impact",
+          "meaning": "mức ảnh hưởng",
+          "example": "The impact was limited to 5% of users."
+        },
+        {
+          "phrase": "affected users",
+          "meaning": "người dùng bị ảnh hưởng",
+          "example": "We emailed all affected users within an hour."
+        },
+        {
+          "phrase": "escalate",
+          "meaning": "báo cáo lên cấp cao hơn",
+          "example": "I escalated the issue to the on-call manager."
         }
       ]
     },
     {
       "week": 10,
-      "phase": "Q1 - Foundation",
-      "title": "Status updates & progress reports",
-      "focus": "Viết và nói cập nhật tiến độ",
+      "phase": "Q1 - Nền tảng: Từ vựng lõi, Ngữ âm Mỹ, Đọc & Viết cập nhật",
+      "title": "Khắc phục & xử lý lỗi",
+      "focus": "Ngữ điệu câu hỏi",
+      "vocab_target": 20,
+      "test_type": "weekly",
+      "pass_score": null,
       "sources": [
-        "Podcast 'Business English Pod' (meetings/updates)",
-        "Đọc 3 mẫu weekly status report"
+        "Phần Root Cause & Resolution trong mẫu post-mortem",
+        "DailyDictation (5 câu/ngày)"
       ],
       "tasks": [
-        "[Sáng] Listening (15–20'): Podcast 'Business English Pod' (meetings/updates) — nghe chép chính tả 3 phút + shadowing 0.85x",
-        "[Sáng] Reading (15'): Đọc 3 mẫu weekly status report — nhặt 4–5 collocations",
-        "[Sáng] Vocab (10'): học 5 cụm mục tiêu, đặt 2 câu/cụm về công việc thật của bạn",
-        "[Tối] Writing (20'): Viết weekly status email 150 từ (done / in progress / risks / next)",
-        "[Tối] Speaking (20'): Trình bày status update 90 giây như với PM người Mỹ"
+        "[Sáng] Đọc (10–15'): Phần Root Cause & Resolution trong mẫu post-mortem",
+        "[Sáng] Từ vựng (10'): Học 20 cụm khắc phục & xử lý lỗi",
+        "[Sáng] Nghe (15–20'): DailyDictation (5 câu/ngày)",
+        "[Tối] Viết (15'): Viết phân tích nguyên nhân gốc rễ (5 Whys) bằng tiếng Anh",
+        "[Tối] Nói (20–25'): Trình bày nguyên nhân & cách xử lý sự cố trong 3 phút"
       ],
-      "sunday_test": "Email status report đạt: tiêu đề rõ, ≤ 150 từ, có next steps & ETA",
+      "sunday_test": "Từ vựng: thuộc 20 cụm sự cố · Nói: giải thích rõ nguyên nhân – giải pháp",
       "vocabulary": [
         {
-          "phrase": "as of today",
-          "meaning": "tính đến hôm nay"
+          "phrase": "workaround",
+          "meaning": "giải pháp tạm thời",
+          "example": "As a workaround, we restart the worker every hour."
         },
         {
-          "phrase": "we're X% complete",
-          "meaning": "chúng tôi đã hoàn thành X%"
+          "phrase": "hotfix",
+          "meaning": "bản sửa lỗi khẩn",
+          "example": "We deployed a hotfix within 30 minutes."
         },
         {
-          "phrase": "ahead of schedule",
-          "meaning": "vượt tiến độ"
+          "phrase": "roll back",
+          "meaning": "quay lui phiên bản",
+          "example": "We rolled back the release to stop the errors."
         },
         {
-          "phrase": "next steps",
-          "meaning": "các bước tiếp theo"
+          "phrase": "pinpoint",
+          "meaning": "xác định chính xác",
+          "example": "We pinpointed the problem to a single query."
         },
         {
-          "phrase": "ETA",
-          "meaning": "thời gian dự kiến hoàn thành"
+          "phrase": "resolve",
+          "meaning": "giải quyết",
+          "example": "The issue was fully resolved by 3 p.m."
+        },
+        {
+          "phrase": "narrow down",
+          "meaning": "khoanh vùng",
+          "example": "I narrowed it down to a race condition in the cache."
+        },
+        {
+          "phrase": "mitigate",
+          "meaning": "giảm thiểu",
+          "example": "We mitigated the impact by adding a retry."
+        },
+        {
+          "phrase": "patch",
+          "meaning": "bản vá",
+          "example": "The vendor released a patch for the bug."
         }
       ]
     },
     {
       "week": 11,
-      "phase": "Q1 - Foundation",
-      "title": "Describing bugs & troubleshooting",
-      "focus": "Mô tả lỗi, cách tái hiện, cách điều tra",
+      "phase": "Q1 - Nền tảng: Từ vựng lõi, Ngữ âm Mỹ, Đọc & Viết cập nhật",
+      "title": "Phòng ngừa & giám sát",
+      "focus": "Từ nối chuyển ý",
+      "vocab_target": 20,
+      "test_type": "weekly",
+      "pass_score": null,
       "sources": [
-        "Xem 2 video debugging session (YouTube) có phụ đề, nghe chép chính tả 5 phút",
-        "Đọc 5 GitHub issues được viết tốt của dự án open-source lớn"
+        "1 bài viết về văn hóa Blameless Post-mortem tại Mỹ",
+        "YouGlish: 15 từ nối (consequently, moving forward…)"
       ],
       "tasks": [
-        "[Sáng] Listening (15–20'): Xem 2 video debugging session (YouTube) có phụ đề, nghe chép chính tả 5 phút — nghe chép chính tả 3 phút + shadowing 0.85x",
-        "[Sáng] Reading (15'): Đọc 5 GitHub issues được viết tốt của dự án open-source lớn — nhặt 4–5 collocations",
-        "[Sáng] Vocab (10'): học 5 cụm mục tiêu, đặt 2 câu/cụm về công việc thật của bạn",
-        "[Tối] Writing (20'): Viết bug report chuẩn (title, steps, expected, actual, env)",
-        "[Tối] Speaking (20'): Kể lại 1 bug khó bạn từng fix trong 2 phút"
+        "[Sáng] Đọc (10–15'): 1 bài viết về văn hóa Blameless Post-mortem tại Mỹ",
+        "[Sáng] Từ vựng (10'): Học 20 cụm phòng ngừa & giám sát",
+        "[Sáng] Nghe (15–20'): YouGlish: 15 từ nối (consequently, moving forward…)",
+        "[Tối] Viết (15'): Viết danh sách action items phòng ngừa tái diễn",
+        "[Tối] Nói (20–25'): Trình bày bài học kinh nghiệm sau sự cố (2.5 phút)"
       ],
-      "sunday_test": "Kể bug story 2 phút có đủ: triệu chứng – điều tra – nguyên nhân – fix",
+      "sunday_test": "Viết: action items rõ ai làm – bao giờ xong · Nói: dùng ≥ 5 từ nối",
       "vocabulary": [
         {
-          "phrase": "steps to reproduce",
-          "meaning": "các bước tái hiện"
+          "phrase": "preventive measure",
+          "meaning": "biện pháp phòng ngừa",
+          "example": "We added rate limiting as a preventive measure."
         },
         {
-          "phrase": "I narrowed it down to",
-          "meaning": "tôi đã khoanh vùng tới"
+          "phrase": "lessons learned",
+          "meaning": "bài học rút ra",
+          "example": "We shared the lessons learned with the whole team."
         },
         {
-          "phrase": "root cause",
-          "meaning": "nguyên nhân gốc"
+          "phrase": "monitor",
+          "meaning": "giám sát",
+          "example": "We monitor error rates in Grafana."
         },
         {
-          "phrase": "intermittent issue",
-          "meaning": "lỗi chập chờn"
+          "phrase": "alert",
+          "meaning": "cảnh báo",
+          "example": "We set up an alert for queue size."
         },
         {
-          "phrase": "workaround",
-          "meaning": "giải pháp tạm thời"
+          "phrase": "action item",
+          "meaning": "đầu việc cần làm",
+          "example": "Each action item has an owner and a due date."
+        },
+        {
+          "phrase": "prevent recurrence",
+          "meaning": "ngăn tái diễn",
+          "example": "These changes will prevent recurrence."
+        },
+        {
+          "phrase": "consequently",
+          "meaning": "do đó",
+          "example": "The cache expired; consequently, the database was overloaded."
+        },
+        {
+          "phrase": "moving forward",
+          "meaning": "từ nay về sau",
+          "example": "Moving forward, every release will have a rollback plan."
         }
       ]
     },
     {
       "week": 12,
-      "phase": "Q1 - Foundation",
-      "title": "Incident report & postmortem",
-      "focus": "Báo cáo sự cố, blameless postmortem",
+      "phase": "Q1 - Nền tảng: Từ vựng lõi, Ngữ âm Mỹ, Đọc & Viết cập nhật",
+      "title": "Tổng ôn quý 1: hiệu năng",
+      "focus": "Ôn 200 cụm quý 1",
+      "vocab_target": 15,
+      "test_type": "weekly",
+      "pass_score": null,
       "sources": [
-        "Google SRE Book audio/talks về postmortem",
-        "Đọc chương 'Postmortem Culture' (Google SRE Book) + 1 public postmortem (Cloudflare/GitLab)"
+        "Đọc lại toàn bộ bài viết của chính bạn từ tuần 1–11",
+        "Nghe lại các đoạn audio tốt nhất quý 1"
       ],
       "tasks": [
-        "[Sáng] Listening (15–20'): Google SRE Book audio/talks về postmortem — nghe chép chính tả 3 phút + shadowing 0.85x",
-        "[Sáng] Reading (15'): Đọc chương 'Postmortem Culture' (Google SRE Book) + 1 public postmortem (Cloudflare/GitLab) — nhặt 4–5 collocations",
-        "[Sáng] Vocab (10'): học 5 cụm mục tiêu, đặt 2 câu/cụm về công việc thật của bạn",
-        "[Tối] Writing (20'): Viết postmortem 250 từ cho 1 sự cố (có thể giả định)",
-        "[Tối] Speaking (20'): Trình bày postmortem 3 phút như trong cuộc họp"
+        "[Sáng] Đọc (10–15'): Đọc lại toàn bộ bài viết của chính bạn từ tuần 1–11",
+        "[Sáng] Từ vựng (10'): Ôn toàn bộ 200 cụm quý 1 + 15 cụm hiệu năng",
+        "[Sáng] Nghe (15–20'): Nghe lại các đoạn audio tốt nhất quý 1",
+        "[Tối] Viết (15'): Viết bài 250 từ tổng hợp hồ sơ năng lực của bạn",
+        "[Tối] Nói (20–25'): Ghép Giới thiệu + Dự án + Sự cố thành 3-Minute Pitch"
       ],
-      "sunday_test": "Postmortem đủ 5 phần: summary, impact, timeline, root cause, action items",
+      "sunday_test": "Tổng duyệt: bài viết 250 từ sạch lỗi + 3-Minute Pitch vào Otter.ai",
       "vocabulary": [
         {
-          "phrase": "impact",
-          "meaning": "mức ảnh hưởng"
+          "phrase": "stability",
+          "meaning": "độ ổn định",
+          "example": "Our main focus this quarter is stability."
         },
         {
-          "phrase": "timeline of events",
-          "meaning": "dòng thời gian sự kiện"
+          "phrase": "performance tuning",
+          "meaning": "tinh chỉnh hiệu năng",
+          "example": "We spent a week on database performance tuning."
         },
         {
-          "phrase": "mitigated",
-          "meaning": "đã giảm thiểu"
+          "phrase": "benchmark",
+          "meaning": "đo/chuẩn so sánh hiệu năng",
+          "example": "We benchmarked both options before deciding."
         },
         {
-          "phrase": "action items",
-          "meaning": "đầu việc cần làm"
+          "phrase": "optimize",
+          "meaning": "tối ưu",
+          "example": "We optimized the slowest queries first."
         },
         {
-          "phrase": "to prevent recurrence",
-          "meaning": "để tránh tái diễn"
+          "phrase": "response time",
+          "meaning": "thời gian phản hồi",
+          "example": "Response time dropped from 800 to 200 milliseconds."
+        },
+        {
+          "phrase": "under load",
+          "meaning": "khi tải cao",
+          "example": "The service stays stable under load."
+        },
+        {
+          "phrase": "memory leak",
+          "meaning": "rò rỉ bộ nhớ",
+          "example": "We found a memory leak in the image service."
         }
       ]
     },
     {
       "week": 13,
-      "phase": "Q1 - Foundation",
-      "title": "Q1 Review: 2-minute self-introduction",
-      "focus": "Tổng ôn Q1; bản giới thiệu bản thân 2 phút hoàn chỉnh",
+      "phase": "Q1 - Nền tảng: Từ vựng lõi, Ngữ âm Mỹ, Đọc & Viết cập nhật",
+      "title": "CHỐT QUÝ 1: Kiểm tra toàn diện 5 trụ cột",
+      "focus": "Benchmark quý",
+      "vocab_target": 0,
+      "test_type": "quarter",
+      "pass_score": 3.0,
       "sources": [
-        "Nghe lại các bản ghi âm của chính bạn từ tuần 1 đến 12",
-        "Ôn toàn bộ từ vựng Q1 (vocab-list --unmastered)"
+        "Nghỉ nạp từ mới; đọc 1 bài báo công nghệ/kinh doanh yêu thích",
+        "Nghe tự do 1 tập podcast yêu thích"
       ],
       "tasks": [
-        "[Sáng] Listening (15–20'): Nghe lại các bản ghi âm của chính bạn từ tuần 1 đến 12 — nghe chép chính tả 3 phút + shadowing 0.85x",
-        "[Sáng] Reading (15'): Ôn toàn bộ từ vựng Q1 (vocab-list --unmastered) — nhặt 4–5 collocations",
-        "[Sáng] Vocab (10'): học 5 cụm mục tiêu, đặt 2 câu/cụm về công việc thật của bạn",
-        "[Tối] Writing (20'): Viết lại self-intro phiên bản 2 (200 từ) dựa trên tuần 1",
-        "[Tối] Speaking (20'): Ghi hình self-intro 2 phút, so sánh với bản tuần 1"
+        "[Sáng] Đọc (10–15'): Nghỉ nạp từ mới; đọc 1 bài báo công nghệ/kinh doanh yêu thích",
+        "[Sáng] Từ vựng (10'): Ôn các cụm chưa mastered",
+        "[Sáng] Nghe (15–20'): Nghe tự do 1 tập podcast yêu thích",
+        "[Tối] Viết (15'): Bài thi tổng hợp: Email chuẩn",
+        "[Tối] Nói (20–25'): Bài thi tổng hợp: Video 3 phút"
       ],
-      "sunday_test": "Video self-intro 2 phút: trôi chảy, ≥ 10 cụm Q1, không đọc kịch bản",
-      "vocabulary": [
-        {
-          "phrase": "in a nutshell",
-          "meaning": "tóm lại"
-        },
-        {
-          "phrase": "to give you some context",
-          "meaning": "để bạn có bối cảnh"
-        },
-        {
-          "phrase": "what sets me apart is",
-          "meaning": "điều làm tôi khác biệt là"
-        },
-        {
-          "phrase": "I'm looking to",
-          "meaning": "tôi đang hướng tới"
-        },
-        {
-          "phrase": "that's a bit about me",
-          "meaning": "đó là đôi nét về tôi"
-        }
-      ]
+      "sunday_test": "BENCHMARK QUÝ 1: Quiz từ vựng ≥ 85% + Email chuẩn + Video 3 phút",
+      "vocabulary": []
     },
     {
       "week": 14,
-      "phase": "Q2 - Structure & Client",
-      "title": "PREP framework for direct answers",
-      "focus": "Point – Reason – Example – Point: trả lời thẳng vào ý",
+      "phase": "Q2 - Tư duy cấu trúc (PREP/STAR), Đọc Spec & Email khách hàng",
+      "title": "Kết luận trực diện (PREP)",
+      "focus": "Khung PREP: Point – Reason – Example – Point",
+      "vocab_target": 20,
+      "test_type": "weekly",
+      "pass_score": null,
       "sources": [
-        "TED: 'How to speak so that people want to listen' (Julian Treasure)",
-        "Đọc về PREP method & Minto Pyramid Principle (tóm tắt)"
+        "5 email mẫu của lãnh đạo Mỹ (câu đầu tiên là kết luận)",
+        "HBR IdeaCast (cách trả lời thẳng trọng tâm)"
       ],
       "tasks": [
-        "[Sáng] Listening (15–20'): TED: 'How to speak so that people want to listen' (Julian Treasure) — nghe chép chính tả 3 phút + shadowing 0.85x",
-        "[Sáng] Reading (15'): Đọc về PREP method & Minto Pyramid Principle (tóm tắt) — nhặt 4–5 collocations",
-        "[Sáng] Vocab (10'): học 5 cụm mục tiêu, đặt 2 câu/cụm về công việc thật của bạn",
-        "[Tối] Writing (20'): Viết 5 câu trả lời PREP (≤ 100 từ) cho câu hỏi kỹ thuật thường gặp",
-        "[Tối] Speaking (20'): Bài 4/3/2: nói 1 chủ đề trong 4 phút, rồi 3 phút, rồi 2 phút"
+        "[Sáng] Đọc (10–15'): 5 email mẫu của lãnh đạo Mỹ (câu đầu tiên là kết luận)",
+        "[Sáng] Từ vựng (10'): Học 20 cụm kết luận trực diện",
+        "[Sáng] Nghe (15–20'): HBR IdeaCast (cách trả lời thẳng trọng tâm)",
+        "[Tối] Viết (15'): Viết lại 3 email dài dòng thành email chuẩn PREP (< 100 từ)",
+        "[Tối] Nói (20–25'): Trả lời 8 câu hỏi theo khung PREP"
       ],
-      "sunday_test": "Trả lời 3 câu hỏi bất kỳ theo PREP, mỗi câu ≤ 90s, câu đầu là kết luận",
+      "sunday_test": "Viết & Nói: 100% đưa kết luận ngay câu đầu tiên",
       "vocabulary": [
         {
+          "phrase": "in short",
+          "meaning": "nói ngắn gọn",
+          "example": "In short, we need one more week."
+        },
+        {
+          "phrase": "the bottom line is",
+          "meaning": "điểm mấu chốt là",
+          "example": "The bottom line is that the current design won't scale."
+        },
+        {
+          "phrase": "primarily due to",
+          "meaning": "chủ yếu do",
+          "example": "The delay was primarily due to late API changes."
+        },
+        {
+          "phrase": "key takeaway",
+          "meaning": "điểm rút ra chính",
+          "example": "The key takeaway is that small releases reduce risk."
+        },
+        {
           "phrase": "the short answer is",
-          "meaning": "câu trả lời ngắn gọn là"
-        },
-        {
-          "phrase": "the main reason is",
-          "meaning": "lý do chính là"
-        },
-        {
-          "phrase": "for example",
-          "meaning": "ví dụ"
-        },
-        {
-          "phrase": "so to sum up",
-          "meaning": "tóm lại thì"
+          "meaning": "câu trả lời ngắn gọn là",
+          "example": "The short answer is yes, with one condition."
         },
         {
           "phrase": "my recommendation is",
-          "meaning": "đề xuất của tôi là"
+          "meaning": "đề xuất của tôi là",
+          "example": "My recommendation is to release it behind a feature flag."
+        },
+        {
+          "phrase": "to sum up",
+          "meaning": "tóm lại",
+          "example": "To sum up, option B is cheaper and safer."
+        },
+        {
+          "phrase": "to put it simply",
+          "meaning": "nói đơn giản là",
+          "example": "To put it simply, the database is the bottleneck."
         }
       ]
     },
     {
       "week": 15,
-      "phase": "Q2 - Structure & Client",
-      "title": "Clarifying questions on requirements",
-      "focus": "Đặt câu hỏi làm rõ yêu cầu với khách hàng",
+      "phase": "Q2 - Tư duy cấu trúc (PREP/STAR), Đọc Spec & Email khách hàng",
+      "title": "Làm rõ yêu cầu",
+      "focus": "Câu hỏi xác nhận",
+      "vocab_target": 20,
+      "test_type": "weekly",
+      "pass_score": null,
       "sources": [
-        "Business English Pod: requirements meeting",
-        "Đọc 2 bản PRD/user story mẫu (Atlassian, Product School)"
+        "1 bản Product Requirement Document (PRD) mẫu",
+        "YouGlish ('Just to clarify…', 'Are we assuming…')"
       ],
       "tasks": [
-        "[Sáng] Listening (15–20'): Business English Pod: requirements meeting — nghe chép chính tả 3 phút + shadowing 0.85x",
-        "[Sáng] Reading (15'): Đọc 2 bản PRD/user story mẫu (Atlassian, Product School) — nhặt 4–5 collocations",
-        "[Sáng] Vocab (10'): học 5 cụm mục tiêu, đặt 2 câu/cụm về công việc thật của bạn",
-        "[Tối] Writing (20'): Viết 10 câu hỏi làm rõ cho 1 yêu cầu mơ hồ",
-        "[Tối] Speaking (20'): Roleplay: khách đưa yêu cầu mơ hồ, bạn hỏi lại 5 câu"
+        "[Sáng] Đọc (10–15'): 1 bản Product Requirement Document (PRD) mẫu",
+        "[Sáng] Từ vựng (10'): Học 20 cụm làm rõ yêu cầu",
+        "[Sáng] Nghe (15–20'): YouGlish ('Just to clarify…', 'Are we assuming…')",
+        "[Tối] Viết (15'): Soạn email gửi khách liệt kê 5 câu hỏi làm rõ yêu cầu",
+        "[Tối] Nói (20–25'): Hội thoại 10 phút với AI Voice hỏi 5 câu làm rõ đó"
       ],
-      "sunday_test": "Với 1 yêu cầu mới, tạo được ≥ 8 câu hỏi đúng ngữ pháp & lịch sự",
+      "sunday_test": "Viết: email hỏi rõ ràng, đánh số 1–5 · Nói: phản xạ hỏi mượt",
       "vocabulary": [
         {
+          "phrase": "be on the same page",
+          "meaning": "hiểu thống nhất với nhau",
+          "example": "I just want to make sure we're on the same page."
+        },
+        {
+          "phrase": "clarify",
+          "meaning": "làm rõ",
+          "example": "Could you clarify what 'real-time' means here?"
+        },
+        {
+          "phrase": "ambiguity",
+          "meaning": "sự mơ hồ",
+          "example": "There's some ambiguity in the second requirement."
+        },
+        {
+          "phrase": "assume",
+          "meaning": "giả định",
+          "example": "Can I assume that all users already have accounts?"
+        },
+        {
+          "phrase": "confirm",
+          "meaning": "xác nhận",
+          "example": "Could you confirm the launch date by Friday?"
+        },
+        {
           "phrase": "just to clarify",
-          "meaning": "để làm rõ"
+          "meaning": "để làm rõ",
+          "example": "Just to clarify, do you need this report daily or weekly?"
         },
         {
           "phrase": "could you walk me through",
-          "meaning": "anh/chị có thể giải thích từng bước"
+          "meaning": "anh/chị có thể giải thích từng bước",
+          "example": "Could you walk me through how your team uses this screen?"
         },
         {
           "phrase": "what does success look like",
-          "meaning": "thế nào thì coi là thành công"
-        },
-        {
-          "phrase": "who are the end users",
-          "meaning": "người dùng cuối là ai"
-        },
-        {
-          "phrase": "is that a must-have or a nice-to-have",
-          "meaning": "đó là bắt buộc hay chỉ là có thì tốt"
+          "meaning": "thế nào là thành công",
+          "example": "What does success look like for this feature?"
         }
       ]
     },
     {
       "week": 16,
-      "phase": "Q2 - Structure & Client",
-      "title": "Edge cases & confirming assumptions",
-      "focus": "Xử lý edge case, xác nhận giả định",
+      "phase": "Q2 - Tư duy cấu trúc (PREP/STAR), Đọc Spec & Email khách hàng",
+      "title": "Trường hợp ngoại lệ",
+      "focus": "Given – When – Then",
+      "vocab_target": 20,
+      "test_type": "weekly",
+      "pass_score": null,
       "sources": [
-        "Nghe 1 mock interview trên Exponent YouTube, chép lại các câu hỏi làm rõ",
-        "Đọc phần Requirements trong System Design Primer"
+        "Phần Acceptance Criteria / Edge Cases trong 1 ticket Jira mẫu",
+        "Video Product Review trên Exponent"
       ],
       "tasks": [
-        "[Sáng] Listening (15–20'): Nghe 1 mock interview trên Exponent YouTube, chép lại các câu hỏi làm rõ — nghe chép chính tả 3 phút + shadowing 0.85x",
-        "[Sáng] Reading (15'): Đọc phần Requirements trong System Design Primer — nhặt 4–5 collocations",
-        "[Sáng] Vocab (10'): học 5 cụm mục tiêu, đặt 2 câu/cụm về công việc thật của bạn",
-        "[Tối] Writing (20'): Viết email xác nhận giả định sau cuộc họp (150 từ)",
-        "[Tối] Speaking (20'): Nói 2 phút liệt kê edge case cho 1 tính năng (upload file, thanh toán...)"
+        "[Sáng] Đọc (10–15'): Phần Acceptance Criteria / Edge Cases trong 1 ticket Jira mẫu",
+        "[Sáng] Từ vựng (10'): Học 20 cụm trường hợp ngoại lệ",
+        "[Sáng] Nghe (15–20'): Video Product Review trên Exponent",
+        "[Tối] Viết (15'): Viết 5 Acceptance Criteria (Given-When-Then)",
+        "[Tối] Nói (20–25'): Giải thích 3 edge cases trong dự án của bạn (3 phút)"
       ],
-      "sunday_test": "Email xác nhận giả định rõ ràng, có danh sách đánh số, ≤ 150 từ",
+      "sunday_test": "Đọc: hiểu chuẩn ticket Jira · Viết: 5 tiêu chí nghiệm thu",
       "vocabulary": [
         {
+          "phrase": "edge case",
+          "meaning": "trường hợp biên",
+          "example": "An empty cart is an edge case we need to handle."
+        },
+        {
+          "phrase": "expected behavior",
+          "meaning": "hành vi mong đợi",
+          "example": "The expected behavior is to show an error message."
+        },
+        {
+          "phrase": "fallback",
+          "meaning": "phương án dự phòng",
+          "example": "If the API fails, we use cached data as a fallback."
+        },
+        {
+          "phrase": "constraint",
+          "meaning": "ràng buộc",
+          "example": "The main constraint is the legacy database."
+        },
+        {
+          "phrase": "validation",
+          "meaning": "kiểm tra hợp lệ",
+          "example": "We added validation for the email field."
+        },
+        {
+          "phrase": "acceptance criteria",
+          "meaning": "tiêu chí nghiệm thu",
+          "example": "Each story needs clear acceptance criteria."
+        },
+        {
           "phrase": "what happens if",
-          "meaning": "chuyện gì xảy ra nếu"
+          "meaning": "chuyện gì xảy ra nếu",
+          "example": "What happens if the user uploads a 2 GB file?"
         },
         {
-          "phrase": "I'm assuming that",
-          "meaning": "tôi đang giả định rằng"
-        },
-        {
-          "phrase": "correct me if I'm wrong",
-          "meaning": "nếu tôi sai thì chỉnh giúp"
-        },
-        {
-          "phrase": "corner case",
-          "meaning": "trường hợp góc/hiếm"
-        },
-        {
-          "phrase": "let me play that back to you",
-          "meaning": "để tôi nhắc lại xem tôi hiểu đúng chưa"
+          "phrase": "out of the box",
+          "meaning": "có sẵn, dùng ngay",
+          "example": "The library supports retries out of the box."
         }
       ]
     },
     {
       "week": 17,
-      "phase": "Q2 - Structure & Client",
-      "title": "Raising risks & delays early",
-      "focus": "Báo trước rủi ro, trễ hạn một cách chuyên nghiệp",
+      "phase": "Q2 - Tư duy cấu trúc (PREP/STAR), Đọc Spec & Email khách hàng",
+      "title": "Tổng kết tháng 4: chốt biên bản",
+      "focus": "Ôn tập",
+      "vocab_target": 15,
+      "test_type": "monthly",
+      "pass_score": null,
       "sources": [
-        "Business English Pod: delivering bad news",
-        "Đọc bài 'How to deliver bad news to a client'"
+        "Ôn 75 cụm tháng 4 trên Anki",
+        "Shadowing đoạn họp chốt yêu cầu với khách hàng"
       ],
       "tasks": [
-        "[Sáng] Listening (15–20'): Business English Pod: delivering bad news — nghe chép chính tả 3 phút + shadowing 0.85x",
-        "[Sáng] Reading (15'): Đọc bài 'How to deliver bad news to a client' — nhặt 4–5 collocations",
-        "[Sáng] Vocab (10'): học 5 cụm mục tiêu, đặt 2 câu/cụm về công việc thật của bạn",
-        "[Tối] Writing (20'): Viết email báo trễ hạn: lý do – ảnh hưởng – phương án – ngày mới",
-        "[Tối] Speaking (20'): Nói 90s báo rủi ro cho PM theo cấu trúc trên"
+        "[Sáng] Đọc (10–15'): Ôn 75 cụm tháng 4 trên Anki",
+        "[Sáng] Từ vựng (10'): Ôn 60 cụm tháng 4 + 15 cụm chốt biên bản",
+        "[Sáng] Nghe (15–20'): Shadowing đoạn họp chốt yêu cầu với khách hàng",
+        "[Tối] Viết (15'): Viết email Meeting Recap sau cuộc họp lấy yêu cầu (150 từ)",
+        "[Tối] Nói (20–25'): Đóng vai họp Kick-off 10 phút với AI Voice"
       ],
-      "sunday_test": "Email báo trễ có đủ 4 phần, giọng chủ động, không đổ lỗi",
+      "sunday_test": "TEST THÁNG 4: Quiz 30 từ + Email Meeting Recap + Hội thoại 10 phút với AI",
       "vocabulary": [
         {
-          "phrase": "I want to flag a risk",
-          "meaning": "tôi muốn cảnh báo một rủi ro"
+          "phrase": "recap",
+          "meaning": "tóm tắt lại",
+          "example": "Here's a quick recap of today's meeting."
         },
         {
-          "phrase": "heads-up",
-          "meaning": "báo trước"
+          "phrase": "sign off on",
+          "meaning": "phê duyệt chính thức",
+          "example": "The client signed off on the design yesterday."
         },
         {
-          "phrase": "we might slip by",
-          "meaning": "chúng tôi có thể trễ khoảng"
+          "phrase": "mutual understanding",
+          "meaning": "sự hiểu biết chung",
+          "example": "This email confirms our mutual understanding."
         },
         {
-          "phrase": "to mitigate this",
-          "meaning": "để giảm thiểu điều này"
+          "phrase": "meeting minutes",
+          "meaning": "biên bản họp",
+          "example": "I'll send the meeting minutes by noon."
         },
         {
-          "phrase": "I'd like to propose",
-          "meaning": "tôi muốn đề xuất"
+          "phrase": "as discussed",
+          "meaning": "như đã trao đổi",
+          "example": "As discussed, we'll start with the mobile app."
+        },
+        {
+          "phrase": "per our conversation",
+          "meaning": "theo cuộc trao đổi của chúng ta",
+          "example": "Per our conversation, I've updated the timeline."
+        },
+        {
+          "phrase": "let me play that back",
+          "meaning": "để tôi nhắc lại xem tôi hiểu đúng chưa",
+          "example": "Let me play that back to make sure I got it right."
         }
       ]
     },
     {
       "week": 18,
-      "phase": "Q2 - Structure & Client",
-      "title": "Estimates & commitments",
-      "focus": "Đưa ước lượng, cam kết có điều kiện",
+      "phase": "Q2 - Tư duy cấu trúc (PREP/STAR), Đọc Spec & Email khách hàng",
+      "title": "Báo cáo rủi ro sớm",
+      "focus": "Giọng bình tĩnh, minh bạch",
+      "vocab_target": 20,
+      "test_type": "weekly",
+      "pass_score": null,
       "sources": [
-        "Podcast 'The Changelog' (15 phút/ngày)",
-        "Đọc 'Software estimation' (Joel on Software: Evidence Based Scheduling)"
+        "3 mẫu Risk Escalation Email",
+        "Podcast về văn hóa minh bạch tại công ty Mỹ"
       ],
       "tasks": [
-        "[Sáng] Listening (15–20'): Podcast 'The Changelog' (15 phút/ngày) — nghe chép chính tả 3 phút + shadowing 0.85x",
-        "[Sáng] Reading (15'): Đọc 'Software estimation' (Joel on Software: Evidence Based Scheduling) — nhặt 4–5 collocations",
-        "[Sáng] Vocab (10'): học 5 cụm mục tiêu, đặt 2 câu/cụm về công việc thật của bạn",
-        "[Tối] Writing (20'): Viết ước lượng cho 1 tính năng: breakdown, giả định, rủi ro",
-        "[Tối] Speaking (20'): Trả lời 'How long will it take?' trong 90s có điều kiện kèm theo"
+        "[Sáng] Đọc (10–15'): 3 mẫu Risk Escalation Email",
+        "[Sáng] Từ vựng (10'): Học 20 cụm báo cáo rủi ro sớm",
+        "[Sáng] Nghe (15–20'): Podcast về văn hóa minh bạch tại công ty Mỹ",
+        "[Tối] Viết (15'): Viết 2 email báo sớm rủi ro cho khách hàng Mỹ",
+        "[Tối] Nói (20–25'): Trình bày 4 tình huống báo rủi ro, 90 giây/tình huống"
       ],
-      "sunday_test": "Đưa ước lượng có range + giả định + rủi ro trong ≤ 2 phút",
+      "sunday_test": "Viết: email báo tin xấu lịch sự, không đổ lỗi · Nói: 90 giây đi thẳng vấn đề",
       "vocabulary": [
         {
-          "phrase": "ballpark estimate",
-          "meaning": "ước lượng sơ bộ"
+          "phrase": "flag early",
+          "meaning": "cảnh báo sớm",
+          "example": "I prefer to flag risks early rather than surprise you later."
         },
         {
-          "phrase": "give or take",
-          "meaning": "xê dịch khoảng"
+          "phrase": "potential risk",
+          "meaning": "rủi ro tiềm ẩn",
+          "example": "There's a potential risk with the third-party API."
         },
         {
-          "phrase": "it depends on",
-          "meaning": "còn phụ thuộc vào"
+          "phrase": "proactive",
+          "meaning": "chủ động",
+          "example": "We took a proactive approach and tested on real data."
         },
         {
-          "phrase": "I'd rather under-promise and over-deliver",
-          "meaning": "tôi thà hứa ít làm nhiều"
+          "phrase": "visibility",
+          "meaning": "sự minh bạch, nắm được tình hình",
+          "example": "This dashboard gives you visibility into our progress."
         },
         {
-          "phrase": "buffer",
-          "meaning": "khoảng dự phòng"
+          "phrase": "raise a concern",
+          "meaning": "nêu một mối lo ngại",
+          "example": "I'd like to raise a concern about the timeline."
+        },
+        {
+          "phrase": "I want to flag",
+          "meaning": "tôi muốn cảnh báo",
+          "example": "I want to flag that the vendor changed their pricing."
+        },
+        {
+          "phrase": "keep you in the loop",
+          "meaning": "cập nhật cho bạn nắm",
+          "example": "I'll keep you in the loop as things change."
+        },
+        {
+          "phrase": "escalation",
+          "meaning": "sự báo cáo lên cấp trên",
+          "example": "If it's not fixed by Monday, we'll need an escalation."
         }
       ]
     },
     {
       "week": 19,
-      "phase": "Q2 - Structure & Client",
-      "title": "STAR: achievement story with numbers",
-      "focus": "STAR method — câu chuyện thành tích có số liệu",
+      "phase": "Q2 - Tư duy cấu trúc (PREP/STAR), Đọc Spec & Email khách hàng",
+      "title": "Báo trễ hạn & phương án bù",
+      "focus": "Cấu trúc: Lý do – Ảnh hưởng – 2 giải pháp",
+      "vocab_target": 20,
+      "test_type": "weekly",
+      "pass_score": null,
       "sources": [
-        "Big Interview / Exponent: STAR examples",
-        "Đọc Amazon Leadership Principles"
+        "Case study xử lý khủng hoảng tiến độ trên HBR.org",
+        "YouGlish (ngữ điệu bình tĩnh khi báo tin xấu)"
       ],
       "tasks": [
-        "[Sáng] Listening (15–20'): Big Interview / Exponent: STAR examples — nghe chép chính tả 3 phút + shadowing 0.85x",
-        "[Sáng] Reading (15'): Đọc Amazon Leadership Principles — nhặt 4–5 collocations",
-        "[Sáng] Vocab (10'): học 5 cụm mục tiêu, đặt 2 câu/cụm về công việc thật của bạn",
-        "[Tối] Writing (20'): Viết 2 câu chuyện STAR (200 từ) có số liệu định lượng",
-        "[Tối] Speaking (20'): Kể STAR story 2 phút, ghi âm, cắt bớt phần Situation dài"
+        "[Sáng] Đọc (10–15'): Case study xử lý khủng hoảng tiến độ trên HBR.org",
+        "[Sáng] Từ vựng (10'): Học 20 cụm báo trễ hạn & phương án bù",
+        "[Sáng] Nghe (15–20'): YouGlish (ngữ điệu bình tĩnh khi báo tin xấu)",
+        "[Tối] Viết (15'): Viết email xin lùi deadline 2 ngày kèm 2 phương án bù",
+        "[Tối] Nói (20–25'): Trình bày tình huống trễ hạn đó trong 2 phút"
       ],
-      "sunday_test": "STAR story ≤ 2 phút, Result có ≥ 1 con số cụ thể",
+      "sunday_test": "Viết & Nói: đủ 3 phần (Lý do 1 câu – Ảnh hưởng – 2 giải pháp)",
       "vocabulary": [
         {
-          "phrase": "the situation was",
-          "meaning": "tình huống là"
+          "phrase": "slip by",
+          "meaning": "trễ khoảng",
+          "example": "The release might slip by two days."
         },
         {
-          "phrase": "I was tasked with",
-          "meaning": "tôi được giao"
+          "phrase": "contingency plan",
+          "meaning": "kế hoạch dự phòng",
+          "example": "We have a contingency plan if the vendor is late."
         },
         {
-          "phrase": "I took the initiative to",
-          "meaning": "tôi chủ động"
+          "phrase": "reprioritize",
+          "meaning": "sắp xếp lại ưu tiên",
+          "example": "We can reprioritize and ship the core features first."
         },
         {
-          "phrase": "as a result",
-          "meaning": "kết quả là"
+          "phrase": "push back the deadline",
+          "meaning": "lùi hạn chót",
+          "example": "Can we push back the deadline to next Wednesday?"
         },
         {
-          "phrase": "reduced X by Y percent",
-          "meaning": "giảm X đi Y phần trăm"
+          "phrase": "buffer",
+          "meaning": "khoảng dự phòng",
+          "example": "I've added a two-day buffer for testing."
+        },
+        {
+          "phrase": "revised timeline",
+          "meaning": "lộ trình điều chỉnh",
+          "example": "Please find the revised timeline attached."
+        },
+        {
+          "phrase": "in the meantime",
+          "meaning": "trong lúc chờ đợi",
+          "example": "In the meantime, you can use the manual export."
+        },
+        {
+          "phrase": "make up for lost time",
+          "meaning": "bù lại thời gian đã mất",
+          "example": "We'll add a second engineer to make up for lost time."
         }
       ]
     },
     {
       "week": 20,
-      "phase": "Q2 - Structure & Client",
-      "title": "STAR: challenge & failure story",
-      "focus": "Kể về thất bại/thử thách và bài học",
+      "phase": "Q2 - Tư duy cấu trúc (PREP/STAR), Đọc Spec & Email khách hàng",
+      "title": "Hành động & sáng kiến (STAR P1)",
+      "focus": "Khung STAR: S 15% – T 10% – A 50% – R 25%",
+      "vocab_target": 20,
+      "test_type": "weekly",
+      "pass_score": null,
       "sources": [
-        "Nghe 2 câu trả lời mẫu 'Tell me about a time you failed'",
-        "Đọc bài về growth mindset trong phỏng vấn hành vi"
+        "5 bài mẫu trả lời phỏng vấn STAR vị trí Senior/Lead",
+        "Dan Croitor (tỷ lệ S 15% – T 10% – A 50% – R 25%)"
       ],
       "tasks": [
-        "[Sáng] Listening (15–20'): Nghe 2 câu trả lời mẫu 'Tell me about a time you failed' — nghe chép chính tả 3 phút + shadowing 0.85x",
-        "[Sáng] Reading (15'): Đọc bài về growth mindset trong phỏng vấn hành vi — nhặt 4–5 collocations",
-        "[Sáng] Vocab (10'): học 5 cụm mục tiêu, đặt 2 câu/cụm về công việc thật của bạn",
-        "[Tối] Writing (20'): Viết 1 failure story STAR + phần 'what I'd do differently'",
-        "[Tối] Speaking (20'): Kể failure story 2 phút, giọng bình tĩnh, chịu trách nhiệm"
+        "[Sáng] Đọc (10–15'): 5 bài mẫu trả lời phỏng vấn STAR vị trí Senior/Lead",
+        "[Sáng] Từ vựng (10'): Học 20 cụm hành động & sáng kiến",
+        "[Sáng] Nghe (15–20'): Dan Croitor (tỷ lệ S 15% – T 10% – A 50% – R 25%)",
+        "[Tối] Viết (15'): Viết dàn ý từ khóa cho 8 câu chuyện STAR thật của bạn",
+        "[Tối] Nói (20–25'): Tập kể 4 câu chuyện STAR đầu tiên (2 phút/câu)"
       ],
-      "sunday_test": "Failure story ≤ 2 phút, có bài học và hành động cụ thể sau đó",
+      "sunday_test": "Viết: 8 dàn ý STAR đủ ý · Nói: 2 câu STAR trôi chảy",
       "vocabulary": [
         {
-          "phrase": "in hindsight",
-          "meaning": "nhìn lại thì"
+          "phrase": "spearhead",
+          "meaning": "dẫn đầu, khởi xướng",
+          "example": "I spearheaded the move to automated testing."
         },
         {
-          "phrase": "the biggest lesson I learned",
-          "meaning": "bài học lớn nhất tôi rút ra"
+          "phrase": "take the initiative",
+          "meaning": "chủ động",
+          "example": "I took the initiative to fix our flaky tests."
         },
         {
-          "phrase": "I underestimated",
-          "meaning": "tôi đã đánh giá thấp"
+          "phrase": "execute",
+          "meaning": "triển khai thực hiện",
+          "example": "We executed the migration over two weekends."
         },
         {
-          "phrase": "I've since changed how I",
-          "meaning": "từ đó tôi đã thay đổi cách"
+          "phrase": "drive",
+          "meaning": "thúc đẩy, dẫn dắt",
+          "example": "I drove the effort to reduce cloud costs."
         },
         {
-          "phrase": "it was a turning point",
-          "meaning": "đó là bước ngoặt"
+          "phrase": "revamp",
+          "meaning": "làm mới, cải tổ",
+          "example": "We revamped the onboarding flow for new users."
+        },
+        {
+          "phrase": "I was tasked with",
+          "meaning": "tôi được giao",
+          "example": "I was tasked with improving API response time."
+        },
+        {
+          "phrase": "as a result",
+          "meaning": "kết quả là",
+          "example": "As a result, the error rate dropped below 0.1%."
+        },
+        {
+          "phrase": "the situation was",
+          "meaning": "tình huống là",
+          "example": "The situation was that our checkout page kept timing out."
         }
       ]
     },
     {
       "week": 21,
-      "phase": "Q2 - Structure & Client",
-      "title": "STAR: teamwork & leadership",
-      "focus": "Câu chuyện làm việc nhóm, dẫn dắt không cần chức danh",
+      "phase": "Q2 - Tư duy cấu trúc (PREP/STAR), Đọc Spec & Email khách hàng",
+      "title": "Tổng kết tháng 5: định lượng kết quả",
+      "focus": "Ôn tập",
+      "vocab_target": 15,
+      "test_type": "monthly",
+      "pass_score": null,
       "sources": [
-        "Nghe 'Manager Tools' podcast (1 tập ngắn)",
-        "Đọc 'Staff Engineer' (Will Larson) — 1 chương miễn phí online"
+        "Ôn 75 cụm tháng 5",
+        "Shadowing câu trả lời STAR đạt chuẩn Amazon"
       ],
       "tasks": [
-        "[Sáng] Listening (15–20'): Nghe 'Manager Tools' podcast (1 tập ngắn) — nghe chép chính tả 3 phút + shadowing 0.85x",
-        "[Sáng] Reading (15'): Đọc 'Staff Engineer' (Will Larson) — 1 chương miễn phí online — nhặt 4–5 collocations",
-        "[Sáng] Vocab (10'): học 5 cụm mục tiêu, đặt 2 câu/cụm về công việc thật của bạn",
-        "[Tối] Writing (20'): Viết 2 STAR stories về teamwork & leadership",
-        "[Tối] Speaking (20'): Kể 2 stories, mỗi story ≤ 2 phút"
+        "[Sáng] Đọc (10–15'): Ôn 75 cụm tháng 5",
+        "[Sáng] Từ vựng (10'): Ôn 60 cụm tháng 5 + 15 cụm định lượng",
+        "[Sáng] Nghe (15–20'): Shadowing câu trả lời STAR đạt chuẩn Amazon",
+        "[Tối] Viết (15'): Viết hoàn chỉnh 2 câu chuyện STAR thành bài 200 từ (có số liệu)",
+        "[Tối] Nói (20–25'): Kể 4 câu chuyện STAR tiếp theo, ép có số liệu ở Result"
       ],
-      "sunday_test": "Bộ 5 STAR stories hoàn chỉnh (tuần 19–21), mỗi story ≤ 2 phút",
+      "sunday_test": "TEST THÁNG 5: Quiz 30 từ + 1 bài STAR 200 từ + Nói 3 câu STAR liên tiếp",
       "vocabulary": [
         {
-          "phrase": "I stepped up to",
-          "meaning": "tôi đứng ra"
+          "phrase": "quantify",
+          "meaning": "định lượng",
+          "example": "Always quantify your results in an interview."
         },
         {
-          "phrase": "aligned the team on",
-          "meaning": "thống nhất cả nhóm về"
+          "phrase": "reduce by X percent",
+          "meaning": "giảm X phần trăm",
+          "example": "We reduced response time by 60 percent."
         },
         {
-          "phrase": "mentored a junior engineer",
-          "meaning": "hướng dẫn một kỹ sư junior"
+          "phrase": "boost",
+          "meaning": "tăng mạnh",
+          "example": "The new design boosted sign-ups by 25%."
         },
         {
-          "phrase": "unblocked the team",
-          "meaning": "gỡ vướng cho cả nhóm"
+          "phrase": "outcome",
+          "meaning": "kết quả",
+          "example": "The outcome was a faster and cheaper system."
         },
         {
-          "phrase": "got buy-in from",
-          "meaning": "nhận được sự ủng hộ từ"
+          "phrase": "measurable",
+          "meaning": "đo lường được",
+          "example": "We set measurable goals for every sprint."
+        },
+        {
+          "phrase": "year over year",
+          "meaning": "so với cùng kỳ năm trước",
+          "example": "Revenue from the app grew 30% year over year."
+        },
+        {
+          "phrase": "cut costs by",
+          "meaning": "cắt giảm chi phí",
+          "example": "We cut costs by $4,000 a month."
+        },
+        {
+          "phrase": "double",
+          "meaning": "tăng gấp đôi",
+          "example": "We doubled the number of daily deployments."
         }
       ]
     },
     {
       "week": 22,
-      "phase": "Q2 - Structure & Client",
-      "title": "Trade-offs & ADR",
-      "focus": "Phân tích đánh đổi, viết Architecture Decision Record",
+      "phase": "Q2 - Tư duy cấu trúc (PREP/STAR), Đọc Spec & Email khách hàng",
+      "title": "Phân tích đánh đổi (ADR)",
+      "focus": "So sánh – Khuyến nghị",
+      "vocab_target": 20,
+      "test_type": "weekly",
+      "pass_score": null,
       "sources": [
-        "ByteByteGo: SQL vs NoSQL, monolith vs microservices",
-        "Đọc mẫu ADR (adr.github.io) + Martin Fowler bài về ADR"
+        "2 tài liệu Architecture Decision Record (ADR) mẫu trên GitHub",
+        "ByteByteGo (so sánh 2 giải pháp)"
       ],
       "tasks": [
-        "[Sáng] Listening (15–20'): ByteByteGo: SQL vs NoSQL, monolith vs microservices — nghe chép chính tả 3 phút + shadowing 0.85x",
-        "[Sáng] Reading (15'): Đọc mẫu ADR (adr.github.io) + Martin Fowler bài về ADR — nhặt 4–5 collocations",
-        "[Sáng] Vocab (10'): học 5 cụm mục tiêu, đặt 2 câu/cụm về công việc thật của bạn",
-        "[Tối] Writing (20'): Viết 1 ADR (context, options, decision, consequences)",
-        "[Tối] Speaking (20'): Trình bày 1 trade-off trong 3 phút có so sánh ≥ 2 phương án"
+        "[Sáng] Đọc (10–15'): 2 tài liệu Architecture Decision Record (ADR) mẫu trên GitHub",
+        "[Sáng] Từ vựng (10'): Học 20 cụm phân tích đánh đổi",
+        "[Sáng] Nghe (15–20'): ByteByteGo (so sánh 2 giải pháp)",
+        "[Tối] Viết (15'): Viết 1 bản ADR ngắn (150 từ) so sánh Option A và Option B",
+        "[Tối] Nói (20–25'): Trình bày bảng so sánh 2 phương án trong 2.5 phút"
       ],
-      "sunday_test": "ADR hoàn chỉnh + nói 3 phút bảo vệ quyết định",
+      "sunday_test": "Đọc: hiểu cấu trúc ADR · Viết & Nói: rõ Ưu – Nhược – Khuyến nghị",
       "vocabulary": [
         {
-          "phrase": "the trade-off here is",
-          "meaning": "sự đánh đổi ở đây là"
-        },
-        {
-          "phrase": "on the one hand... on the other hand",
-          "meaning": "một mặt... mặt khác"
+          "phrase": "trade-off",
+          "meaning": "sự đánh đổi",
+          "example": "The trade-off here is speed versus consistency."
         },
         {
           "phrase": "pros and cons",
-          "meaning": "ưu và nhược điểm"
+          "meaning": "ưu và nhược điểm",
+          "example": "Let's list the pros and cons of each option."
         },
         {
-          "phrase": "we decided to go with",
-          "meaning": "chúng tôi quyết định chọn"
+          "phrase": "short-term vs long-term",
+          "meaning": "ngắn hạn và dài hạn",
+          "example": "We need to balance short-term speed with long-term quality."
+        },
+        {
+          "phrase": "viable",
+          "meaning": "khả thi",
+          "example": "Option B is the only viable choice within our budget."
+        },
+        {
+          "phrase": "on the one hand… on the other hand",
+          "meaning": "một mặt… mặt khác",
+          "example": "On the one hand, NoSQL scales easily; on the other hand, we lose joins."
         },
         {
           "phrase": "at the cost of",
-          "meaning": "với cái giá là"
+          "meaning": "với cái giá là",
+          "example": "We got faster writes at the cost of more complex reads."
+        },
+        {
+          "phrase": "go with",
+          "meaning": "chọn",
+          "example": "We decided to go with PostgreSQL."
+        },
+        {
+          "phrase": "weigh the options",
+          "meaning": "cân nhắc các lựa chọn",
+          "example": "Let's weigh the options before we commit."
         }
       ]
     },
     {
       "week": 23,
-      "phase": "Q2 - Structure & Client",
-      "title": "Advocating for technical quality",
-      "focus": "Thuyết phục giữ chất lượng kỹ thuật (tech debt, test, refactor)",
+      "phase": "Q2 - Tư duy cấu trúc (PREP/STAR), Đọc Spec & Email khách hàng",
+      "title": "Bảo vệ chất lượng kỹ thuật",
+      "focus": "Lập luận thuyết phục",
+      "vocab_target": 20,
+      "test_type": "weekly",
+      "pass_score": null,
       "sources": [
-        "Podcast 'Soft Skills Engineering'",
-        "Đọc Martin Fowler: 'Is High Quality Software Worth the Cost?'"
+        "Bài viết về Technical Debt trên Martin Fowler / HBR",
+        "HBR IdeaCast (thuyết phục đầu tư chất lượng)"
       ],
       "tasks": [
-        "[Sáng] Listening (15–20'): Podcast 'Soft Skills Engineering' — nghe chép chính tả 3 phút + shadowing 0.85x",
-        "[Sáng] Reading (15'): Đọc Martin Fowler: 'Is High Quality Software Worth the Cost?' — nhặt 4–5 collocations",
-        "[Sáng] Vocab (10'): học 5 cụm mục tiêu, đặt 2 câu/cụm về công việc thật của bạn",
-        "[Tối] Writing (20'): Viết đề xuất 200 từ xin 20% sprint để trả tech debt",
-        "[Tối] Speaking (20'): Thuyết phục PM (roleplay) trong 3 phút bằng lập luận kinh doanh"
+        "[Sáng] Đọc (10–15'): Bài viết về Technical Debt trên Martin Fowler / HBR",
+        "[Sáng] Từ vựng (10'): Học 20 cụm bảo vệ chất lượng",
+        "[Sáng] Nghe (15–20'): HBR IdeaCast (thuyết phục đầu tư chất lượng)",
+        "[Tối] Viết (15'): Viết email thuyết phục khách hàng không làm tắt (shortcut)",
+        "[Tối] Nói (20–25'): Thuyết phục AI Voice chọn phương án bền vững (3 phút)"
       ],
-      "sunday_test": "Lập luận 3 phút có: vấn đề – chi phí – lợi ích – đề xuất cụ thể",
+      "sunday_test": "Viết: email lập luận sắc bén · Nói: bảo vệ quan điểm 3 phút",
       "vocabulary": [
         {
+          "phrase": "maintainability",
+          "meaning": "khả năng bảo trì",
+          "example": "Clean code improves maintainability."
+        },
+        {
+          "phrase": "scalability",
+          "meaning": "khả năng mở rộng",
+          "example": "Scalability matters because traffic doubles every year."
+        },
+        {
+          "phrase": "technical debt",
+          "meaning": "nợ kỹ thuật",
+          "example": "We need one sprint to pay down technical debt."
+        },
+        {
+          "phrase": "ROI",
+          "meaning": "lợi tức đầu tư",
+          "example": "The ROI of automated tests is clear after three months."
+        },
+        {
+          "phrase": "sustainable",
+          "meaning": "bền vững",
+          "example": "This pace isn't sustainable for the team."
+        },
+        {
+          "phrase": "cut corners",
+          "meaning": "làm tắt, ẩu",
+          "example": "If we cut corners now, we'll pay for it later."
+        },
+        {
           "phrase": "in the long run",
-          "meaning": "về lâu dài"
+          "meaning": "về lâu dài",
+          "example": "In the long run, this refactor saves time."
         },
         {
-          "phrase": "pay down tech debt",
-          "meaning": "trả nợ kỹ thuật"
-        },
-        {
-          "phrase": "it will save us time down the road",
-          "meaning": "sẽ tiết kiệm thời gian về sau"
-        },
-        {
-          "phrase": "the cost of not doing this",
-          "meaning": "cái giá của việc không làm"
-        },
-        {
-          "phrase": "I'd strongly recommend",
-          "meaning": "tôi thực sự khuyến nghị"
+          "phrase": "pay off",
+          "meaning": "đem lại kết quả xứng đáng",
+          "example": "The investment in monitoring has already paid off."
         }
       ]
     },
     {
       "week": 24,
-      "phase": "Q2 - Structure & Client",
-      "title": "Code review conversations",
-      "focus": "Góp ý code lịch sự, phản hồi góp ý",
+      "phase": "Q2 - Tư duy cấu trúc (PREP/STAR), Đọc Spec & Email khách hàng",
+      "title": "Phối hợp đa nhóm",
+      "focus": "Bốc thăm STAR ngẫu nhiên",
+      "vocab_target": 20,
+      "test_type": "weekly",
+      "pass_score": null,
       "sources": [
-        "Nghe 1 talk về code review culture (Google/GitHub)",
-        "Đọc Google Engineering Practices: Code Review guide"
+        "Rà soát toàn bộ dàn ý STAR đã viết từ tuần 20",
+        "Podcast về làm việc nhóm đa văn hóa"
       ],
       "tasks": [
-        "[Sáng] Listening (15–20'): Nghe 1 talk về code review culture (Google/GitHub) — nghe chép chính tả 3 phút + shadowing 0.85x",
-        "[Sáng] Reading (15'): Đọc Google Engineering Practices: Code Review guide — nhặt 4–5 collocations",
-        "[Sáng] Vocab (10'): học 5 cụm mục tiêu, đặt 2 câu/cụm về công việc thật của bạn",
-        "[Tối] Writing (20'): Viết 10 comment review lịch sự cho 1 PR thật/giả định",
-        "[Tối] Speaking (20'): Nói 2 phút giải thích lý do thay đổi trong 1 PR"
+        "[Sáng] Đọc (10–15'): Rà soát toàn bộ dàn ý STAR đã viết từ tuần 20",
+        "[Sáng] Từ vựng (10'): Học 20 cụm phối hợp đa nhóm",
+        "[Sáng] Nghe (15–20'): Podcast về làm việc nhóm đa văn hóa",
+        "[Tối] Viết (15'): Viết báo cáo tổng kết phối hợp liên phòng ban (150 từ)",
+        "[Tối] Nói (20–25'): Bốc ngẫu nhiên 4 câu STAR, trả lời liên tiếp (2 phút/câu)"
       ],
-      "sunday_test": "10 review comments: rõ ràng, có lý do, không gay gắt",
+      "sunday_test": "Từ vựng: thuộc 20 cụm phối hợp · Nói: 4 câu STAR không vấp",
       "vocabulary": [
         {
-          "phrase": "nit:",
-          "meaning": "góp ý nhỏ"
+          "phrase": "cross-functional",
+          "meaning": "liên chức năng",
+          "example": "I led a cross-functional team of eight people."
         },
         {
-          "phrase": "have you considered",
-          "meaning": "bạn đã cân nhắc... chưa"
+          "phrase": "buy-in",
+          "meaning": "sự ủng hộ, đồng thuận",
+          "example": "I got buy-in from the product team by showing user data."
         },
         {
-          "phrase": "I'm wondering if",
-          "meaning": "tôi đang băn khoăn liệu"
+          "phrase": "consensus",
+          "meaning": "sự đồng thuận",
+          "example": "We reached consensus after two workshops."
         },
         {
-          "phrase": "good catch",
-          "meaning": "phát hiện hay đấy"
+          "phrase": "alignment",
+          "meaning": "sự thống nhất",
+          "example": "Weekly syncs keep everyone in alignment."
         },
         {
-          "phrase": "happy to discuss",
-          "meaning": "sẵn lòng trao đổi thêm"
+          "phrase": "facilitate",
+          "meaning": "điều phối, tạo điều kiện",
+          "example": "I facilitated the planning session."
+        },
+        {
+          "phrase": "loop in",
+          "meaning": "kéo (ai đó) vào cuộc trao đổi",
+          "example": "Let me loop in our security lead."
+        },
+        {
+          "phrase": "sync up",
+          "meaning": "trao đổi nhanh để thống nhất",
+          "example": "Let's sync up tomorrow morning."
+        },
+        {
+          "phrase": "bring everyone to the table",
+          "meaning": "đưa mọi bên cùng ngồi lại",
+          "example": "I brought everyone to the table to agree on priorities."
         }
       ]
     },
     {
       "week": 25,
-      "phase": "Q2 - Structure & Client",
-      "title": "Demo & presenting to clients",
-      "focus": "Trình bày demo tính năng cho khách hàng",
+      "phase": "Q2 - Tư duy cấu trúc (PREP/STAR), Đọc Spec & Email khách hàng",
+      "title": "Tổng ôn quý 2: chuyển ý nhanh",
+      "focus": "Ôn 220 cụm quý 2",
+      "vocab_target": 15,
+      "test_type": "weekly",
+      "pass_score": null,
       "sources": [
-        "Xem 2 product demo (YouTube) và ghi lại cấu trúc",
-        "Đọc bài 'How to give a great software demo'"
+        "Đọc lại các email và ADR đã viết trong quý 2",
+        "Buổi phỏng vấn Behavioral thực tế trên Exponent"
       ],
       "tasks": [
-        "[Sáng] Listening (15–20'): Xem 2 product demo (YouTube) và ghi lại cấu trúc — nghe chép chính tả 3 phút + shadowing 0.85x",
-        "[Sáng] Reading (15'): Đọc bài 'How to give a great software demo' — nhặt 4–5 collocations",
-        "[Sáng] Vocab (10'): học 5 cụm mục tiêu, đặt 2 câu/cụm về công việc thật của bạn",
-        "[Tối] Writing (20'): Viết script dàn ý demo (chỉ bullet, ≤ 3 từ khóa mỗi bước)",
-        "[Tối] Speaking (20'): Ghi hình demo 5 phút một tính năng bạn làm"
+        "[Sáng] Đọc (10–15'): Đọc lại các email và ADR đã viết trong quý 2",
+        "[Sáng] Từ vựng (10'): Ôn toàn bộ 220 cụm quý 2 + 15 cụm chuyển ý",
+        "[Sáng] Nghe (15–20'): Buổi phỏng vấn Behavioral thực tế trên Exponent",
+        "[Tối] Viết (15'): Chỉnh sửa lại 3 email/báo cáo hay nhất của quý 2",
+        "[Tối] Nói (20–25'): Luyện 15 phút hỏi đáp trộn lẫn rủi ro & STAR với AI"
       ],
-      "sunday_test": "Demo 5 phút: mở đầu rõ mục tiêu, kết thúc có next steps & hỏi câu hỏi",
+      "sunday_test": "Tổng duyệt phản xạ hỏi đáp 15 phút liên tục",
       "vocabulary": [
         {
-          "phrase": "let me share my screen",
-          "meaning": "để tôi chia sẻ màn hình"
+          "phrase": "switching gears",
+          "meaning": "chuyển sang chủ đề khác",
+          "example": "Switching gears, let's talk about the budget."
         },
         {
-          "phrase": "what you're seeing here is",
-          "meaning": "những gì bạn đang thấy là"
+          "phrase": "building on that",
+          "meaning": "tiếp nối ý đó",
+          "example": "Building on that, we also improved the alerts."
         },
         {
-          "phrase": "this addresses your concern about",
-          "meaning": "điều này giải quyết lo ngại của bạn về"
+          "phrase": "on a related note",
+          "meaning": "liên quan đến điều này",
+          "example": "On a related note, the API docs are now updated."
         },
         {
-          "phrase": "let me pause here for questions",
-          "meaning": "tôi dừng ở đây để nhận câu hỏi"
+          "phrase": "that brings me to",
+          "meaning": "điều đó dẫn tôi đến",
+          "example": "That brings me to my next point: testing."
         },
         {
-          "phrase": "going forward",
-          "meaning": "từ nay về sau"
+          "phrase": "going back to",
+          "meaning": "quay lại với",
+          "example": "Going back to your question about cost, here are the numbers."
+        },
+        {
+          "phrase": "to add to that",
+          "meaning": "bổ sung thêm",
+          "example": "To add to that, the team is now fully trained."
+        },
+        {
+          "phrase": "with that in mind",
+          "meaning": "với điều đó trong đầu",
+          "example": "With that in mind, I'd suggest a phased rollout."
         }
       ]
     },
     {
       "week": 26,
-      "phase": "Q2 - Structure & Client",
-      "title": "Q2 Review: mock client call",
-      "focus": "Tổng ôn Q2; cuộc gọi khách hàng giả lập 20 phút",
+      "phase": "Q2 - Tư duy cấu trúc (PREP/STAR), Đọc Spec & Email khách hàng",
+      "title": "CHỐT QUÝ 2: The STAR Drill & Đánh giá giữa năm",
+      "focus": "Benchmark quý",
+      "vocab_target": 0,
+      "test_type": "quarter",
+      "pass_score": 3.2,
       "sources": [
-        "Nghe lại bản ghi các tuần 14–25",
-        "Ôn toàn bộ từ vựng Q2 chưa mastered"
+        "Nghỉ nạp từ mới; đọc 1 bài phân tích chuyên ngành yêu thích",
+        "Nghe tự do 1 tập podcast yêu thích"
       ],
       "tasks": [
-        "[Sáng] Listening (15–20'): Nghe lại bản ghi các tuần 14–25 — nghe chép chính tả 3 phút + shadowing 0.85x",
-        "[Sáng] Reading (15'): Ôn toàn bộ từ vựng Q2 chưa mastered — nhặt 4–5 collocations",
-        "[Sáng] Vocab (10'): học 5 cụm mục tiêu, đặt 2 câu/cụm về công việc thật của bạn",
-        "[Tối] Writing (20'): Viết follow-up email sau cuộc gọi giả lập",
-        "[Tối] Speaking (20'): Mock client call 20 phút (bạn bè/AI): làm rõ yêu cầu, báo rủi ro, ước lượng"
+        "[Sáng] Đọc (10–15'): Nghỉ nạp từ mới; đọc 1 bài phân tích chuyên ngành yêu thích",
+        "[Sáng] Từ vựng (10'): Ôn các cụm chưa mastered",
+        "[Sáng] Nghe (15–20'): Nghe tự do 1 tập podcast yêu thích",
+        "[Tối] Viết (15'): Thi giữa năm: viết 1 email xử lý khủng hoảng",
+        "[Tối] Nói (20–25'): Thi nói The STAR Drill (5 câu)"
       ],
-      "sunday_test": "Mock call 20 phút + follow-up email; tự chấm 5 kỹ năng",
-      "vocabulary": [
-        {
-          "phrase": "to recap",
-          "meaning": "tóm tắt lại"
-        },
-        {
-          "phrase": "are we aligned on",
-          "meaning": "chúng ta đã thống nhất về... chưa"
-        },
-        {
-          "phrase": "I'll follow up with",
-          "meaning": "tôi sẽ gửi tiếp"
-        },
-        {
-          "phrase": "does that work for you",
-          "meaning": "như vậy có ổn với bạn không"
-        },
-        {
-          "phrase": "thanks for your time",
-          "meaning": "cảm ơn bạn đã dành thời gian"
-        }
-      ]
+      "sunday_test": "BENCHMARK QUÝ 2: Quiz 50 từ ≥ 85% + Email chuẩn Mỹ + Nói STAR",
+      "vocabulary": []
     },
     {
       "week": 27,
-      "phase": "Q3 - Deep Interview",
-      "title": "Disagree and commit",
-      "focus": "Bất đồng một cách xây dựng rồi cam kết",
+      "phase": "Q3 - Phỏng vấn chuyên sâu, Tài liệu phức tạp & Đề xuất giải pháp",
+      "title": "Giải quyết xung đột",
+      "focus": "Thái độ chuyên nghiệp, khách quan",
+      "vocab_target": 20,
+      "test_type": "weekly",
+      "pass_score": null,
       "sources": [
-        "Nghe các câu trả lời mẫu 'Tell me about a time you disagreed with your manager'",
-        "Đọc Amazon LP 'Have Backbone; Disagree and Commit'"
+        "Case study xử lý bất đồng quan điểm trong team trên HBR",
+        "Exponent ('Tell me about a time you disagreed with your manager')"
       ],
       "tasks": [
-        "[Sáng] Listening (15–20'): Nghe các câu trả lời mẫu 'Tell me about a time you disagreed with your manager' — nghe chép chính tả 3 phút + shadowing 0.85x",
-        "[Sáng] Reading (15'): Đọc Amazon LP 'Have Backbone; Disagree and Commit' — nhặt 4–5 collocations",
-        "[Sáng] Vocab (10'): học 5 cụm mục tiêu, đặt 2 câu/cụm về công việc thật của bạn",
-        "[Tối] Writing (20'): Viết STAR story về một lần bất đồng",
-        "[Tối] Speaking (20'): Kể story 2 phút + trả lời 2 câu hỏi đào sâu"
+        "[Sáng] Đọc (10–15'): Case study xử lý bất đồng quan điểm trong team trên HBR",
+        "[Sáng] Từ vựng (10'): Học 20 cụm giải quyết xung đột",
+        "[Sáng] Nghe (15–20'): Exponent ('Tell me about a time you disagreed with your manager')",
+        "[Tối] Viết (15'): Viết dàn ý 2 câu chuyện STAR về xung đột (tập trung dữ liệu)",
+        "[Tối] Nói (20–25'): Trả lời câu hỏi xung đột trong 2 phút không đổ lỗi"
       ],
-      "sunday_test": "Story bất đồng ≤ 2 phút, thể hiện tôn trọng, dữ liệu và cam kết",
+      "sunday_test": "Viết & Nói: thái độ chuyên nghiệp, khách quan",
       "vocabulary": [
         {
+          "phrase": "constructive feedback",
+          "meaning": "góp ý mang tính xây dựng",
+          "example": "I gave constructive feedback in a private one-on-one."
+        },
+        {
+          "phrase": "disagree and commit",
+          "meaning": "bất đồng nhưng vẫn cam kết",
+          "example": "I disagreed, but once we decided, I chose to disagree and commit."
+        },
+        {
+          "phrase": "perspective",
+          "meaning": "góc nhìn",
+          "example": "I tried to understand his perspective first."
+        },
+        {
+          "phrase": "mediate",
+          "meaning": "hòa giải",
+          "example": "I mediated between the frontend and backend leads."
+        },
+        {
+          "phrase": "common ground",
+          "meaning": "điểm chung",
+          "example": "Let's find common ground on the minimum scope."
+        },
+        {
           "phrase": "I see it differently",
-          "meaning": "tôi nhìn nhận khác một chút"
+          "meaning": "tôi nhìn nhận khác một chút",
+          "example": "I see it differently — I think the risk is in the data layer."
         },
         {
-          "phrase": "I respectfully disagree",
-          "meaning": "tôi xin phép không đồng ý"
+          "phrase": "respectfully disagree",
+          "meaning": "xin phép không đồng ý",
+          "example": "I respectfully disagree; the numbers suggest otherwise."
         },
         {
-          "phrase": "let's look at the data",
-          "meaning": "hãy cùng nhìn vào dữ liệu"
-        },
-        {
-          "phrase": "I'm happy to commit to",
-          "meaning": "tôi sẵn sàng cam kết với"
-        },
-        {
-          "phrase": "having said that",
-          "meaning": "dù nói vậy"
+          "phrase": "de-escalate",
+          "meaning": "hạ nhiệt",
+          "example": "I de-escalated the situation by setting up a quick call."
         }
       ]
     },
     {
       "week": 28,
-      "phase": "Q3 - Deep Interview",
-      "title": "Owning mistakes",
-      "focus": "Nhận trách nhiệm khi có sai sót",
+      "phase": "Q3 - Phỏng vấn chuyên sâu, Tài liệu phức tạp & Đề xuất giải pháp",
+      "title": "Nhận trách nhiệm & thất bại",
+      "focus": "Nhận trách nhiệm ngay câu đầu",
+      "vocab_target": 20,
+      "test_type": "weekly",
+      "pass_score": null,
       "sources": [
-        "Nghe 'Manager Tools: feedback model'",
-        "Đọc bài về 'Extreme Ownership' (tóm tắt)"
+        "Văn hóa Ownership trong Amazon Leadership Principles",
+        "Dan Croitor (cách nói về thất bại)"
       ],
       "tasks": [
-        "[Sáng] Listening (15–20'): Nghe 'Manager Tools: feedback model' — nghe chép chính tả 3 phút + shadowing 0.85x",
-        "[Sáng] Reading (15'): Đọc bài về 'Extreme Ownership' (tóm tắt) — nhặt 4–5 collocations",
-        "[Sáng] Vocab (10'): học 5 cụm mục tiêu, đặt 2 câu/cụm về công việc thật của bạn",
-        "[Tối] Writing (20'): Viết email xin lỗi khách vì lỗi production (150 từ)",
-        "[Tối] Speaking (20'): Roleplay nhận lỗi trong cuộc họp 90 giây"
+        "[Sáng] Đọc (10–15'): Văn hóa Ownership trong Amazon Leadership Principles",
+        "[Sáng] Từ vựng (10'): Học 20 cụm nhận trách nhiệm & thất bại",
+        "[Sáng] Nghe (15–20'): Dan Croitor (cách nói về thất bại)",
+        "[Tối] Viết (15'): Viết bài học rút ra (150 từ) từ 1 sai lầm trong dự án cũ",
+        "[Tối] Nói (20–25'): Trả lời câu hỏi về thất bại lớn nhất trong 2 phút"
       ],
-      "sunday_test": "Email + lời nói: nhận lỗi rõ, không bào chữa, có kế hoạch khắc phục",
+      "sunday_test": "Viết: trung thực, tích cực · Nói: nhận trách nhiệm ngay câu đầu",
       "vocabulary": [
         {
+          "phrase": "take accountability",
+          "meaning": "nhận trách nhiệm",
+          "example": "I took accountability for the missed deadline."
+        },
+        {
+          "phrase": "in hindsight",
+          "meaning": "nhìn lại thì",
+          "example": "In hindsight, I should have involved QA earlier."
+        },
+        {
+          "phrase": "course-correct",
+          "meaning": "điều chỉnh hướng đi",
+          "example": "We course-corrected after the first sprint review."
+        },
+        {
+          "phrase": "resilience",
+          "meaning": "khả năng phục hồi, kiên cường",
+          "example": "That project taught me resilience."
+        },
+        {
           "phrase": "that's on me",
-          "meaning": "đó là lỗi của tôi"
+          "meaning": "đó là lỗi của tôi",
+          "example": "The config error was my mistake — that's on me."
         },
         {
-          "phrase": "I take full ownership",
-          "meaning": "tôi nhận hoàn toàn trách nhiệm"
-        },
-        {
-          "phrase": "here's what I'm doing to fix it",
-          "meaning": "đây là việc tôi đang làm để khắc phục"
-        },
-        {
-          "phrase": "lesson learned",
-          "meaning": "bài học rút ra"
+          "phrase": "own up to",
+          "meaning": "thừa nhận (lỗi)",
+          "example": "I owned up to the mistake in the team meeting."
         },
         {
           "phrase": "I should have",
-          "meaning": "lẽ ra tôi nên"
+          "meaning": "lẽ ra tôi nên",
+          "example": "I should have asked for a second review."
+        },
+        {
+          "phrase": "bounce back",
+          "meaning": "phục hồi trở lại",
+          "example": "We bounced back and delivered the next release on time."
         }
       ]
     },
     {
       "week": 29,
-      "phase": "Q3 - Deep Interview",
-      "title": "Buying time & structuring answers",
-      "focus": "Kỹ thuật câu giờ để cấu trúc ý trả lời",
+      "phase": "Q3 - Phỏng vấn chuyên sâu, Tài liệu phức tạp & Đề xuất giải pháp",
+      "title": "Câu giờ & tư duy cấu trúc",
+      "focus": "Không có khoảng lặng chết > 2 giây",
+      "vocab_target": 20,
+      "test_type": "weekly",
+      "pass_score": null,
       "sources": [
-        "Nghe 2 buổi phỏng vấn thật (YouTube) — ghi lại câu câu giờ",
-        "Đọc danh sách 50 câu hỏi phỏng vấn hành vi phổ biến"
+        "Transcript các buổi phỏng vấn Senior trên Exponent",
+        "YouGlish (cách dừng suy nghĩ tự nhiên)"
       ],
       "tasks": [
-        "[Sáng] Listening (15–20'): Nghe 2 buổi phỏng vấn thật (YouTube) — ghi lại câu câu giờ — nghe chép chính tả 3 phút + shadowing 0.85x",
-        "[Sáng] Reading (15'): Đọc danh sách 50 câu hỏi phỏng vấn hành vi phổ biến — nhặt 4–5 collocations",
-        "[Sáng] Vocab (10'): học 5 cụm mục tiêu, đặt 2 câu/cụm về công việc thật của bạn",
-        "[Tối] Writing (20'): Viết dàn ý 3 từ khóa cho 10 câu hỏi",
-        "[Tối] Speaking (20'): Rút thăm 5 câu hỏi ngẫu nhiên, trả lời ngay sau ≤ 5 giây suy nghĩ"
+        "[Sáng] Đọc (10–15'): Transcript các buổi phỏng vấn Senior trên Exponent",
+        "[Sáng] Từ vựng (10'): Học 20 cụm câu giờ & cấu trúc",
+        "[Sáng] Nghe (15–20'): YouGlish (cách dừng suy nghĩ tự nhiên)",
+        "[Tối] Viết (15'): Lập bảng 10 câu mở đầu cho 10 dạng câu hỏi khó",
+        "[Tối] Nói (20–25'): AI đặt 10 câu hỏi lạ; ép dùng câu giờ tự nhiên"
       ],
-      "sunday_test": "10 câu hỏi ngẫu nhiên, mỗi câu bắt đầu trong ≤ 5s và có cấu trúc rõ",
+      "sunday_test": "Nói: phản xạ trước 5 câu hỏi lạ, không có khoảng lặng chết > 2 giây",
       "vocabulary": [
         {
-          "phrase": "that's a great question",
-          "meaning": "câu hỏi hay"
-        },
-        {
-          "phrase": "let me think about that for a second",
-          "meaning": "để tôi suy nghĩ một chút"
-        },
-        {
-          "phrase": "there are three things I'd consider",
-          "meaning": "có ba điều tôi sẽ cân nhắc"
-        },
-        {
-          "phrase": "if I understand correctly, you're asking",
-          "meaning": "nếu tôi hiểu đúng thì bạn đang hỏi"
+          "phrase": "let me break that down",
+          "meaning": "để tôi chia nhỏ vấn đề",
+          "example": "Let me break that down into two parts."
         },
         {
           "phrase": "off the top of my head",
-          "meaning": "nghĩ nhanh thì"
+          "meaning": "nghĩ nhanh thì",
+          "example": "Off the top of my head, I'd say around 10,000 requests per second."
+        },
+        {
+          "phrase": "multifaceted",
+          "meaning": "nhiều khía cạnh",
+          "example": "It's a multifaceted problem: cost, speed and security."
+        },
+        {
+          "phrase": "that's a great question",
+          "meaning": "câu hỏi hay",
+          "example": "That's a great question — let me structure my answer."
+        },
+        {
+          "phrase": "let me think about that for a second",
+          "meaning": "để tôi suy nghĩ một chút",
+          "example": "Let me think about that for a second."
+        },
+        {
+          "phrase": "there are three things I'd consider",
+          "meaning": "có ba điều tôi sẽ cân nhắc",
+          "example": "There are three things I'd consider: cost, risk and timeline."
+        },
+        {
+          "phrase": "if I understand correctly",
+          "meaning": "nếu tôi hiểu đúng",
+          "example": "If I understand correctly, you're asking about failover?"
+        },
+        {
+          "phrase": "to frame my answer",
+          "meaning": "để định khung câu trả lời",
+          "example": "To frame my answer, let me start with the constraints."
         }
       ]
     },
     {
       "week": 30,
-      "phase": "Q3 - Deep Interview",
-      "title": "Solutions with assumptions & constraints",
-      "focus": "Trình bày giải pháp kèm giả định và ràng buộc",
+      "phase": "Q3 - Phỏng vấn chuyên sâu, Tài liệu phức tạp & Đề xuất giải pháp",
+      "title": "Tổng kết tháng 7: áp lực cao",
+      "focus": "Ôn tập",
+      "vocab_target": 15,
+      "test_type": "monthly",
+      "pass_score": 3.3,
       "sources": [
-        "Exponent: system design mock (30 phút)",
-        "Đọc 'Designing Data-Intensive Applications' chương 1"
+        "Ôn 75 cụm tháng 7 trên Anki",
+        "1 buổi Mock Behavioral Interview 30 phút trọn vẹn"
       ],
       "tasks": [
-        "[Sáng] Listening (15–20'): Exponent: system design mock (30 phút) — nghe chép chính tả 3 phút + shadowing 0.85x",
-        "[Sáng] Reading (15'): Đọc 'Designing Data-Intensive Applications' chương 1 — nhặt 4–5 collocations",
-        "[Sáng] Vocab (10'): học 5 cụm mục tiêu, đặt 2 câu/cụm về công việc thật của bạn",
-        "[Tối] Writing (20'): Viết giải pháp 250 từ cho 1 bài toán với 3 giả định rõ ràng",
-        "[Tối] Speaking (20'): Trình bày giải pháp 5 phút có nêu giả định trước"
+        "[Sáng] Đọc (10–15'): Ôn 75 cụm tháng 7 trên Anki",
+        "[Sáng] Từ vựng (10'): Ôn 60 cụm tháng 7 + 15 cụm áp lực cao",
+        "[Sáng] Nghe (15–20'): 1 buổi Mock Behavioral Interview 30 phút trọn vẹn",
+        "[Tối] Viết (15'): Viết email giải trình khi dự án thay đổi hướng đi đột ngột",
+        "[Tối] Nói (20–25'): Chạy Mock Behavioral Interview 30 phút với AI Voice"
       ],
-      "sunday_test": "Trình bày 5 phút: giả định → giải pháp → hạn chế → cải tiến",
+      "sunday_test": "TEST THÁNG 7: Quiz 30 từ + Email giải trình + Mock Behavioral",
       "vocabulary": [
         {
-          "phrase": "given the constraints",
-          "meaning": "với các ràng buộc hiện có"
+          "phrase": "tight deadline",
+          "meaning": "hạn chót gấp",
+          "example": "We delivered on a very tight deadline."
         },
         {
-          "phrase": "under the assumption that",
-          "meaning": "với giả định rằng"
+          "phrase": "under pressure",
+          "meaning": "dưới áp lực",
+          "example": "I stay focused under pressure by breaking work into small steps."
         },
         {
-          "phrase": "if budget weren't an issue",
-          "meaning": "nếu ngân sách không phải vấn đề"
+          "phrase": "pivot",
+          "meaning": "chuyển hướng",
+          "example": "The client pivoted to a mobile-first strategy."
         },
         {
-          "phrase": "the bottleneck would be",
-          "meaning": "nút cổ chai sẽ là"
+          "phrase": "composure",
+          "meaning": "sự điềm tĩnh",
+          "example": "She kept her composure during the outage."
         },
         {
-          "phrase": "this approach scales well",
-          "meaning": "cách này mở rộng tốt"
+          "phrase": "juggle priorities",
+          "meaning": "xoay xở nhiều ưu tiên",
+          "example": "I had to juggle priorities across two projects."
+        },
+        {
+          "phrase": "high-stakes",
+          "meaning": "rủi ro/hệ trọng cao",
+          "example": "It was a high-stakes demo with the CEO."
+        },
+        {
+          "phrase": "time-sensitive",
+          "meaning": "gấp, nhạy cảm về thời gian",
+          "example": "This fix is time-sensitive, so I'll start now."
         }
       ]
     },
     {
       "week": 31,
-      "phase": "Q3 - Deep Interview",
-      "title": "Business value & ROI",
-      "focus": "Diễn đạt giá trị kinh doanh của công việc kỹ thuật",
+      "phase": "Q3 - Phỏng vấn chuyên sâu, Tài liệu phức tạp & Đề xuất giải pháp",
+      "title": "Rào đón & giả định",
+      "focus": "Giả định – Giới hạn – Giải pháp",
+      "vocab_target": 20,
+      "test_type": "weekly",
+      "pass_score": null,
       "sources": [
-        "HBR IdeaCast (1 tập)",
-        "Đọc 2 case study có ROI trên blog AWS/Stripe"
+        "1 bản Request for Proposal (RFP) hoặc Solution Design Doc mẫu",
+        "ByteByteGo (nêu giả định & giới hạn)"
       ],
       "tasks": [
-        "[Sáng] Listening (15–20'): HBR IdeaCast (1 tập) — nghe chép chính tả 3 phút + shadowing 0.85x",
-        "[Sáng] Reading (15'): Đọc 2 case study có ROI trên blog AWS/Stripe — nhặt 4–5 collocations",
-        "[Sáng] Vocab (10'): học 5 cụm mục tiêu, đặt 2 câu/cụm về công việc thật của bạn",
-        "[Tối] Writing (20'): Viết lại 5 thành tích của bạn theo dạng business impact",
-        "[Tối] Speaking (20'): Giải thích 1 dự án cho người không rành kỹ thuật trong 2 phút"
+        "[Sáng] Đọc (10–15'): 1 bản Request for Proposal (RFP) hoặc Solution Design Doc mẫu",
+        "[Sáng] Từ vựng (10'): Học 20 cụm rào đón & giả định",
+        "[Sáng] Nghe (15–20'): ByteByteGo (nêu giả định & giới hạn)",
+        "[Tối] Viết (15'): Viết phần Assumptions & Constraints (150 từ) cho 1 đề xuất",
+        "[Tối] Nói (20–25'): Trình bày giải pháp kèm 3 giả định & 2 giới hạn (3 phút)"
       ],
-      "sunday_test": "5 câu business impact có số liệu; giải thích cho non-tech ≤ 2 phút",
+      "sunday_test": "Đọc: hiểu chuẩn tài liệu RFP · Viết & Nói: chặt chẽ điều kiện ràng buộc",
       "vocabulary": [
         {
-          "phrase": "this drove",
-          "meaning": "điều này thúc đẩy"
+          "phrase": "from an architectural standpoint",
+          "meaning": "xét về mặt kiến trúc",
+          "example": "From an architectural standpoint, this is the simplest option."
         },
         {
-          "phrase": "cost savings of",
-          "meaning": "tiết kiệm chi phí"
+          "phrase": "assuming that",
+          "meaning": "giả sử rằng",
+          "example": "Assuming that traffic doubles, we'll need two more nodes."
         },
         {
-          "phrase": "improved conversion by",
-          "meaning": "cải thiện tỉ lệ chuyển đổi"
+          "phrase": "caveat",
+          "meaning": "lưu ý, điều kiện kèm theo",
+          "example": "One caveat: this only works for read-heavy traffic."
         },
         {
-          "phrase": "time to market",
-          "meaning": "thời gian đưa ra thị trường"
+          "phrase": "premise",
+          "meaning": "tiền đề",
+          "example": "The premise of this design is that data is append-only."
         },
         {
-          "phrase": "customer-facing impact",
-          "meaning": "tác động tới khách hàng"
+          "phrase": "given the constraints",
+          "meaning": "với các ràng buộc hiện có",
+          "example": "Given the constraints, a managed queue is the best option."
+        },
+        {
+          "phrase": "under the assumption that",
+          "meaning": "với giả định rằng",
+          "example": "Under the assumption that users stay under 1 million, one database is enough."
+        },
+        {
+          "phrase": "limitation",
+          "meaning": "giới hạn",
+          "example": "The main limitation is the third-party rate limit."
+        },
+        {
+          "phrase": "if budget weren't an issue",
+          "meaning": "nếu ngân sách không phải vấn đề",
+          "example": "If budget weren't an issue, I'd add a second region."
         }
       ]
     },
     {
       "week": 32,
-      "phase": "Q3 - Deep Interview",
-      "title": "System design: requirements & estimation",
-      "focus": "Phỏng vấn system design: làm rõ yêu cầu, ước lượng quy mô",
+      "phase": "Q3 - Phỏng vấn chuyên sâu, Tài liệu phức tạp & Đề xuất giải pháp",
+      "title": "Giá trị kinh doanh",
+      "focus": "Dịch kỹ thuật sang ngôn ngữ kinh doanh",
+      "vocab_target": 20,
+      "test_type": "weekly",
+      "pass_score": null,
       "sources": [
-        "ByteByteGo / Exponent: design URL shortener",
-        "System Design Primer: back-of-the-envelope"
+        "2 bài phân tích Business Case trên HBR.org",
+        "HBR IdeaCast (dịch kỹ thuật sang kinh doanh)"
       ],
       "tasks": [
-        "[Sáng] Listening (15–20'): ByteByteGo / Exponent: design URL shortener — nghe chép chính tả 3 phút + shadowing 0.85x",
-        "[Sáng] Reading (15'): System Design Primer: back-of-the-envelope — nhặt 4–5 collocations",
-        "[Sáng] Vocab (10'): học 5 cụm mục tiêu, đặt 2 câu/cụm về công việc thật của bạn",
-        "[Tối] Writing (20'): Viết requirements + estimation cho 'Design a URL shortener'",
-        "[Tối] Speaking (20'): Nói 10 phút phần đầu một bài system design"
+        "[Sáng] Đọc (10–15'): 2 bài phân tích Business Case trên HBR.org",
+        "[Sáng] Từ vựng (10'): Học 20 cụm giá trị kinh doanh",
+        "[Sáng] Nghe (15–20'): HBR IdeaCast (dịch kỹ thuật sang kinh doanh)",
+        "[Tối] Viết (15'): Viết Executive Summary (120 từ) thuyết phục sếp duyệt dự án",
+        "[Tối] Nói (20–25'): Tóm tắt giải pháp trong đúng 60 giây cho C-level"
       ],
-      "sunday_test": "10 phút: hỏi làm rõ ≥ 5 câu, ước lượng QPS/storage bằng lời rõ ràng",
+      "sunday_test": "Viết: Executive Summary súc tích · Nói: chốt giá trị trong 60 giây",
       "vocabulary": [
         {
-          "phrase": "functional requirements",
-          "meaning": "yêu cầu chức năng"
+          "phrase": "business impact",
+          "meaning": "tác động kinh doanh",
+          "example": "Let me explain the business impact of this change."
         },
         {
-          "phrase": "non-functional requirements",
-          "meaning": "yêu cầu phi chức năng"
+          "phrase": "time-to-market",
+          "meaning": "thời gian đưa ra thị trường",
+          "example": "Reusable components cut our time-to-market by two weeks."
         },
         {
-          "phrase": "back-of-the-envelope calculation",
-          "meaning": "tính nhẩm sơ bộ"
+          "phrase": "cost-saving",
+          "meaning": "tiết kiệm chi phí",
+          "example": "Moving to spot instances was a big cost-saving."
         },
         {
-          "phrase": "read-heavy",
-          "meaning": "đọc nhiều"
+          "phrase": "revenue driver",
+          "meaning": "động lực tạo doanh thu",
+          "example": "Search is now our biggest revenue driver."
         },
         {
-          "phrase": "queries per second",
-          "meaning": "số truy vấn mỗi giây"
+          "phrase": "bottom line",
+          "meaning": "lợi nhuận cuối cùng",
+          "example": "Faster checkout directly improves the bottom line."
+        },
+        {
+          "phrase": "customer-facing",
+          "meaning": "tác động trực tiếp tới khách hàng",
+          "example": "This bug was customer-facing, so we prioritized it."
+        },
+        {
+          "phrase": "drive growth",
+          "meaning": "thúc đẩy tăng trưởng",
+          "example": "The new API helped drive growth with partners."
+        },
+        {
+          "phrase": "competitive advantage",
+          "meaning": "lợi thế cạnh tranh",
+          "example": "Real-time tracking gives us a competitive advantage."
         }
       ]
     },
     {
       "week": 33,
-      "phase": "Q3 - Deep Interview",
-      "title": "System design: high-level design & scaling",
-      "focus": "Thiết kế tổng quan, scale, caching, sharding",
+      "phase": "Q3 - Phỏng vấn chuyên sâu, Tài liệu phức tạp & Đề xuất giải pháp",
+      "title": "Chuyên sâu kỹ thuật (System Design)",
+      "focus": "Trình bày sâu 4 phút",
+      "vocab_target": 20,
+      "test_type": "weekly",
+      "pass_score": null,
       "sources": [
-        "Exponent: design a chat system",
-        "Đọc Netflix/Discord engineering blog về scaling"
+        "1 bài System Design Case Study (VD: hệ thống thanh toán)",
+        "Exponent System Design Walkthrough (30 phút)"
       ],
       "tasks": [
-        "[Sáng] Listening (15–20'): Exponent: design a chat system — nghe chép chính tả 3 phút + shadowing 0.85x",
-        "[Sáng] Reading (15'): Đọc Netflix/Discord engineering blog về scaling — nhặt 4–5 collocations",
-        "[Sáng] Vocab (10'): học 5 cụm mục tiêu, đặt 2 câu/cụm về công việc thật của bạn",
-        "[Tối] Writing (20'): Viết design doc ngắn 300 từ cho chat system",
-        "[Tối] Speaking (20'): Mock system design 30 phút (tự ghi hình hoặc Pramp)"
+        "[Sáng] Đọc (10–15'): 1 bài System Design Case Study (VD: hệ thống thanh toán)",
+        "[Sáng] Từ vựng (10'): Học 20 cụm chuyên sâu kỹ thuật",
+        "[Sáng] Nghe (15–20'): Exponent System Design Walkthrough (30 phút)",
+        "[Tối] Viết (15'): Viết mô tả chi tiết luồng dữ liệu & xử lý lỗi (200 từ)",
+        "[Tối] Nói (20–25'): Trình bày sâu chuyên môn trong 4 phút"
       ],
-      "sunday_test": "System design 30 phút trọn vẹn: requirements → HLD → deep dive → bottleneck",
+      "sunday_test": "Đọc: nắm bắt nhanh sơ đồ kiến trúc · Nói: 4 phút sâu chuyên môn",
       "vocabulary": [
         {
+          "phrase": "under the hood",
+          "meaning": "bên trong, cơ chế bên dưới",
+          "example": "Under the hood, the framework uses a thread pool."
+        },
+        {
+          "phrase": "fault tolerance",
+          "meaning": "khả năng chịu lỗi",
+          "example": "We improved fault tolerance with retries and circuit breakers."
+        },
+        {
+          "phrase": "high availability",
+          "meaning": "tính sẵn sàng cao",
+          "example": "The service runs in three zones for high availability."
+        },
+        {
+          "phrase": "single point of failure",
+          "meaning": "điểm lỗi duy nhất",
+          "example": "The single database was a single point of failure."
+        },
+        {
           "phrase": "scale horizontally",
-          "meaning": "mở rộng theo chiều ngang"
-        },
-        {
-          "phrase": "we can shard by",
-          "meaning": "có thể chia shard theo"
-        },
-        {
-          "phrase": "cache hit ratio",
-          "meaning": "tỉ lệ cache trúng"
+          "meaning": "mở rộng theo chiều ngang",
+          "example": "We scale horizontally by adding more app servers."
         },
         {
           "phrase": "eventual consistency",
-          "meaning": "nhất quán cuối cùng"
+          "meaning": "nhất quán cuối cùng",
+          "example": "For the feed, eventual consistency is acceptable."
         },
         {
-          "phrase": "to avoid a hotspot",
-          "meaning": "để tránh điểm nóng"
+          "phrase": "shard",
+          "meaning": "chia mảnh dữ liệu",
+          "example": "We shard the orders table by customer ID."
+        },
+        {
+          "phrase": "cache hit ratio",
+          "meaning": "tỉ lệ cache trúng",
+          "example": "Our cache hit ratio is about 90%."
         }
       ]
     },
     {
       "week": 34,
-      "phase": "Q3 - Deep Interview",
-      "title": "Technical drill-down on your project",
-      "focus": "Trả lời câu hỏi đào sâu nhiều tầng về dự án của bạn",
+      "phase": "Q3 - Phỏng vấn chuyên sâu, Tài liệu phức tạp & Đề xuất giải pháp",
+      "title": "Tổng kết tháng 8: chuyển tầng",
+      "focus": "Ôn tập",
+      "vocab_target": 15,
+      "test_type": "monthly",
+      "pass_score": 3.4,
       "sources": [
-        "Nghe 1 tập 'The Pragmatic Engineer' podcast",
-        "Đọc lại design doc/code dự án chính của bạn"
+        "Ôn 75 cụm tháng 8",
+        "Luyện nghe chuyển đổi ngữ điệu tổng quan – chi tiết"
       ],
       "tasks": [
-        "[Sáng] Listening (15–20'): Nghe 1 tập 'The Pragmatic Engineer' podcast — nghe chép chính tả 3 phút + shadowing 0.85x",
-        "[Sáng] Reading (15'): Đọc lại design doc/code dự án chính của bạn — nhặt 4–5 collocations",
-        "[Sáng] Vocab (10'): học 5 cụm mục tiêu, đặt 2 câu/cụm về công việc thật của bạn",
-        "[Tối] Writing (20'): Viết 15 câu hỏi 'why/how' về dự án và trả lời ngắn",
-        "[Tối] Speaking (20'): Nhờ người/AI hỏi đào sâu 5 tầng về 1 quyết định"
+        "[Sáng] Đọc (10–15'): Ôn 75 cụm tháng 8",
+        "[Sáng] Từ vựng (10'): Ôn 60 cụm tháng 8 + 15 cụm chuyển tầng",
+        "[Sáng] Nghe (15–20'): Luyện nghe chuyển đổi ngữ điệu tổng quan – chi tiết",
+        "[Tối] Viết (15'): Viết Proposal 2 phần: Executive Summary (100 từ) + Technical Detail (150 từ)",
+        "[Tối] Nói (20–25'): Trình bày giải pháp 4 phút (1' Biz + 3' Tech)"
       ],
-      "sunday_test": "Trả lời 5 tầng drill-down không bị bí, mỗi câu ≤ 60s",
+      "sunday_test": "TEST THÁNG 8: Quiz 30 từ + Proposal 250 từ + Nói 2 tầng",
       "vocabulary": [
         {
-          "phrase": "the reason we chose that was",
-          "meaning": "lý do chúng tôi chọn là"
+          "phrase": "zoom in on",
+          "meaning": "đi sâu vào",
+          "example": "Let me zoom in on the payment flow."
         },
         {
-          "phrase": "to go one level deeper",
-          "meaning": "đi sâu thêm một tầng"
+          "phrase": "zoom out",
+          "meaning": "nhìn rộng ra",
+          "example": "If we zoom out, the real problem is the data model."
         },
         {
-          "phrase": "we measured it by",
-          "meaning": "chúng tôi đo bằng"
+          "phrase": "at a granular level",
+          "meaning": "ở mức chi tiết",
+          "example": "At a granular level, each event has its own schema."
         },
         {
-          "phrase": "in production we saw",
-          "meaning": "trên production chúng tôi thấy"
+          "phrase": "bird's-eye view",
+          "meaning": "góc nhìn toàn cảnh",
+          "example": "Here's a bird's-eye view of the system."
         },
         {
-          "phrase": "if I were to redo it",
-          "meaning": "nếu làm lại"
+          "phrase": "drill down into",
+          "meaning": "đi sâu phân tích",
+          "example": "Let's drill down into the slowest endpoint."
+        },
+        {
+          "phrase": "from the business side",
+          "meaning": "về phía kinh doanh",
+          "example": "From the business side, this means faster invoicing."
+        },
+        {
+          "phrase": "on the technical side",
+          "meaning": "về mặt kỹ thuật",
+          "example": "On the technical side, we replaced polling with webhooks."
+        },
+        {
+          "phrase": "connect the dots",
+          "meaning": "kết nối các ý",
+          "example": "Let me connect the dots between cost and latency."
         }
       ]
     },
     {
       "week": 35,
-      "phase": "Q3 - Deep Interview",
-      "title": "Conflict & difficult stakeholders",
-      "focus": "Xử lý xung đột, stakeholder khó tính",
+      "phase": "Q3 - Phỏng vấn chuyên sâu, Tài liệu phức tạp & Đề xuất giải pháp",
+      "title": "Đào sâu vấn đề (drill-down)",
+      "focus": "Why? → What if? → How?",
+      "vocab_target": 20,
+      "test_type": "weekly",
+      "pass_score": null,
       "sources": [
-        "Podcast 'HBR Women at Work'/ 'WorkLife with Adam Grant' (1 tập)",
-        "Đọc tóm tắt 'Crucial Conversations'"
+        "Phần FAQ / Q&A trong các tài liệu kỹ thuật/sản phẩm lớn",
+        "Phần Q&A cuối các buổi Tech Talk Mỹ"
       ],
       "tasks": [
-        "[Sáng] Listening (15–20'): Podcast 'HBR Women at Work'/ 'WorkLife with Adam Grant' (1 tập) — nghe chép chính tả 3 phút + shadowing 0.85x",
-        "[Sáng] Reading (15'): Đọc tóm tắt 'Crucial Conversations' — nhặt 4–5 collocations",
-        "[Sáng] Vocab (10'): học 5 cụm mục tiêu, đặt 2 câu/cụm về công việc thật của bạn",
-        "[Tối] Writing (20'): Viết STAR story về stakeholder khó tính",
-        "[Tối] Speaking (20'): Roleplay khách hàng tức giận 5 phút"
+        "[Sáng] Đọc (10–15'): Phần FAQ / Q&A trong các tài liệu kỹ thuật/sản phẩm lớn",
+        "[Sáng] Từ vựng (10'): Học 20 cụm đào sâu vấn đề",
+        "[Sáng] Nghe (15–20'): Phần Q&A cuối các buổi Tech Talk Mỹ",
+        "[Tối] Viết (15'): Viết 5 câu hỏi vặn khó nhất cho dự án của bạn + câu trả lời",
+        "[Tối] Nói (20–25'): AI hỏi đào sâu 3 tầng liên tiếp (Why? → What if? → How?)"
       ],
-      "sunday_test": "Roleplay 5 phút: giữ bình tĩnh, ghi nhận cảm xúc, đề xuất giải pháp",
+      "sunday_test": "Viết & Nói: trả lời vững vàng 3 tầng hỏi vặn không mâu thuẫn",
       "vocabulary": [
         {
-          "phrase": "I understand where you're coming from",
-          "meaning": "tôi hiểu quan điểm của bạn"
+          "phrase": "to elaborate on that",
+          "meaning": "nói rõ hơn về điều đó",
+          "example": "To elaborate on that, the cache sits in front of the database."
         },
         {
-          "phrase": "let's find common ground",
-          "meaning": "hãy tìm điểm chung"
+          "phrase": "specifically",
+          "meaning": "cụ thể là",
+          "example": "Specifically, we reduced the p99 latency."
         },
         {
-          "phrase": "what's driving this concern",
-          "meaning": "điều gì khiến bạn lo ngại"
+          "phrase": "the rationale behind",
+          "meaning": "lý do đằng sau",
+          "example": "The rationale behind this choice was team experience."
         },
         {
-          "phrase": "de-escalate",
-          "meaning": "hạ nhiệt"
+          "phrase": "dig deeper",
+          "meaning": "đào sâu hơn",
+          "example": "Happy to dig deeper into any part of the design."
         },
         {
-          "phrase": "a win-win solution",
-          "meaning": "giải pháp đôi bên cùng lợi"
+          "phrase": "follow-up question",
+          "meaning": "câu hỏi nối tiếp",
+          "example": "Good follow-up question — let me explain the retry logic."
+        },
+        {
+          "phrase": "to be more precise",
+          "meaning": "chính xác hơn",
+          "example": "To be more precise, it was 37% faster."
+        },
+        {
+          "phrase": "the reasoning was",
+          "meaning": "lập luận là",
+          "example": "The reasoning was that most traffic is read-only."
+        },
+        {
+          "phrase": "if I were to redo it",
+          "meaning": "nếu làm lại",
+          "example": "If I were to redo it, I'd start with a simpler design."
         }
       ]
     },
     {
       "week": 36,
-      "phase": "Q3 - Deep Interview",
-      "title": "Handling interruptions & follow-ups",
-      "focus": "Phản xạ khi bị ngắt lời và câu hỏi nối tiếp",
+      "phase": "Q3 - Phỏng vấn chuyên sâu, Tài liệu phức tạp & Đề xuất giải pháp",
+      "title": "Đặt câu hỏi chiến lược",
+      "focus": "Ngữ điệu tự tin khi hỏi ngược",
+      "vocab_target": 20,
+      "test_type": "weekly",
+      "pass_score": null,
       "sources": [
-        "Nghe podcast phỏng vấn/talk show có tranh luận (Lex Fridman clips)",
-        "Đọc bài về active listening"
+        "Bài viết về nghệ thuật đặt câu hỏi cho khách hàng/nhà tuyển dụng Mỹ",
+        "Exponent (top câu hỏi cuối buổi phỏng vấn)"
       ],
       "tasks": [
-        "[Sáng] Listening (15–20'): Nghe podcast phỏng vấn/talk show có tranh luận (Lex Fridman clips) — nghe chép chính tả 3 phút + shadowing 0.85x",
-        "[Sáng] Reading (15'): Đọc bài về active listening — nhặt 4–5 collocations",
-        "[Sáng] Vocab (10'): học 5 cụm mục tiêu, đặt 2 câu/cụm về công việc thật của bạn",
-        "[Tối] Writing (20'): Viết 10 cách chuyển ý mượt khi bị ngắt",
-        "[Tối] Speaking (20'): Nhờ partner/AI ngắt lời giữa chừng 5 lần trong khi bạn trình bày"
+        "[Sáng] Đọc (10–15'): Bài viết về nghệ thuật đặt câu hỏi cho khách hàng/nhà tuyển dụng Mỹ",
+        "[Sáng] Từ vựng (10'): Học 20 cụm câu hỏi chiến lược",
+        "[Sáng] Nghe (15–20'): Exponent (top câu hỏi cuối buổi phỏng vấn)",
+        "[Tối] Viết (15'): Soạn bộ 10 câu hỏi chiến lược gửi trước buổi họp/phỏng vấn",
+        "[Tối] Nói (20–25'): Luyện đặt 3 câu hỏi ngược với ngữ điệu tự tin"
       ],
-      "sunday_test": "Trình bày 5 phút bị ngắt ≥ 3 lần vẫn quay lại mạch chính",
+      "sunday_test": "Viết: 10 câu hỏi sắc bén · Nói: hỏi ngược tự nhiên, chủ động",
       "vocabulary": [
         {
-          "phrase": "sure, to answer that quickly",
-          "meaning": "vâng, trả lời nhanh điều đó"
+          "phrase": "success metrics",
+          "meaning": "chỉ số thành công",
+          "example": "What are the success metrics for this role?"
         },
         {
-          "phrase": "let me finish this thought",
-          "meaning": "cho tôi nói nốt ý này"
+          "phrase": "pain points",
+          "meaning": "điểm đau, vấn đề nhức nhối",
+          "example": "What are the biggest pain points for your users?"
         },
         {
-          "phrase": "going back to your point",
-          "meaning": "quay lại ý của bạn"
+          "phrase": "roadmap",
+          "meaning": "lộ trình sản phẩm",
+          "example": "What's on the product roadmap for next year?"
         },
         {
-          "phrase": "good point, that ties into",
-          "meaning": "ý hay, điều đó liên quan tới"
+          "phrase": "expectations",
+          "meaning": "kỳ vọng",
+          "example": "What are your expectations for the first 90 days?"
         },
         {
-          "phrase": "does that answer your question",
-          "meaning": "như vậy đã trả lời câu hỏi của bạn chưa"
+          "phrase": "biggest challenge",
+          "meaning": "thách thức lớn nhất",
+          "example": "What's the biggest challenge the team is facing?"
+        },
+        {
+          "phrase": "how do you measure success",
+          "meaning": "thành công được đo thế nào",
+          "example": "How do you measure success in this role?"
+        },
+        {
+          "phrase": "what does a typical day look like",
+          "meaning": "một ngày điển hình như thế nào",
+          "example": "What does a typical day look like for this team?"
+        },
+        {
+          "phrase": "next steps in the process",
+          "meaning": "các bước tiếp theo",
+          "example": "What are the next steps in the process?"
         }
       ]
     },
     {
       "week": 37,
-      "phase": "Q3 - Deep Interview",
-      "title": "Questions to ask the interviewer",
-      "focus": "Câu hỏi ngược cho nhà tuyển dụng",
+      "phase": "Q3 - Phỏng vấn chuyên sâu, Tài liệu phức tạp & Đề xuất giải pháp",
+      "title": "Phản hồi & cải tiến (Mock 45')",
+      "focus": "Mock Interview 1-1",
+      "vocab_target": 20,
+      "test_type": "weekly",
+      "pass_score": null,
       "sources": [
-        "Nghe 'Career Tools' podcast (questions to ask)",
-        "Đọc 5 JD vị trí bạn nhắm tới, gạch chân yêu cầu"
+        "Hướng dẫn phỏng vấn ngang hàng trên Pramp.com",
+        "Xem lại video phỏng vấn mẫu trên Pramp"
       ],
       "tasks": [
-        "[Sáng] Listening (15–20'): Nghe 'Career Tools' podcast (questions to ask) — nghe chép chính tả 3 phút + shadowing 0.85x",
-        "[Sáng] Reading (15'): Đọc 5 JD vị trí bạn nhắm tới, gạch chân yêu cầu — nhặt 4–5 collocations",
-        "[Sáng] Vocab (10'): học 5 cụm mục tiêu, đặt 2 câu/cụm về công việc thật của bạn",
-        "[Tối] Writing (20'): Viết 10 câu hỏi ngược được cá nhân hoá theo JD",
-        "[Tối] Speaking (20'): Luyện nói câu hỏi với ngữ điệu tự nhiên, tò mò"
+        "[Sáng] Đọc (10–15'): Hướng dẫn phỏng vấn ngang hàng trên Pramp.com",
+        "[Sáng] Từ vựng (10'): Học 20 cụm phản hồi & cải tiến",
+        "[Sáng] Nghe (15–20'): Xem lại video phỏng vấn mẫu trên Pramp",
+        "[Tối] Viết (15'): Viết thank-you email sau phỏng vấn chuẩn Mỹ",
+        "[Tối] Nói (20–25'): Chạy Mock Interview 45 phút trên Pramp.com (hoặc với mentor)"
       ],
-      "sunday_test": "Bộ 10 câu hỏi; nói tự nhiên, phân loại được theo role/team/company",
+      "sunday_test": "Viết: thank-you email ấn tượng · Nói: hoàn thành 45 phút Mock 1-1",
       "vocabulary": [
         {
-          "phrase": "what does a typical day look like",
-          "meaning": "một ngày điển hình như thế nào"
+          "phrase": "peer feedback",
+          "meaning": "góp ý từ đồng nghiệp",
+          "example": "Peer feedback helped me improve my pacing."
         },
         {
-          "phrase": "how do you measure success in this role",
-          "meaning": "thành công ở vị trí này đo thế nào"
+          "phrase": "pacing",
+          "meaning": "nhịp độ nói",
+          "example": "My pacing was too fast in the first five minutes."
         },
         {
-          "phrase": "what are the biggest challenges",
-          "meaning": "thách thức lớn nhất là gì"
+          "phrase": "clarity",
+          "meaning": "sự rõ ràng",
+          "example": "I want to improve the clarity of my answers."
         },
         {
-          "phrase": "how is the team structured",
-          "meaning": "đội nhóm tổ chức ra sao"
+          "phrase": "engagement",
+          "meaning": "sự tương tác, cuốn hút",
+          "example": "Asking questions keeps engagement high."
         },
         {
-          "phrase": "what are the next steps in the process",
-          "meaning": "bước tiếp theo trong quy trình là gì"
+          "phrase": "iterate",
+          "meaning": "cải tiến lặp lại",
+          "example": "We iterate on the design every sprint."
+        },
+        {
+          "phrase": "room for improvement",
+          "meaning": "chỗ cần cải thiện",
+          "example": "There's still room for improvement in my system design answers."
+        },
+        {
+          "phrase": "actionable feedback",
+          "meaning": "góp ý có thể hành động ngay",
+          "example": "Thanks for the actionable feedback."
+        },
+        {
+          "phrase": "thank you for having me",
+          "meaning": "cảm ơn đã mời tôi",
+          "example": "Thank you for having me today."
         }
       ]
     },
     {
       "week": 38,
-      "phase": "Q3 - Deep Interview",
-      "title": "Mock interview #1 (45 minutes)",
-      "focus": "Phỏng vấn thử 45 phút: behavioral + technical",
+      "phase": "Q3 - Phỏng vấn chuyên sâu, Tài liệu phức tạp & Đề xuất giải pháp",
+      "title": "Tổng ôn quý 3: tinh chỉnh diễn đạt",
+      "focus": "Ôn 220 cụm quý 3",
+      "vocab_target": 15,
+      "test_type": "weekly",
+      "pass_score": null,
       "sources": [
-        "Xem 1 mock interview đầy đủ (Exponent / Pramp recordings)",
-        "Ôn lại 5 STAR stories và từ vựng tuần 27–37"
+        "Đọc lại toàn bộ Proposal, Executive Summary đã viết quý 3",
+        "Nghe lại file ghi âm buổi Mock tuần 37 để soi lỗi"
       ],
       "tasks": [
-        "[Sáng] Listening (15–20'): Xem 1 mock interview đầy đủ (Exponent / Pramp recordings) — nghe chép chính tả 3 phút + shadowing 0.85x",
-        "[Sáng] Reading (15'): Ôn lại 5 STAR stories và từ vựng tuần 27–37 — nhặt 4–5 collocations",
-        "[Sáng] Vocab (10'): học 5 cụm mục tiêu, đặt 2 câu/cụm về công việc thật của bạn",
-        "[Tối] Writing (20'): Viết self-feedback 200 từ sau buổi mock",
-        "[Tối] Speaking (20'): Mock interview 45 phút trên Pramp hoặc với bạn bè"
+        "[Sáng] Đọc (10–15'): Đọc lại toàn bộ Proposal, Executive Summary đã viết quý 3",
+        "[Sáng] Từ vựng (10'): Ôn 220 cụm quý 3 + 15 cụm tinh chỉnh",
+        "[Sáng] Nghe (15–20'): Nghe lại file ghi âm buổi Mock tuần 37 để soi lỗi",
+        "[Tối] Viết (15'): Viết lại các câu trả lời bị dài dòng trong buổi Mock tuần 37",
+        "[Tối] Nói (20–25'): Chạy Mock Interview lần 2, sửa triệt để 3 lỗi cũ"
       ],
-      "sunday_test": "Mock 45 phút; nhận feedback, xác định 3 điểm cần cải thiện",
+      "sunday_test": "Cải thiện rõ rệt tốc độ và độ gọn ý so với tuần 37",
       "vocabulary": [
         {
-          "phrase": "thank you for having me",
-          "meaning": "cảm ơn đã mời tôi"
+          "phrase": "refine",
+          "meaning": "trau chuốt",
+          "example": "I refined my answers after each mock interview."
         },
         {
-          "phrase": "to build on that",
-          "meaning": "tiếp nối điều đó"
+          "phrase": "concise",
+          "meaning": "súc tích",
+          "example": "Keep your answers concise — two minutes max."
         },
         {
-          "phrase": "that's something I'm actively working on",
-          "meaning": "đó là điều tôi đang chủ động cải thiện"
+          "phrase": "structured",
+          "meaning": "có cấu trúc",
+          "example": "A structured answer is easier to follow."
         },
         {
-          "phrase": "I'm excited about",
-          "meaning": "tôi hào hứng với"
+          "phrase": "tighten up",
+          "meaning": "làm gọn lại",
+          "example": "Let me tighten up this paragraph."
         },
         {
-          "phrase": "I'd love to hear your thoughts",
-          "meaning": "tôi rất muốn nghe ý kiến của bạn"
+          "phrase": "get to the point",
+          "meaning": "đi thẳng vào vấn đề",
+          "example": "Let me get to the point: we need more time."
+        },
+        {
+          "phrase": "rephrase",
+          "meaning": "diễn đạt lại",
+          "example": "Let me rephrase that more clearly."
+        },
+        {
+          "phrase": "articulate",
+          "meaning": "diễn đạt rõ ràng",
+          "example": "She can articulate complex ideas simply."
         }
       ]
     },
     {
       "week": 39,
-      "phase": "Q3 - Deep Interview",
-      "title": "Q3 Review: mock interview #2",
-      "focus": "Tổng ôn Q3; phỏng vấn thử lần 2 áp dụng feedback",
+      "phase": "Q3 - Phỏng vấn chuyên sâu, Tài liệu phức tạp & Đề xuất giải pháp",
+      "title": "CHỐT QUÝ 3: Full Mock Interview & Đề xuất giải pháp",
+      "focus": "Benchmark quý",
+      "vocab_target": 0,
+      "test_type": "quarter",
+      "pass_score": 3.5,
       "sources": [
-        "Nghe lại bản ghi mock #1, đánh dấu lỗi",
-        "Ôn toàn bộ từ vựng Q3 chưa mastered"
+        "Nghỉ nạp từ mới; ôn lại khung STAR và Executive Summary",
+        "Nghe lại bản ghi các buổi mock"
       ],
       "tasks": [
-        "[Sáng] Listening (15–20'): Nghe lại bản ghi mock #1, đánh dấu lỗi — nghe chép chính tả 3 phút + shadowing 0.85x",
-        "[Sáng] Reading (15'): Ôn toàn bộ từ vựng Q3 chưa mastered — nhặt 4–5 collocations",
-        "[Sáng] Vocab (10'): học 5 cụm mục tiêu, đặt 2 câu/cụm về công việc thật của bạn",
-        "[Tối] Writing (20'): Viết thank-you email sau phỏng vấn",
-        "[Tối] Speaking (20'): Mock interview 45 phút #2"
+        "[Sáng] Đọc (10–15'): Nghỉ nạp từ mới; ôn lại khung STAR và Executive Summary",
+        "[Sáng] Từ vựng (10'): Ôn các cụm chưa mastered",
+        "[Sáng] Nghe (15–20'): Nghe lại bản ghi các buổi mock",
+        "[Tối] Viết (15'): Thi quý 3: viết Proposal 250 từ",
+        "[Tối] Nói (20–25'): Thi quý 3: Full Mock Interview 45 phút"
       ],
-      "sunday_test": "Mock #2 cải thiện rõ ≥ 2/3 điểm yếu từ mock #1",
-      "vocabulary": [
-        {
-          "phrase": "I'd approach it by",
-          "meaning": "tôi sẽ tiếp cận bằng cách"
-        },
-        {
-          "phrase": "the key takeaway is",
-          "meaning": "điểm mấu chốt là"
-        },
-        {
-          "phrase": "I'm confident that",
-          "meaning": "tôi tự tin rằng"
-        },
-        {
-          "phrase": "to wrap up",
-          "meaning": "để kết lại"
-        },
-        {
-          "phrase": "looking forward to hearing from you",
-          "meaning": "mong nhận được phản hồi"
-        }
-      ]
+      "sunday_test": "BENCHMARK QUÝ 3: Quiz 50 từ ≥ 85% + Proposal sắc bén + Mock",
+      "vocabulary": []
     },
     {
       "week": 40,
-      "phase": "Q4 - Client & Negotiation",
-      "title": "Controlling scope creep",
-      "focus": "Kiểm soát mở rộng phạm vi",
+      "phase": "Q4 - Đàm phán khách hàng Mỹ, Điều phối họp & Thực chiến",
+      "title": "Kiểm soát phạm vi",
+      "focus": "Phản xạ 60 giây",
+      "vocab_target": 15,
+      "test_type": "weekly",
+      "pass_score": null,
       "sources": [
-        "Business English Pod: managing client expectations",
-        "Đọc bài về scope creep (PMI / Atlassian)"
+        "3 mẫu email từ chối khéo yêu cầu ngoài phạm vi (Change Request)",
+        "HBR IdeaCast (quản lý kỳ vọng khách hàng)"
       ],
       "tasks": [
-        "[Sáng] Listening (15–20'): Business English Pod: managing client expectations — nghe chép chính tả 3 phút + shadowing 0.85x",
-        "[Sáng] Reading (15'): Đọc bài về scope creep (PMI / Atlassian) — nhặt 4–5 collocations",
-        "[Sáng] Vocab (10'): học 5 cụm mục tiêu, đặt 2 câu/cụm về công việc thật của bạn",
-        "[Tối] Writing (20'): Viết email phản hồi yêu cầu ngoài phạm vi (150 từ)",
-        "[Tối] Speaking (20'): Roleplay khách xin thêm tính năng sát deadline"
+        "[Sáng] Đọc (10–15'): 3 mẫu email từ chối khéo yêu cầu ngoài phạm vi (Change Request)",
+        "[Sáng] Từ vựng (10'): Học 15 cụm kiểm soát phạm vi",
+        "[Sáng] Nghe (15–20'): HBR IdeaCast (quản lý kỳ vọng khách hàng)",
+        "[Tối] Viết (15'): Viết email phân tích tác động khi khách hàng thêm tính năng",
+        "[Tối] Nói (20–25'): Chỉ ra ảnh hưởng của yêu cầu mới trong 60 giây"
       ],
-      "sunday_test": "Email + roleplay: giữ quan hệ tốt, nêu rõ ảnh hưởng, đưa lựa chọn",
+      "sunday_test": "Viết: email phân tích tác động rõ ràng · Nói: phản xạ 60 giây chuẩn xác",
       "vocabulary": [
         {
-          "phrase": "that's outside the current scope",
-          "meaning": "điều đó nằm ngoài phạm vi hiện tại"
+          "phrase": "scope creep",
+          "meaning": "phình phạm vi",
+          "example": "We need to watch out for scope creep."
+        },
+        {
+          "phrase": "out of scope",
+          "meaning": "ngoài phạm vi",
+          "example": "That's out of scope for this release."
+        },
+        {
+          "phrase": "baseline",
+          "meaning": "mốc cơ sở",
+          "example": "Let's compare against the agreed baseline."
         },
         {
           "phrase": "change request",
-          "meaning": "yêu cầu thay đổi"
+          "meaning": "yêu cầu thay đổi",
+          "example": "Please submit it as a change request so we can estimate it."
         },
         {
-          "phrase": "we can add it to the backlog",
-          "meaning": "có thể thêm vào backlog"
+          "phrase": "impact assessment",
+          "meaning": "đánh giá tác động",
+          "example": "I'll send an impact assessment by tomorrow."
         },
         {
-          "phrase": "it would impact the timeline",
-          "meaning": "sẽ ảnh hưởng đến tiến độ"
+          "phrase": "add to the backlog",
+          "meaning": "thêm vào backlog",
+          "example": "Great idea — we'll add it to the backlog."
         },
         {
-          "phrase": "let's prioritize",
-          "meaning": "hãy ưu tiên"
+          "phrase": "affect the timeline",
+          "meaning": "ảnh hưởng tiến độ",
+          "example": "Adding this now would affect the timeline by a week."
+        },
+        {
+          "phrase": "lock down the scope",
+          "meaning": "chốt phạm vi",
+          "example": "Let's lock down the scope before we start."
         }
       ]
     },
     {
       "week": 41,
-      "phase": "Q4 - Client & Negotiation",
-      "title": "Polite pushback",
-      "focus": "Từ chối khéo léo, nói 'không' mà vẫn hợp tác",
+      "phase": "Q4 - Đàm phán khách hàng Mỹ, Điều phối họp & Thực chiến",
+      "title": "Từ chối khéo (Polite Pushback)",
+      "focus": "'Yes, and…'",
+      "vocab_target": 15,
+      "test_type": "weekly",
+      "pass_score": null,
       "sources": [
-        "Podcast 'Coaching for Leaders' (saying no)",
-        "Đọc 'How to say no at work' (HBR)"
+        "Bài viết về nghệ thuật nói 'Không' với khách hàng Mỹ",
+        "YouGlish ('Yes, and…', 'For Phase 2…')"
       ],
       "tasks": [
-        "[Sáng] Listening (15–20'): Podcast 'Coaching for Leaders' (saying no) — nghe chép chính tả 3 phút + shadowing 0.85x",
-        "[Sáng] Reading (15'): Đọc 'How to say no at work' (HBR) — nhặt 4–5 collocations",
-        "[Sáng] Vocab (10'): học 5 cụm mục tiêu, đặt 2 câu/cụm về công việc thật của bạn",
-        "[Tối] Writing (20'): Viết 5 cách từ chối cho 5 tình huống",
-        "[Tối] Speaking (20'): Bài 4/3/2 với chủ đề từ chối một deadline phi thực tế"
+        "[Sáng] Đọc (10–15'): Bài viết về nghệ thuật nói 'Không' với khách hàng Mỹ",
+        "[Sáng] Từ vựng (10'): Học 15 cụm từ chối khéo",
+        "[Sáng] Nghe (15–20'): YouGlish ('Yes, and…', 'For Phase 2…')",
+        "[Tối] Viết (15'): Viết 3 mẫu phản hồi Slack/Email từ chối khéo yêu cầu gấp",
+        "[Tối] Nói (20–25'): Luyện 5 kịch bản pushback với AI Voice"
       ],
-      "sunday_test": "5 tình huống từ chối: lịch sự, có lý do, có phương án thay thế",
+      "sunday_test": "Viết & Nói: từ chối khéo nhưng vẫn giữ thiện chí hợp tác",
       "vocabulary": [
         {
+          "phrase": "push back",
+          "meaning": "phản biện, từ chối khéo",
+          "example": "I'd push back on that a little — skipping tests is risky."
+        },
+        {
+          "phrase": "deprioritize",
+          "meaning": "hạ mức ưu tiên",
+          "example": "We can deprioritize the reports to meet the deadline."
+        },
+        {
+          "phrase": "Phase 2",
+          "meaning": "giai đoạn 2",
+          "example": "Let's move that feature to Phase 2."
+        },
+        {
+          "phrase": "alternative",
+          "meaning": "phương án thay thế",
+          "example": "Let me suggest an alternative: a manual export for now."
+        },
+        {
           "phrase": "I'm afraid we can't",
-          "meaning": "e rằng chúng tôi không thể"
+          "meaning": "e rằng chúng tôi không thể",
+          "example": "I'm afraid we can't deliver all ten features by Friday."
         },
         {
-          "phrase": "what we can do instead is",
-          "meaning": "điều chúng tôi có thể làm thay là"
-        },
-        {
-          "phrase": "I'd push back on that a little",
-          "meaning": "tôi xin phản biện một chút"
+          "phrase": "what we can do instead",
+          "meaning": "điều chúng tôi có thể làm thay",
+          "example": "What we can do instead is ship the top three this week."
         },
         {
           "phrase": "I hear you, however",
-          "meaning": "tôi hiểu, tuy nhiên"
+          "meaning": "tôi hiểu, tuy nhiên",
+          "example": "I hear you, however our team is at full capacity."
         },
         {
-          "phrase": "let me suggest an alternative",
-          "meaning": "để tôi đề xuất phương án khác"
+          "phrase": "yes, and",
+          "meaning": "đồng ý, và thêm là",
+          "example": "Yes, and we can add the export in the next sprint."
         }
       ]
     },
     {
       "week": 42,
-      "phase": "Q4 - Client & Negotiation",
-      "title": "Negotiating a phased rollout",
-      "focus": "Đàm phán triển khai theo giai đoạn (MVP → phase 2)",
+      "phase": "Q4 - Đàm phán khách hàng Mỹ, Điều phối họp & Thực chiến",
+      "title": "Thương lượng lịch trình",
+      "focus": "Đàm phán theo giai đoạn",
+      "vocab_target": 15,
+      "test_type": "weekly",
+      "pass_score": null,
       "sources": [
-        "Nghe 'Never Split the Difference' (Chris Voss) talk/tóm tắt",
-        "Đọc bài về phased rollout / feature flags (LaunchDarkly blog)"
+        "Case study đàm phán lại hợp đồng/lịch trình dự án",
+        "Lenny's Podcast (đàm phán với stakeholders)"
       ],
       "tasks": [
-        "[Sáng] Listening (15–20'): Nghe 'Never Split the Difference' (Chris Voss) talk/tóm tắt — nghe chép chính tả 3 phút + shadowing 0.85x",
-        "[Sáng] Reading (15'): Đọc bài về phased rollout / feature flags (LaunchDarkly blog) — nhặt 4–5 collocations",
-        "[Sáng] Vocab (10'): học 5 cụm mục tiêu, đặt 2 câu/cụm về công việc thật của bạn",
-        "[Tối] Writing (20'): Viết đề xuất phased rollout 250 từ",
-        "[Tối] Speaking (20'): Roleplay đàm phán 10 phút với khách muốn mọi thứ trong 1 lần"
+        "[Sáng] Đọc (10–15'): Case study đàm phán lại hợp đồng/lịch trình dự án",
+        "[Sáng] Từ vựng (10'): Học 15 cụm thương lượng lịch trình",
+        "[Sáng] Nghe (15–20'): Lenny's Podcast (đàm phán với stakeholders)",
+        "[Tối] Viết (15'): Viết đề xuất chia giai đoạn bàn giao (Phased Delivery Plan)",
+        "[Tối] Nói (20–25'): Họp thương lượng lùi deadline 1 tuần với khách hàng Mỹ (AI)"
       ],
-      "sunday_test": "Đàm phán 10 phút đạt thỏa thuận 2+ giai đoạn, giữ được chất lượng",
+      "sunday_test": "Thuyết phục AI Voice đồng ý phương án chia giai đoạn trong 3 phút",
       "vocabulary": [
         {
-          "phrase": "phase one would cover",
-          "meaning": "giai đoạn 1 sẽ bao gồm"
+          "phrase": "realistic timeline",
+          "meaning": "lộ trình thực tế",
+          "example": "Let's agree on a realistic timeline."
         },
         {
-          "phrase": "MVP",
-          "meaning": "sản phẩm khả dụng tối thiểu"
+          "phrase": "resource allocation",
+          "meaning": "phân bổ nguồn lực",
+          "example": "Resource allocation is the real constraint here."
         },
         {
-          "phrase": "we can iterate based on feedback",
-          "meaning": "chúng ta có thể cải tiến dựa trên phản hồi"
+          "phrase": "compromise",
+          "meaning": "thỏa hiệp",
+          "example": "As a compromise, we can deliver the core features first."
         },
         {
-          "phrase": "de-risk the launch",
-          "meaning": "giảm rủi ro khi ra mắt"
+          "phrase": "phased rollout",
+          "meaning": "triển khai theo giai đoạn",
+          "example": "A phased rollout reduces risk for everyone."
         },
         {
           "phrase": "meet halfway",
-          "meaning": "nhượng bộ đôi bên"
+          "meaning": "nhượng bộ đôi bên",
+          "example": "Can we meet halfway — core features in May, the rest in June?"
+        },
+        {
+          "phrase": "MVP",
+          "meaning": "sản phẩm khả dụng tối thiểu",
+          "example": "Let's launch an MVP to a small group first."
+        },
+        {
+          "phrase": "de-risk",
+          "meaning": "giảm rủi ro",
+          "example": "Feature flags help us de-risk the launch."
+        },
+        {
+          "phrase": "iterate based on feedback",
+          "meaning": "cải tiến dựa trên phản hồi",
+          "example": "We'll iterate based on feedback from the pilot."
         }
       ]
     },
     {
       "week": 43,
-      "phase": "Q4 - Client & Negotiation",
-      "title": "Rapport & small talk with US clients",
-      "focus": "Xây dựng quan hệ, small talk văn hóa Mỹ",
+      "phase": "Q4 - Đàm phán khách hàng Mỹ, Điều phối họp & Thực chiến",
+      "title": "Tổng kết tháng 10: đồng thuận",
+      "focus": "Ôn tập",
+      "vocab_target": 15,
+      "test_type": "monthly",
+      "pass_score": 3.6,
       "sources": [
-        "All Ears English: American culture episodes",
-        "Đọc tin thể thao/lễ hội Mỹ (NFL, Thanksgiving...) 10 phút/ngày"
+        "Ôn 60 cụm tháng 10",
+        "Shadowing đoạn hội thoại đàm phán căng thẳng"
       ],
       "tasks": [
-        "[Sáng] Listening (15–20'): All Ears English: American culture episodes — nghe chép chính tả 3 phút + shadowing 0.85x",
-        "[Sáng] Reading (15'): Đọc tin thể thao/lễ hội Mỹ (NFL, Thanksgiving...) 10 phút/ngày — nhặt 4–5 collocations",
-        "[Sáng] Vocab (10'): học 5 cụm mục tiêu, đặt 2 câu/cụm về công việc thật của bạn",
-        "[Tối] Writing (20'): Viết 10 câu mở đầu/kết thúc thân thiện cho email",
-        "[Tối] Speaking (20'): Small talk 5 phút về chủ đề văn hoá Mỹ (AI voice/bạn bè)"
+        "[Sáng] Đọc (10–15'): Ôn 60 cụm tháng 10",
+        "[Sáng] Từ vựng (10'): Ôn 45 cụm tháng 10 + 15 cụm đồng thuận",
+        "[Sáng] Nghe (15–20'): Shadowing đoạn hội thoại đàm phán căng thẳng",
+        "[Tối] Viết (15'): Viết email xác nhận thỏa thuận sau đàm phán (Agreement Recap)",
+        "[Tối] Nói (20–25'): Hội thoại 15 phút với AI đóng vai khách hàng khó tính"
       ],
-      "sunday_test": "Small talk 5 phút tự nhiên, hỏi lại ≥ 3 câu follow-up",
+      "sunday_test": "TEST THÁNG 10: Quiz 30 từ + Email chốt thỏa thuận + Đàm phán 15 phút",
       "vocabulary": [
         {
-          "phrase": "How was your weekend?",
-          "meaning": "Cuối tuần của bạn thế nào?"
+          "phrase": "win-win",
+          "meaning": "đôi bên cùng có lợi",
+          "example": "We found a win-win solution."
         },
         {
-          "phrase": "I hear you're based in",
-          "meaning": "nghe nói bạn ở"
+          "phrase": "commitment",
+          "meaning": "cam kết",
+          "example": "We need a clear commitment on the launch date."
         },
         {
-          "phrase": "that must be exciting",
-          "meaning": "chắc là thú vị lắm"
+          "phrase": "transparency",
+          "meaning": "sự minh bạch",
+          "example": "Transparency builds trust with clients."
         },
         {
-          "phrase": "catch up",
-          "meaning": "trò chuyện cập nhật"
+          "phrase": "mutually beneficial",
+          "meaning": "cùng có lợi",
+          "example": "This arrangement is mutually beneficial."
         },
         {
-          "phrase": "speaking of which",
-          "meaning": "nhân tiện nói về điều đó"
+          "phrase": "reach an agreement",
+          "meaning": "đạt được thỏa thuận",
+          "example": "We reached an agreement after two calls."
+        },
+        {
+          "phrase": "put it in writing",
+          "meaning": "ghi lại bằng văn bản",
+          "example": "Let's put it in writing to avoid confusion."
+        },
+        {
+          "phrase": "as agreed",
+          "meaning": "như đã thỏa thuận",
+          "example": "As agreed, phase one ends on June 30."
+        },
+        {
+          "phrase": "finalize",
+          "meaning": "hoàn tất, chốt",
+          "example": "Let's finalize the contract by Friday."
         }
       ]
     },
     {
       "week": 44,
-      "phase": "Q4 - Client & Negotiation",
-      "title": "Facilitating meetings",
-      "focus": "Điều phối cuộc họp",
+      "phase": "Q4 - Đàm phán khách hàng Mỹ, Điều phối họp & Thực chiến",
+      "title": "Small talk & mở đầu cuộc họp",
+      "focus": "Thân thiện chuẩn Mỹ",
+      "vocab_target": 15,
+      "test_type": "weekly",
+      "pass_score": null,
       "sources": [
-        "Xem 2 video về meeting facilitation",
-        "Đọc bài 'How to run an effective meeting' (HBR)"
+        "Danh sách chủ đề Small Talk nên và không nên nói tại Mỹ",
+        "2 phút đầu của 5 tập Lenny's Podcast"
       ],
       "tasks": [
-        "[Sáng] Listening (15–20'): Xem 2 video về meeting facilitation — nghe chép chính tả 3 phút + shadowing 0.85x",
-        "[Sáng] Reading (15'): Đọc bài 'How to run an effective meeting' (HBR) — nhặt 4–5 collocations",
-        "[Sáng] Vocab (10'): học 5 cụm mục tiêu, đặt 2 câu/cụm về công việc thật của bạn",
-        "[Tối] Writing (20'): Viết agenda cho cuộc họp 30 phút",
-        "[Tối] Speaking (20'): Điều phối 1 cuộc họp thật/giả lập 15 phút"
+        "[Sáng] Đọc (10–15'): Danh sách chủ đề Small Talk nên và không nên nói tại Mỹ",
+        "[Sáng] Từ vựng (10'): Học 15 cụm giao tiếp mở đầu",
+        "[Sáng] Nghe (15–20'): 2 phút đầu của 5 tập Lenny's Podcast",
+        "[Tối] Viết (15'): Viết 5 đoạn chat mở đầu thân thiện trên Slack trước giờ họp",
+        "[Tối] Nói (20–25'): Luyện 5 chủ đề small talk tự nhiên trong 90 giây"
       ],
-      "sunday_test": "Chủ trì họp 15 phút: mở đầu, giữ agenda, mời phát biểu, chốt",
+      "sunday_test": "Mở đầu cuộc họp giả lập 2 phút tự nhiên, thân thiện chuẩn Mỹ",
       "vocabulary": [
         {
-          "phrase": "the purpose of today's meeting is",
-          "meaning": "mục đích cuộc họp hôm nay là"
+          "phrase": "how's your week going",
+          "meaning": "tuần của bạn thế nào",
+          "example": "Hi Sarah, how's your week going?"
         },
         {
-          "phrase": "let's stick to the agenda",
-          "meaning": "hãy bám sát chương trình"
+          "phrase": "catch up",
+          "meaning": "trò chuyện cập nhật",
+          "example": "It's been a while — let's catch up before we start."
         },
         {
-          "phrase": "I'd like to hear from",
-          "meaning": "tôi muốn nghe ý kiến từ"
+          "phrase": "any plans for the weekend",
+          "meaning": "cuối tuần có kế hoạch gì không",
+          "example": "Any plans for the weekend?"
         },
         {
-          "phrase": "let's take this offline",
-          "meaning": "hãy trao đổi riêng việc này sau"
+          "phrase": "how was your weekend",
+          "meaning": "cuối tuần của bạn thế nào",
+          "example": "How was your weekend? Did you do anything fun?"
         },
         {
-          "phrase": "we're running short on time",
-          "meaning": "chúng ta sắp hết giờ"
+          "phrase": "I can't complain",
+          "meaning": "cũng ổn cả",
+          "example": "I can't complain — busy but good."
+        },
+        {
+          "phrase": "speaking of which",
+          "meaning": "nhân tiện nói về điều đó",
+          "example": "Speaking of which, how did the launch go?"
+        },
+        {
+          "phrase": "that sounds great",
+          "meaning": "nghe tuyệt đấy",
+          "example": "A trip to the mountains? That sounds great."
+        },
+        {
+          "phrase": "before we dive in",
+          "meaning": "trước khi vào việc chính",
+          "example": "Before we dive in, how's everyone doing?"
         }
       ]
     },
     {
       "week": 45,
-      "phase": "Q4 - Client & Negotiation",
-      "title": "Closing with action items & follow-up",
-      "focus": "Chốt action items và viết follow-up email",
+      "phase": "Q4 - Đàm phán khách hàng Mỹ, Điều phối họp & Thực chiến",
+      "title": "Điều phối cuộc họp",
+      "focus": "Ngắt lời lịch sự & chốt việc",
+      "vocab_target": 15,
+      "test_type": "weekly",
+      "pass_score": null,
       "sources": [
-        "Business English Pod: closing a meeting",
-        "Đọc 3 mẫu meeting minutes"
+        "3 mẫu Agenda & Meeting Minutes chuẩn công ty Mỹ",
+        "HBR IdeaCast (cách điều hành họp 30 phút)"
       ],
       "tasks": [
-        "[Sáng] Listening (15–20'): Business English Pod: closing a meeting — nghe chép chính tả 3 phút + shadowing 0.85x",
-        "[Sáng] Reading (15'): Đọc 3 mẫu meeting minutes — nhặt 4–5 collocations",
-        "[Sáng] Vocab (10'): học 5 cụm mục tiêu, đặt 2 câu/cụm về công việc thật của bạn",
-        "[Tối] Writing (20'): Viết follow-up email có action items (owner + deadline)",
-        "[Tối] Speaking (20'): Tổng kết cuộc họp 60 giây bằng lời"
+        "[Sáng] Đọc (10–15'): 3 mẫu Agenda & Meeting Minutes chuẩn công ty Mỹ",
+        "[Sáng] Từ vựng (10'): Học 15 cụm điều phối cuộc họp",
+        "[Sáng] Nghe (15–20'): HBR IdeaCast (cách điều hành họp 30 phút)",
+        "[Tối] Viết (15'): Soạn agenda cho cuộc họp 30 phút + mẫu tổng kết action items",
+        "[Tối] Nói (20–25'): Tập dẫn dắt họp, ngắt lời lịch sự và chốt việc"
       ],
-      "sunday_test": "Follow-up email chuẩn: tóm tắt, quyết định, action items có owner & deadline",
+      "sunday_test": "Viết: agenda & minutes sắc gọn · Nói: tóm tắt họp trong 90 giây",
       "vocabulary": [
         {
-          "phrase": "to summarize the action items",
-          "meaning": "tổng kết các đầu việc"
+          "phrase": "kick things off",
+          "meaning": "bắt đầu",
+          "example": "Let's kick things off with a quick update."
+        },
+        {
+          "phrase": "stay on track",
+          "meaning": "bám đúng hướng",
+          "example": "Let's stay on track — we have 20 minutes left."
+        },
+        {
+          "phrase": "circle back",
+          "meaning": "quay lại bàn sau",
+          "example": "Let's circle back on this after the demo."
+        },
+        {
+          "phrase": "let's take this offline",
+          "meaning": "trao đổi riêng sau",
+          "example": "This is getting detailed — let's take this offline."
+        },
+        {
+          "phrase": "I'd like to hear from",
+          "meaning": "tôi muốn nghe ý kiến từ",
+          "example": "I'd like to hear from the QA team on this."
+        },
+        {
+          "phrase": "we're running short on time",
+          "meaning": "chúng ta sắp hết giờ",
+          "example": "We're running short on time, so let's move to the last item."
+        },
+        {
+          "phrase": "the purpose of today's meeting",
+          "meaning": "mục đích cuộc họp hôm nay",
+          "example": "The purpose of today's meeting is to agree on the release plan."
         },
         {
           "phrase": "who's going to own this",
-          "meaning": "ai sẽ phụ trách việc này"
-        },
-        {
-          "phrase": "by end of day Friday",
-          "meaning": "trước cuối ngày thứ Sáu"
-        },
-        {
-          "phrase": "I'll circulate the notes",
-          "meaning": "tôi sẽ gửi biên bản"
-        },
-        {
-          "phrase": "please let me know if I missed anything",
-          "meaning": "báo tôi nếu tôi bỏ sót gì"
+          "meaning": "ai sẽ phụ trách việc này",
+          "example": "Who's going to own the data migration?"
         }
       ]
     },
     {
       "week": 46,
-      "phase": "Q4 - Client & Negotiation",
-      "title": "BLUF executive summary",
-      "focus": "Viết báo cáo tóm tắt BLUF cho lãnh đạo",
+      "phase": "Q4 - Đàm phán khách hàng Mỹ, Điều phối họp & Thực chiến",
+      "title": "Súc tích kiểu lãnh đạo (BLUF)",
+      "focus": "Quy tắc 30 giây",
+      "vocab_target": 15,
+      "test_type": "weekly",
+      "pass_score": null,
       "sources": [
-        "Nghe 1 bản tin tài chính ngắn (Bloomberg/CNBC) 10 phút",
-        "Đọc bài 'BLUF: The military standard' (HBR)"
+        "Executive Briefings trên HBR",
+        "Bài phát biểu ngắn của Tech Execs Mỹ"
       ],
       "tasks": [
-        "[Sáng] Listening (15–20'): Nghe 1 bản tin tài chính ngắn (Bloomberg/CNBC) 10 phút — nghe chép chính tả 3 phút + shadowing 0.85x",
-        "[Sáng] Reading (15'): Đọc bài 'BLUF: The military standard' (HBR) — nhặt 4–5 collocations",
-        "[Sáng] Vocab (10'): học 5 cụm mục tiêu, đặt 2 câu/cụm về công việc thật của bạn",
-        "[Tối] Writing (20'): Viết 3 executive summary ≤ 150 từ theo BLUF",
-        "[Tối] Speaking (20'): Nói BLUF 30 giây cho 3 chủ đề"
+        "[Sáng] Đọc (10–15'): Executive Briefings trên HBR",
+        "[Sáng] Từ vựng (10'): Học 15 cụm súc tích lãnh đạo",
+        "[Sáng] Nghe (15–20'): Bài phát biểu ngắn của Tech Execs Mỹ",
+        "[Tối] Viết (15'): Rút gọn 1 báo cáo 300 từ xuống còn đúng 80 từ (BLUF)",
+        "[Tối] Nói (20–25'): Trả lời ý chính 5 câu hỏi trong 30 giây đầu"
       ],
-      "sunday_test": "3 summary: câu đầu là kết luận/đề nghị, ≤ 150 từ",
+      "sunday_test": "Viết: rút gọn còn 80 từ giữ nguyên ý · Nói: 5 câu, 30 giây/câu",
       "vocabulary": [
         {
+          "phrase": "executive summary",
+          "meaning": "bản tóm tắt điều hành",
+          "example": "Please read the executive summary first."
+        },
+        {
           "phrase": "bottom line up front",
-          "meaning": "kết luận lên đầu"
-        },
-        {
-          "phrase": "key takeaways",
-          "meaning": "điểm chính"
-        },
-        {
-          "phrase": "the ask is",
-          "meaning": "đề nghị là"
+          "meaning": "kết luận lên đầu",
+          "example": "Bottom line up front: we need two more weeks."
         },
         {
           "phrase": "for your awareness",
-          "meaning": "để anh/chị nắm"
+          "meaning": "để anh/chị nắm",
+          "example": "For your awareness, the vendor will be down on Saturday."
+        },
+        {
+          "phrase": "the ask is",
+          "meaning": "đề nghị là",
+          "example": "The ask is approval for a $2,000 monthly budget."
         },
         {
           "phrase": "no action needed",
-          "meaning": "không cần hành động"
+          "meaning": "không cần hành động",
+          "example": "This is just an update — no action needed."
+        },
+        {
+          "phrase": "TL;DR",
+          "meaning": "tóm tắt nhanh",
+          "example": "TL;DR: the migration is done and costs dropped 20%."
+        },
+        {
+          "phrase": "at a glance",
+          "meaning": "nhìn qua",
+          "example": "Here are the results at a glance."
         }
       ]
     },
     {
       "week": 47,
-      "phase": "Q4 - Client & Negotiation",
-      "title": "CV bullets & LinkedIn",
-      "focus": "Hoàn thiện CV tiếng Anh, LinkedIn",
+      "phase": "Q4 - Đàm phán khách hàng Mỹ, Điều phối họp & Thực chiến",
+      "title": "Tổng kết tháng 11: theo dõi sau họp",
+      "focus": "Ôn tập",
+      "vocab_target": 15,
+      "test_type": "monthly",
+      "pass_score": 3.8,
       "sources": [
-        "Nghe 'The Recruiting Brainfood' / recruiter tips trên YouTube",
-        "Đọc 5 CV kỹ sư mẫu từ nguồn tin cậy, phân tích bullet"
+        "Ôn 60 cụm tháng 11",
+        "Nghe lại các đoạn điều phối họp mẫu"
       ],
       "tasks": [
-        "[Sáng] Listening (15–20'): Nghe 'The Recruiting Brainfood' / recruiter tips trên YouTube — nghe chép chính tả 3 phút + shadowing 0.85x",
-        "[Sáng] Reading (15'): Đọc 5 CV kỹ sư mẫu từ nguồn tin cậy, phân tích bullet — nhặt 4–5 collocations",
-        "[Sáng] Vocab (10'): học 5 cụm mục tiêu, đặt 2 câu/cụm về công việc thật của bạn",
-        "[Tối] Writing (20'): Viết lại toàn bộ CV: mỗi bullet = action verb + task + kết quả số",
-        "[Tối] Speaking (20'): Nói 2 phút walk-through CV"
+        "[Sáng] Đọc (10–15'): Ôn 60 cụm tháng 11",
+        "[Sáng] Từ vựng (10'): Ôn 45 cụm tháng 11 + 15 cụm theo dõi sau họp",
+        "[Sáng] Nghe (15–20'): Nghe lại các đoạn điều phối họp mẫu",
+        "[Tối] Viết (15'): Viết trọn bộ: Agenda trước họp → Email Recap sau họp",
+        "[Tối] Nói (20–25'): Chủ trì cuộc họp giả lập 15 phút với AI Voice"
       ],
-      "sunday_test": "CV ≤ 2 trang, mọi bullet có động từ mạnh, ≥ 60% có số liệu",
+      "sunday_test": "TEST THÁNG 11: Quiz 30 từ + Bộ tài liệu họp + Chủ trì họp 15 phút",
       "vocabulary": [
         {
-          "phrase": "spearheaded",
-          "meaning": "dẫn đầu"
+          "phrase": "reach consensus",
+          "meaning": "đạt đồng thuận",
+          "example": "We reached consensus on the release date."
         },
         {
-          "phrase": "streamlined",
-          "meaning": "tinh gọn"
+          "phrase": "follow-up email",
+          "meaning": "email theo dõi sau họp",
+          "example": "I'll send a follow-up email this afternoon."
         },
         {
-          "phrase": "collaborated with",
-          "meaning": "phối hợp với"
+          "phrase": "next steps",
+          "meaning": "các bước tiếp theo",
+          "example": "Next steps are UAT and the production release."
         },
         {
-          "phrase": "delivered",
-          "meaning": "bàn giao"
+          "phrase": "action owner",
+          "meaning": "người phụ trách đầu việc",
+          "example": "Each item has a clear action owner."
         },
         {
-          "phrase": "optimized",
-          "meaning": "tối ưu"
+          "phrase": "by end of day",
+          "meaning": "trước cuối ngày",
+          "example": "Please send the feedback by end of day Friday."
+        },
+        {
+          "phrase": "circulate the notes",
+          "meaning": "gửi biên bản cho mọi người",
+          "example": "I'll circulate the notes after the call."
+        },
+        {
+          "phrase": "let me know if I missed anything",
+          "meaning": "báo tôi nếu tôi bỏ sót gì",
+          "example": "Please let me know if I missed anything."
+        },
+        {
+          "phrase": "touch base",
+          "meaning": "liên lạc lại ngắn gọn",
+          "example": "Let's touch base again next Tuesday."
         }
       ]
     },
     {
       "week": 48,
-      "phase": "Q4 - Client & Negotiation",
-      "title": "60-second elevator pitch",
-      "focus": "Elevator pitch 60 giây",
+      "phase": "Q4 - Đàm phán khách hàng Mỹ, Điều phối họp & Thực chiến",
+      "title": "Thương hiệu cá nhân: CV, LinkedIn, Elevator Pitch",
+      "focus": "Pitch 60 giây",
+      "vocab_target": 15,
+      "test_type": "weekly",
+      "pass_score": null,
       "sources": [
-        "TED: 'The power of introverts' / pitch examples",
-        "Đọc hướng dẫn elevator pitch (Indeed / HBR)"
+        "Hướng dẫn tối ưu CV & LinkedIn cho thị trường Mỹ",
+        "Elevator Pitch mẫu của các chuyên gia Mỹ"
       ],
       "tasks": [
-        "[Sáng] Listening (15–20'): TED: 'The power of introverts' / pitch examples — nghe chép chính tả 3 phút + shadowing 0.85x",
-        "[Sáng] Reading (15'): Đọc hướng dẫn elevator pitch (Indeed / HBR) — nhặt 4–5 collocations",
-        "[Sáng] Vocab (10'): học 5 cụm mục tiêu, đặt 2 câu/cụm về công việc thật của bạn",
-        "[Tối] Writing (20'): Viết 3 phiên bản pitch: 30s, 60s, 2 phút",
-        "[Tối] Speaking (20'): Ghi hình pitch 60s mỗi ngày, chọn bản tốt nhất"
+        "[Sáng] Đọc (10–15'): Hướng dẫn tối ưu CV & LinkedIn cho thị trường Mỹ",
+        "[Sáng] Từ vựng (10'): Học 15 cụm thương hiệu cá nhân",
+        "[Sáng] Nghe (15–20'): Elevator Pitch mẫu của các chuyên gia Mỹ",
+        "[Tối] Viết (15'): Hoàn thiện 100% CV tiếng Anh 1–2 trang & profile LinkedIn",
+        "[Tối] Nói (20–25'): Luyện Elevator Pitch 60 giây giới thiệu giá trị bản thân"
       ],
-      "sunday_test": "Pitch 60s trôi chảy, ánh mắt vào camera, kết thúc bằng 1 câu hỏi/CTA",
+      "sunday_test": "Viết: CV & LinkedIn hoàn chỉnh · Nói: Elevator Pitch 60 giây ấn tượng",
       "vocabulary": [
         {
-          "phrase": "I help companies",
-          "meaning": "tôi giúp các công ty"
+          "phrase": "value proposition",
+          "meaning": "giá trị cốt lõi mang lại",
+          "example": "My value proposition is technical depth plus client communication."
         },
         {
-          "phrase": "most recently",
-          "meaning": "gần đây nhất"
+          "phrase": "proven track record",
+          "meaning": "thành tích đã được chứng minh",
+          "example": "I have a proven track record of delivering on time."
         },
         {
           "phrase": "what I bring to the table",
-          "meaning": "giá trị tôi mang lại"
+          "meaning": "giá trị tôi mang lại",
+          "example": "What I bring to the table is strong backend skills."
         },
         {
-          "phrase": "I'm particularly interested in",
-          "meaning": "tôi đặc biệt quan tâm đến"
+          "phrase": "I help companies",
+          "meaning": "tôi giúp các công ty",
+          "example": "I help companies build reliable systems that scale."
         },
         {
-          "phrase": "I'd love to explore",
-          "meaning": "tôi muốn tìm hiểu thêm"
+          "phrase": "results-driven",
+          "meaning": "định hướng kết quả",
+          "example": "I'm a results-driven engineer."
+        },
+        {
+          "phrase": "sets me apart",
+          "meaning": "khiến tôi khác biệt",
+          "example": "What sets me apart is that I enjoy working directly with clients."
+        },
+        {
+          "phrase": "most recently",
+          "meaning": "gần đây nhất",
+          "example": "Most recently, I led the redesign of a payment platform."
+        },
+        {
+          "phrase": "elevator pitch",
+          "meaning": "lời giới thiệu ngắn 60 giây",
+          "example": "I practiced my elevator pitch every morning."
         }
       ]
     },
     {
       "week": 49,
-      "phase": "Q4 - Client & Negotiation",
-      "title": "Offer negotiation",
-      "focus": "Đàm phán lương và offer",
+      "phase": "Q4 - Đàm phán khách hàng Mỹ, Điều phối họp & Thực chiến",
+      "title": "Thương lượng Offer",
+      "focus": "Tự tin trao đổi quyền lợi",
+      "vocab_target": 15,
+      "test_type": "weekly",
+      "pass_score": null,
       "sources": [
-        "Nghe 'Fearless Salary Negotiation' (Josh Doody) talks",
-        "Đọc dữ liệu lương levels.fyi / Glassdoor"
+        "Bài hướng dẫn đàm phán lương/vai trò tại Mỹ",
+        "Podcast về Offer Negotiation"
       ],
       "tasks": [
-        "[Sáng] Listening (15–20'): Nghe 'Fearless Salary Negotiation' (Josh Doody) talks — nghe chép chính tả 3 phút + shadowing 0.85x",
-        "[Sáng] Reading (15'): Đọc dữ liệu lương levels.fyi / Glassdoor — nhặt 4–5 collocations",
-        "[Sáng] Vocab (10'): học 5 cụm mục tiêu, đặt 2 câu/cụm về công việc thật của bạn",
-        "[Tối] Writing (20'): Viết email counter-offer 150 từ",
-        "[Tối] Speaking (20'): Roleplay đàm phán offer 10 phút"
+        "[Sáng] Đọc (10–15'): Bài hướng dẫn đàm phán lương/vai trò tại Mỹ",
+        "[Sáng] Từ vựng (10'): Học 15 cụm thương lượng offer",
+        "[Sáng] Nghe (15–20'): Podcast về Offer Negotiation",
+        "[Tối] Viết (15'): Viết email thương lượng offer / hỏi rõ kỳ vọng 90 ngày đầu",
+        "[Tối] Nói (20–25'): Đóng vai gọi điện chốt offer với HR Mỹ"
       ],
-      "sunday_test": "Roleplay: nêu con số tự tin, giữ thiện chí, hỏi về các khoản ngoài lương",
+      "sunday_test": "Viết: email thương lượng khéo léo · Nói: tự tin trao đổi quyền lợi",
       "vocabulary": [
         {
+          "phrase": "compensation package",
+          "meaning": "gói đãi ngộ",
+          "example": "Could you share details of the compensation package?"
+        },
+        {
+          "phrase": "total rewards",
+          "meaning": "tổng đãi ngộ",
+          "example": "I'm looking at the total rewards, not just the base salary."
+        },
+        {
+          "phrase": "career trajectory",
+          "meaning": "lộ trình sự nghiệp",
+          "example": "This role fits my career trajectory."
+        },
+        {
+          "phrase": "salary expectations",
+          "meaning": "mức lương kỳ vọng",
+          "example": "My salary expectations are in the range of $X to $Y."
+        },
+        {
           "phrase": "based on my research",
-          "meaning": "dựa trên tìm hiểu của tôi"
-        },
-        {
-          "phrase": "I'm looking for a range of",
-          "meaning": "tôi mong muốn khoảng"
-        },
-        {
-          "phrase": "total compensation",
-          "meaning": "tổng thu nhập"
+          "meaning": "dựa trên tìm hiểu của tôi",
+          "example": "Based on my research, the market range is $X to $Y."
         },
         {
           "phrase": "is there any flexibility",
-          "meaning": "có linh hoạt được không"
+          "meaning": "có linh hoạt được không",
+          "example": "Is there any flexibility on the base salary?"
         },
         {
-          "phrase": "I'm very excited about this opportunity",
-          "meaning": "tôi rất hào hứng với cơ hội này"
+          "phrase": "signing bonus",
+          "meaning": "thưởng ký hợp đồng",
+          "example": "Would a signing bonus be possible?"
+        },
+        {
+          "phrase": "I'm excited about this opportunity",
+          "meaning": "tôi rất hào hứng với cơ hội này",
+          "example": "I'm excited about this opportunity and want to make it work."
         }
       ]
     },
     {
       "week": 50,
-      "phase": "Q4 - Client & Negotiation",
-      "title": "30-60-90 day plan",
-      "focus": "Lập và trình bày kế hoạch 30-60-90 ngày",
+      "phase": "Q4 - Đàm phán khách hàng Mỹ, Điều phối họp & Thực chiến",
+      "title": "Tổng ôn cả năm & 30-60-90 Day Plan",
+      "focus": "Mock 60 phút",
+      "vocab_target": 15,
+      "test_type": "weekly",
+      "pass_score": 4.0,
       "sources": [
-        "Nghe 1 talk về onboarding kỹ sư",
-        "Đọc mẫu 30-60-90 day plan"
+        "Đọc lại toàn bộ sổ tay từ vựng & bài viết hay nhất cả năm",
+        "Nghe lại file ghi âm tuần 1 để đối chiếu tiến bộ"
       ],
       "tasks": [
-        "[Sáng] Listening (15–20'): Nghe 1 talk về onboarding kỹ sư — nghe chép chính tả 3 phút + shadowing 0.85x",
-        "[Sáng] Reading (15'): Đọc mẫu 30-60-90 day plan — nhặt 4–5 collocations",
-        "[Sáng] Vocab (10'): học 5 cụm mục tiêu, đặt 2 câu/cụm về công việc thật của bạn",
-        "[Tối] Writing (20'): Viết 30-60-90 plan cho vị trí mục tiêu (300 từ)",
-        "[Tối] Speaking (20'): Trình bày kế hoạch 3 phút"
+        "[Sáng] Đọc (10–15'): Đọc lại toàn bộ sổ tay từ vựng & bài viết hay nhất cả năm",
+        "[Sáng] Từ vựng (10'): Ôn 200 cụm tinh hoa cả năm + 15 cụm tổng hợp",
+        "[Sáng] Nghe (15–20'): Nghe lại file ghi âm tuần 1 để đối chiếu tiến bộ",
+        "[Tối] Viết (15'): Viết kế hoạch hành động 90 ngày đầu (30-60-90 Day Plan)",
+        "[Tối] Nói (20–25'): Chạy 2 buổi Full Mock Interview 60 phút trên Pramp.com"
       ],
-      "sunday_test": "Kế hoạch có mục tiêu đo được ở mỗi mốc; trình bày ≤ 3 phút",
+      "sunday_test": "Viết: 30-60-90 Day Plan sắc bén · Nói: Mock 60 phút",
       "vocabulary": [
         {
-          "phrase": "in the first 30 days",
-          "meaning": "trong 30 ngày đầu"
+          "phrase": "comprehensive",
+          "meaning": "toàn diện",
+          "example": "Here's a comprehensive plan for my first 90 days."
+        },
+        {
+          "phrase": "adaptability",
+          "meaning": "khả năng thích nghi",
+          "example": "Adaptability is key when requirements change."
         },
         {
           "phrase": "get up to speed",
-          "meaning": "bắt kịp nhanh"
+          "meaning": "bắt kịp nhanh",
+          "example": "My priority is to get up to speed on your codebase."
         },
         {
           "phrase": "quick wins",
-          "meaning": "thành quả nhanh"
+          "meaning": "thành quả nhanh",
+          "example": "I'll look for quick wins, such as fixing flaky tests."
+        },
+        {
+          "phrase": "in the first 30 days",
+          "meaning": "trong 30 ngày đầu",
+          "example": "In the first 30 days, I'll meet every key stakeholder."
         },
         {
           "phrase": "build relationships with",
-          "meaning": "xây dựng quan hệ với"
+          "meaning": "xây dựng quan hệ với",
+          "example": "I want to build relationships with the product team."
         },
         {
           "phrase": "by day 90",
-          "meaning": "đến ngày thứ 90"
+          "meaning": "đến ngày thứ 90",
+          "example": "By day 90, I aim to own one service end to end."
         }
       ]
     },
     {
       "week": 51,
-      "phase": "Q4 - Client & Negotiation",
-      "title": "Full interview simulation",
-      "focus": "Mô phỏng phỏng vấn trọn vòng (behavioral + technical + Q&A)",
+      "phase": "Q4 - Đàm phán khách hàng Mỹ, Điều phối họp & Thực chiến",
+      "title": "Thực chiến: Phỏng vấn thật & làm việc thật",
+      "focus": "Áp dụng thật",
+      "vocab_target": 0,
+      "test_type": "weekly",
+      "pass_score": null,
       "sources": [
-        "Nghe lại toàn bộ bản ghi mock interview",
-        "Ôn lại JD mục tiêu + 5 STAR stories + pitch"
+        "Đọc tài liệu công ty/dự án thực tế để chuẩn bị phỏng vấn hoặc họp",
+        "Nghe lại bản ghi buổi phỏng vấn/họp thật (nếu được phép ghi)"
       ],
       "tasks": [
-        "[Sáng] Listening (15–20'): Nghe lại toàn bộ bản ghi mock interview — nghe chép chính tả 3 phút + shadowing 0.85x",
-        "[Sáng] Reading (15'): Ôn lại JD mục tiêu + 5 STAR stories + pitch — nhặt 4–5 collocations",
-        "[Sáng] Vocab (10'): học 5 cụm mục tiêu, đặt 2 câu/cụm về công việc thật của bạn",
-        "[Tối] Writing (20'): Viết thank-you email + self-review 200 từ",
-        "[Tối] Speaking (20'): 2 buổi mock 45–60 phút (Pramp + người thật nếu có)"
+        "[Sáng] Đọc (10–15'): Đọc tài liệu công ty/dự án thực tế để chuẩn bị phỏng vấn hoặc họp",
+        "[Sáng] Từ vựng (10'): Ghi lại các cụm mới gặp trong tình huống thật",
+        "[Sáng] Nghe (15–20'): Nghe lại bản ghi buổi phỏng vấn/họp thật (nếu được phép ghi)",
+        "[Tối] Viết (15'): Gửi email giao tiếp thật với đối tác/nhà tuyển dụng Mỹ",
+        "[Tối] Nói (20–25'): Tham gia phỏng vấn thật hoặc chủ trì phần trình bày trong họp"
       ],
-      "sunday_test": "Mock trọn vòng: điểm tự chấm/người chấm ≥ 4.0 mọi kỹ năng",
-      "vocabulary": [
-        {
-          "phrase": "as I mentioned earlier",
-          "meaning": "như tôi đã đề cập"
-        },
-        {
-          "phrase": "let me give you a concrete example",
-          "meaning": "để tôi đưa ví dụ cụ thể"
-        },
-        {
-          "phrase": "that's a fair question",
-          "meaning": "câu hỏi hợp lý"
-        },
-        {
-          "phrase": "I'd be happy to elaborate",
-          "meaning": "tôi sẵn lòng nói rõ hơn"
-        },
-        {
-          "phrase": "it's been a pleasure",
-          "meaning": "rất vui được trò chuyện"
-        }
-      ]
+      "sunday_test": "Ghi chép lại toàn bộ câu hỏi & tình huống thực tế đã gặp",
+      "vocabulary": []
     },
     {
       "week": 52,
-      "phase": "Q4 - Client & Negotiation",
-      "title": "Final review & next-year plan",
-      "focus": "Tổng kết 52 tuần, so sánh trước–sau, lập kế hoạch tiếp theo",
+      "phase": "Q4 - Đàm phán khách hàng Mỹ, Điều phối họp & Thực chiến",
+      "title": "TỔNG KẾT NĂM & TỐT NGHIỆP",
+      "focus": "Bài thi tốt nghiệp 60 phút",
+      "vocab_target": 0,
+      "test_type": "final",
+      "pass_score": 4.0,
       "sources": [
-        "Nghe lại bản ghi tuần 1 và tuần 51 — so sánh",
-        "Xem lại thống kê `stats` và toàn bộ weekly reviews"
+        "Rà soát toàn bộ thành quả 52 tuần (~850+ cụm từ chủ động)",
+        "So sánh bản ghi tuần 1 – tuần 13 – tuần 52"
       ],
       "tasks": [
-        "[Sáng] Listening (15–20'): Nghe lại bản ghi tuần 1 và tuần 51 — so sánh — nghe chép chính tả 3 phút + shadowing 0.85x",
-        "[Sáng] Reading (15'): Xem lại thống kê `stats` và toàn bộ weekly reviews — nhặt 4–5 collocations",
-        "[Sáng] Vocab (10'): học 5 cụm mục tiêu, đặt 2 câu/cụm về công việc thật của bạn",
-        "[Tối] Writing (20'): Viết bài tổng kết năm 300 từ",
-        "[Tối] Speaking (20'): Ghi hình self-intro 2 phút cuối cùng, so sánh với tuần 1 & 13"
+        "[Sáng] Đọc (10–15'): Rà soát toàn bộ thành quả 52 tuần (~850+ cụm từ chủ động)",
+        "[Sáng] Từ vựng (10'): Quiz 50 từ tổng hợp",
+        "[Sáng] Nghe (15–20'): So sánh bản ghi tuần 1 – tuần 13 – tuần 52",
+        "[Tối] Viết (15'): Bài thi tốt nghiệp: viết Proposal/Email",
+        "[Tối] Nói (20–25'): Bài thi tốt nghiệp: Phỏng vấn & Đàm phán 45 phút"
       ],
-      "sunday_test": "Tự đánh giá cuối năm; lập kế hoạch 3 tháng tiếp theo",
-      "vocabulary": [
-        {
-          "phrase": "over the past year",
-          "meaning": "trong năm qua"
-        },
-        {
-          "phrase": "I've grown significantly in",
-          "meaning": "tôi đã tiến bộ rõ rệt về"
-        },
-        {
-          "phrase": "my next goal is",
-          "meaning": "mục tiêu tiếp theo của tôi là"
-        },
-        {
-          "phrase": "moving forward",
-          "meaning": "tiến về phía trước"
-        },
-        {
-          "phrase": "I'm ready to",
-          "meaning": "tôi đã sẵn sàng để"
-        }
-      ]
+      "sunday_test": "TỐT NGHIỆP: đạt ≥ 4.0/5 ở cả 5 trụ cột (Từ vựng – Nghe – Nói – Đọc – Viết)",
+      "vocabulary": []
     }
   ]
 }

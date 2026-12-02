@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_macros.html" import vocab_item, vocab_add_form with context %}
+{% block title %}Từ vựng chủ động{% endblock %}
+{% block content %}
+<h1>🔤 Từ vựng chủ động</h1>
+<p class="muted">Cụm từ chỉ được tính là của bạn khi bạn <b>dùng thật</b> 3 lần trong bài viết, bài nói hoặc công việc.</p>
+
+<section class="card">
+  {{ vocab_add_form(current, request.full_path) }}
+</section>
+
+<form method="get" class="card stack">
+  <input type="search" name="q" value="{{ args.get('q', '') }}" placeholder="🔍 Tìm cụm từ hoặc nghĩa…">
+  <div class="form-row">
+    <div><label>Tuần</label>
+      <select name="w"><option value="">Tất cả</option>
+        {% for i in range(1, 53) %}<option value="{{ i }}" {{ 'selected' if args.get('w') == i|string }}>Tuần {{ i }}</option>{% endfor %}
+      </select></div>
+    <div><label>Trạng thái</label>
+      <select name="filter">
+        <option value="">Tất cả</option>
+        <option value="unmastered" {{ 'selected' if args.get('filter') == 'unmastered' }}>Chưa mastered</option>
+        <option value="mastered" {{ 'selected' if args.get('filter') == 'mastered' }}>★ Mastered</option>
+      </select></div>
+  </div>
+  <div class="chips">
+    <label><input type="radio" name="scope" value="upto" {{ 'checked' if scope == 'upto' }}><span>Đến tuần {{ current }}</span></label>
+    <label><input type="radio" name="scope" value="all" {{ 'checked' if scope == 'all' }}><span>Cả 52 tuần</span></label>
+  </div>
+  <button class="btn">Lọc</button>
+</form>
+
+<section class="card">
+  <div class="spread"><h2>{{ rows|length }} cụm</h2></div>
+  {% if rows %}
+  <ul class="clean">{% for v in rows %}{{ vocab_item(v, request.full_path, show_week=True, allow_delete=True) }}{% endfor %}</ul>
+  {% else %}<p class="muted">Không có cụm nào phù hợp bộ lọc.</p>{% endif %}
+</section>
+{% endblock %}

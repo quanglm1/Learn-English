@@ -9,9 +9,36 @@
 
 ## 2. Định hướng kỹ thuật
 
-- Công cụ dòng lệnh (CLI) chạy local, **Python 3.8+** và **SQLite**.
-- **Zero external dependencies:** chỉ dùng thư viện chuẩn (`sqlite3`, `argparse`, `json`, `datetime`, `pathlib`, `typing`, `os`, `sys`).
-- Dữ liệu: `data/study_tracker.db` (tự sinh) và `data/syllabus_52_weeks.json` (giáo trình).
+- **Web app render phía server** (Flask + Jinja2, chạy bằng gunicorn) deploy lên **Render**; giao diện responsive cho điện thoại & desktop, dark mode, không cần JavaScript để dùng được.
+- **CLI** (`tracker.py`) dùng chung tầng dữ liệu, chỉ cần thư viện chuẩn Python.
+- **SQLite** (WAL) trên Render Persistent Disk (`/var/data`). File DB tự tạo khi chạy lần đầu, không commit vào git.
+- Dữ liệu nội dung: `data/syllabus_52_weeks.json` — giáo trình, cấu trúc 2 ca học, nguồn học cố định, thang chấm điểm, mẫu prompt AI.
+
+### 2.1 Giao diện web
+
+| Trang | Chức năng |
+|---|---|
+| Hôm nay | Bài tập ca Sáng/Tối của tuần hiện tại, ghi nhận ca học 1 chạm, cụm từ cần dùng hôm nay (+1 dùng), nhánh điều chỉnh đang áp dụng, streak, biểu đồ 14 ngày, nhắc sao lưu, nhắc chấm điểm vào Chủ Nhật |
+| Lộ trình | Lưới 52 tuần theo 4 giai đoạn, trạng thái, điểm TB, đánh dấu test tháng/quý |
+| Tuần N | Bài tập, bài test & mốc đạt, từ vựng (tiến độ X/20), form chấm 5 trụ cột kèm rubric, prompt chấm điểm AI (copy), log gần nhất, đổi trạng thái |
+| Từ vựng | Tìm kiếm, lọc theo tuần/trạng thái, thêm cụm tự nhặt, +1 dùng, xoá |
+| Ôn tập | Quiz flashcard theo khoảng tuần (Nghĩa → Cụm hoặc ngược lại), tự chấm %, mốc 85% |
+| Nhật ký | Ghi bù ngày đã qua, xem/xoá log |
+| Hướng dẫn | Nhịp 2 ca, quy trình Chủ Nhật, mốc benchmark, rubric, nhánh điều chỉnh, kỹ thuật (dictation, shadowing, 4/3/2, PREP, STAR, BLUF) |
+| Sao lưu | Tải `.db`/JSON, danh sách snapshot, chụp ngay, khôi phục (xác nhận bằng chữ KHÔI PHỤC) |
+
+### 2.2 Bảo mật
+
+- Đăng nhập bằng `APP_PASSWORD` (so sánh hằng thời gian), cookie phiên ký bằng `SECRET_KEY`, `HttpOnly`, `SameSite=Lax`, `Secure` trên Render.
+- Chạy trên Render mà chưa đặt `APP_PASSWORD` → app từ chối phục vụ (503) thay vì để lộ dữ liệu.
+- Mọi request POST kiểm tra CSRF token; tham số `next` chỉ chấp nhận đường dẫn nội bộ.
+
+### 2.3 Lưu trữ & sao lưu
+
+- DB chỉ được tạo khi chưa tồn tại; nạp giáo trình theo kiểu upsert **nội dung** tuần + `INSERT OR IGNORE` cụm từ → không bao giờ ghi đè trạng thái, log, điểm, từ của người dùng.
+- Migration schema tự động (`ALTER TABLE ADD COLUMN`) cho DB cũ.
+- Snapshot tự động mỗi 24h bằng SQLite backup API, giữ `SNAPSHOT_KEEP` bản; snapshot an toàn trước mỗi lần khôi phục; file khôi phục được kiểm tra `integrity_check` và đủ bảng.
+- Gói Render Free không có disk bền vững → bắt buộc gói Starter+ (ghi rõ trong README và `render.yaml`).
 
 ## 3. Yêu cầu chức năng
 
@@ -31,9 +58,14 @@
 - Chống trùng không phân biệt hoa/thường (unique index trên `LOWER(phrase)`); thêm lại cụm đã có sẽ cập nhật nghĩa/ví dụ.
 - Tra cứu theo ID hoặc cụm từ. Khi `times_used >= 3` → tự đặt `mastered = 1`.
 
+### FR-03b — Ôn tập (Quiz)
+- Sinh ngẫu nhiên N cụm (5–100) trong khoảng tuần chọn, có thể chỉ lấy cụm chưa mastered; hai chiều hỏi; tự đánh dấu và hiển thị % (mốc đạt 85%).
+
 ### FR-04 — Chấm điểm Chủ Nhật & điều chỉnh nhánh (`weekly_reviews`)
 - Điểm 5 kỹ năng thang **1.0 – 5.0**; tính điểm trung bình và `weakest_skill`.
 - Lưu đánh giá (chấm lại cùng tuần sẽ ghi đè), đánh dấu tuần `completed`, mở khóa tuần kế tiếp sang `in_progress`.
+- **Mốc benchmark:** mỗi tuần có `test_type` (`weekly`/`monthly`/`quarter`/`final`) và `pass_score` tuỳ chọn. Test tháng/quý: đạt khi điểm TB ≥ mốc; Tốt nghiệp (tuần 52): đạt khi **mọi** kỹ năng ≥ 4.0. Mốc: T4 2.5 · T13 3.0 · T26 3.2 · T30 3.3 · T34 3.4 · T39 3.5 · T43 3.6 · T47 3.8 · T50 4.0 · T52 4.0.
+- Thang chấm (rubric) 3 mức cho từng trụ cột và mẫu prompt chấm điểm AI được lấy từ giáo trình và hiển thị ngay trên form.
 - Sinh `adjustment_branch` theo thứ tự ưu tiên:
 
 | Thứ tự | Điều kiện | Nhánh | Khuyến nghị |
@@ -67,27 +99,31 @@ Mã thoát: `0` thành công, `2` lỗi dữ liệu đầu vào (thông báo ra 
 
 ## 5. Mô hình dữ liệu
 
-- `weeks(week_number PK 1..52, phase, title, focus, sources JSON, tasks JSON, sunday_test, status CHECK, started_at, completed_at)`
+- `weeks(week_number PK 1..52, phase, title, focus, sources JSON, tasks JSON, sunday_test, vocab_target, test_type CHECK, pass_score CHECK 1–5, status CHECK, started_at, completed_at)`
 - `daily_logs(id, log_date CHECK định dạng, week_number FK, session CHECK, minutes CHECK > 0, skills, notes, created_at)`
 - `vocabulary(id, phrase, meaning, example, week_number FK, times_used CHECK ≥ 0, mastered CHECK 0/1, created_at, last_used_at)` + unique index `LOWER(phrase)`
 - `weekly_reviews(id, week_number FK UNIQUE, review_date, 5 điểm CHECK 1.0–5.0, average_score, weakest_skill CHECK, adjustment_branch, recommendation, notes, created_at)`
 
 ## 6. Yêu cầu phi chức năng
 
-- `PRAGMA foreign_keys = ON;` trên mọi kết nối.
+- `PRAGMA foreign_keys = ON;`, `journal_mode = WAL`, `busy_timeout` trên mọi kết nối; gunicorn 1 worker × 4 threads.
+- Tầng dữ liệu (`db.py`) và CLI chỉ dùng thư viện chuẩn; web cần thêm Flask + gunicorn (`requirements.txt`).
 - Mọi thao tác ghi bọc trong transaction (`with conn:`).
 - Ràng buộc toàn vẹn bằng `CHECK` trực tiếp trong schema; kiểm tra thêm ở tầng ứng dụng để báo lỗi tiếng Việt dễ hiểu.
 - Hiển thị UTF-8 (tự cấu hình stdout trên Windows).
-- Có thể đổi đường dẫn DB/giáo trình qua biến môi trường `ENGLISH_TRACKER_DB`, `ENGLISH_TRACKER_SYLLABUS`.
-- Kiểm thử bằng `unittest` (thư viện chuẩn): `python3 -m unittest discover -s tests`.
+- Có thể đổi đường dẫn DB/giáo trình qua biến môi trường `DATABASE_PATH` (hoặc `ENGLISH_TRACKER_DB`), `ENGLISH_TRACKER_SYLLABUS`; múi giờ qua `TZ`.
+- Kiểm thử bằng `unittest`: `python3 -m unittest discover -s tests` (test web tự bỏ qua nếu chưa cài Flask).
+- Endpoint `/healthz` cho health check của Render.
 
 ## 7. Giáo trình 52 tuần (tóm tắt)
 
-| Giai đoạn | Tuần | Trọng tâm |
-|---|---|---|
-| Q1 - Foundation | 1–13 | Phát âm (ending sounds, TH/R/L, trọng âm, nối âm, ngữ điệu), giới thiệu bản thân, workflow, kiến trúc, stand-up, status update, bug report, postmortem |
-| Q2 - Structure & Client | 14–26 | PREP, câu hỏi làm rõ, edge cases, báo rủi ro, ước lượng, STAR có số liệu, trade-offs/ADR, bảo vệ chất lượng kỹ thuật, code review, demo |
-| Q3 - Deep Interview | 27–39 | Disagree & commit, nhận lỗi, câu giờ & cấu trúc ý, giả định/ràng buộc, ROI, system design, drill-down, xử lý ngắt lời, mock interview 45 phút |
-| Q4 - Client & Negotiation | 40–52 | Scope creep, polite pushback, phased rollout, small talk, điều phối họp, action items, BLUF, CV, elevator pitch 60s, đàm phán offer, kế hoạch 30-60-90 |
+Nguồn: *Lộ trình toàn diện 52 tuần: Từ vựng – Nghe – Nói – Đọc – Viết*. Mỗi ngày 2 ca 30–45 phút: **Sáng = Đọc (10–15') + Từ vựng (10') + Nghe (15–20')**, **Tối = Viết (15') + Nói (20–25') + Tự soi lỗi (5')**. Cụm từ học buổi sáng phải được dùng lại trong bài viết/nói buổi tối.
 
-Mỗi tuần gồm: 5 cụm từ mục tiêu (kèm nghĩa), 2 nguồn học liệu, 5 bài tập (3 ca sáng + 2 ca tối, phủ đủ 5 kỹ năng) và tiêu chí bài test Chủ Nhật đo được.
+| Giai đoạn | Tuần | Trọng tâm | Test/Benchmark |
+|---|---|---|---|
+| Q1 – Nền tảng | 1–13 | Giới thiệu vai trò, phối hợp, quy trình, dự án, kiến trúc, tiến độ, sự cố & postmortem, hiệu năng; ngữ âm Mỹ (âm cuối, /θ/ /ð/ /r/ /l/, trọng âm, nối âm, giảm âm, ngữ điệu) | Tháng: T4 (≥2.5), T8 · Quý: T13 (≥3.0) |
+| Q2 – Tư duy cấu trúc | 14–26 | PREP, làm rõ yêu cầu, edge cases & Given-When-Then, meeting recap, báo rủi ro, báo trễ hạn, STAR có số liệu, ADR/trade-off, bảo vệ chất lượng, phối hợp đa nhóm | Tháng: T17, T21 · Quý: T26 (≥3.2) |
+| Q3 – Phỏng vấn chuyên sâu | 27–39 | Xung đột, nhận trách nhiệm, câu giờ, áp lực cao, giả định/ràng buộc (RFP), giá trị kinh doanh, system design, chuyển tầng Biz/Tech, drill-down 3 tầng, câu hỏi ngược, mock 45' | Tháng: T30 (≥3.3), T34 (≥3.4) · Quý: T39 (≥3.5) |
+| Q4 – Đàm phán & Thực chiến | 40–52 | Scope creep, pushback, phased delivery, đồng thuận, small talk, điều phối họp, BLUF, CV/LinkedIn/Elevator pitch, offer, 30-60-90, phỏng vấn thật | Tháng: T43 (≥3.6), T47 (≥3.8) · T50 mock 60' (≥4.0) · Tốt nghiệp T52 (≥4.0 mọi trụ cột) |
+
+Mục tiêu từ vựng: 20 cụm/tuần ở Q1–Q3 (tuần ôn 15 cụm), 15 cụm/tuần ở Q4. Mỗi tuần nạp sẵn 7–8 cụm lõi (tổng 368 cụm, có nghĩa và câu ví dụ ngữ cảnh công việc); phần còn lại người học tự nhặt từ bài đọc và thêm vào app.

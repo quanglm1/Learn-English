@@ -1,0 +1,93 @@
+{% macro csrf() %}<input type="hidden" name="csrf" value="{{ csrf_token }}">{% endmacro %}
+
+{% macro skill_tags(skills) -%}
+  {%- for s in skills.split(',') if s %}<span class="skill {{ s }}">{{ SKILL_LABELS.get(s, s) }}</span>{% endfor -%}
+{%- endmacro %}
+
+{% macro skill_chips(checked=()) %}
+<div class="chips">
+  {% for s in SKILLS %}
+  <label><input type="checkbox" name="skills" value="{{ s }}" {{ 'checked' if s in checked }}><span>{{ SKILL_LABELS[s] }}</span></label>
+  {% endfor %}
+</div>
+{% endmacro %}
+
+{% macro log_form(session_name, skills, week_number, next_url, minutes=45, show_date=False) %}
+<form method="post" action="{{ url_for('add_log') }}" class="stack">
+  {{ csrf() }}
+  <input type="hidden" name="next" value="{{ next_url }}">
+  {% if session_name %}<input type="hidden" name="session" value="{{ session_name }}">{% endif %}
+  {% if not session_name %}
+    <label>Ca học</label>
+    <div class="chips">
+      <label><input type="radio" name="session" value="morning" checked><span>☀️ Sáng</span></label>
+      <label><input type="radio" name="session" value="evening"><span>🌙 Tối</span></label>
+    </div>
+  {% endif %}
+  <div class="form-row">
+    <div><label>Số phút</label><input type="number" name="minutes" min="1" max="600" value="{{ minutes }}" inputmode="numeric" required></div>
+    <div><label>Tuần</label><input type="number" name="week" min="1" max="52" value="{{ week_number }}" inputmode="numeric"></div>
+  </div>
+  {% if show_date %}<label>Ngày</label><input type="date" name="date" value="{{ today.isoformat() }}">{% endif %}
+  <label>Kỹ năng đã luyện</label>
+  {{ skill_chips(skills) }}
+  <label>Ghi chú (không bắt buộc)</label>
+  <input type="text" name="notes" placeholder="VD: shadowing 60s Rachel's English, Otter 82%">
+  <button class="btn primary block">Lưu phiên học</button>
+</form>
+{% endmacro %}
+
+{% macro use_dots(n) -%}
+  <span class="dots" title="Đã dùng {{ n }} lần">{% for i in range(3) %}{{ '●' if i < n else '○' }}{% endfor %}</span>
+{%- endmacro %}
+
+{% macro vocab_item(v, next_url, show_week=False, allow_delete=False) %}
+<li class="vocab-item">
+  <div class="body">
+    <div><span class="phrase">{{ v.phrase }}</span>{% if v.mastered %} <span class="badge completed">★ mastered</span>{% endif %}
+      {% if show_week and v.week_number %} <a class="badge" href="{{ url_for('week', n=v.week_number) }}">T{{ v.week_number }}</a>{% endif %}</div>
+    {% if v.meaning %}<div>{{ v.meaning }}</div>{% endif %}
+    {% if v.example %}<div class="example">“{{ v.example }}”</div>{% endif %}
+  </div>
+  <div class="stack center">
+    {{ use_dots(v.times_used) }}
+    <form method="post" action="{{ url_for('vocab_use', vid=v.id) }}">
+      {{ csrf() }}<input type="hidden" name="next" value="{{ next_url }}">
+      <button class="btn small" title="Tôi vừa dùng cụm này khi nói/viết thật">+1 dùng</button>
+    </form>
+    {% if allow_delete %}
+    <form method="post" action="{{ url_for('vocab_delete', vid=v.id) }}" onsubmit="return confirm('Xoá cụm “{{ v.phrase }}”?')">
+      {{ csrf() }}<input type="hidden" name="next" value="{{ next_url }}">
+      <button class="btn small danger">Xoá</button>
+    </form>
+    {% endif %}
+  </div>
+</li>
+{% endmacro %}
+
+{% macro vocab_add_form(week_number, next_url, open=False) %}
+<details {{ 'open' if open }}>
+  <summary>＋ Thêm cụm từ tự nhặt</summary>
+  <form method="post" action="{{ url_for('vocab_add') }}" class="stack">
+    {{ csrf() }}<input type="hidden" name="next" value="{{ next_url }}">
+    <label>Cụm từ (tiếng Anh)</label>
+    <input type="text" name="phrase" required placeholder="VD: circle back" autocapitalize="off">
+    <label>Nghĩa tiếng Việt</label>
+    <input type="text" name="meaning" placeholder="quay lại bàn sau">
+    <label>Câu ví dụ gắn với công việc của bạn</label>
+    <input type="text" name="example" placeholder="Let's circle back on this after the demo.">
+    <div class="form-row">
+      <div><label>Tuần</label><input type="number" name="week" min="1" max="52" value="{{ week_number }}"></div>
+      <div><label>&nbsp;</label><div class="chips"><label><input type="checkbox" name="used" value="1"><span>Đã dùng 1 lần</span></label></div></div>
+    </div>
+    <button class="btn primary">Lưu cụm từ</button>
+  </form>
+</details>
+{% endmacro %}
+
+{% macro test_badge(test_type, pass_score) -%}
+  {%- if test_type == 'monthly' %}<span class="badge morning">Test tháng</span>
+  {%- elif test_type == 'quarter' %}<span class="badge in_progress">Benchmark quý</span>
+  {%- elif test_type == 'final' %}<span class="badge completed">Tốt nghiệp</span>{% endif -%}
+  {%- if pass_score %} <span class="badge">Đạt ≥ {{ '%.1f' % pass_score }}</span>{% endif -%}
+{%- endmacro %}

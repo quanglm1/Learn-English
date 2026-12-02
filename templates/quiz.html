@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Ôn tập · Quiz từ vựng{% endblock %}
+{% block content %}
+<h1>🧠 Quiz từ vựng</h1>
+<p class="muted">Nhìn nghĩa tiếng Việt → nói to cụm tiếng Anh và đặt 1 câu → bấm để xem đáp án → tự đánh dấu. Mốc đạt của các bài test tháng là <b>≥ 85%</b>.</p>
+
+<form method="get" class="card stack">
+  <div class="form-row">
+    <div><label>Từ tuần</label><input type="number" name="from" min="1" max="52" value="{{ wfrom }}"></div>
+    <div><label>Đến tuần</label><input type="number" name="to" min="1" max="52" value="{{ wto }}"></div>
+  </div>
+  <div class="form-row">
+    <div><label>Số câu</label><input type="number" name="n" min="5" max="100" value="{{ n }}"></div>
+    <div><label>Chiều hỏi</label>
+      <select name="mode">
+        <option value="vi" {{ 'selected' if mode == 'vi' }}>Nghĩa → Cụm từ</option>
+        <option value="en" {{ 'selected' if mode == 'en' }}>Cụm từ → Nghĩa</option>
+      </select></div>
+  </div>
+  <div class="chips"><label><input type="checkbox" name="unmastered" value="1" {{ 'checked' if only_unmastered }}><span>Chỉ cụm chưa mastered</span></label></div>
+  <button class="btn primary">Tạo đề mới</button>
+</form>
+
+{% if items %}
+<div class="card" id="quiz" data-total="{{ items|length }}">
+  <div class="spread">
+    <h2>{{ items|length }} câu · tuần {{ wfrom }}–{{ wto }}</h2>
+    <b id="quiz-score">0/{{ items|length }} (0%)</b>
+  </div>
+  <ol class="clean" style="counter-reset: q">
+  {% for v in items %}
+    <li>
+      <div class="spread">
+        <div style="flex:1;min-width:0">
+          <b>{{ loop.index }}.</b> {{ v.meaning if mode == 'vi' else v.phrase }}
+          <details><summary><small>Xem đáp án</small></summary>
+            <div class="phrase">{{ v.phrase if mode == 'vi' else v.meaning }}</div>
+            {% if v.example %}<div class="example">“{{ v.example }}”</div>{% endif %}
+            <small>Tuần {{ v.week_number }}</small>
+          </details>
+        </div>
+        <div class="chips"><label><input type="checkbox" class="quiz-ok"><span>✔ Nhớ</span></label></div>
+      </div>
+    </li>
+  {% endfor %}
+  </ol>
+</div>
+{% else %}
+<div class="card"><p>Không có cụm nào trong khoảng tuần này (có thể bạn đã mastered hết 🎉).</p></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Hướng dẫn học{% endblock %}
+{% block content %}
+<div class="guide">
+<h1>📘 Hướng dẫn học 52 tuần</h1>
+<p class="muted">Mục tiêu: sau 52 tuần phỏng vấn tiếng Anh thành thạo và làm việc trực tiếp với khách hàng Mỹ, phát triển đều 5 trụ cột <b>Từ vựng – Đọc – Viết – Nghe – Nói</b>.</p>
+
+<section class="card">
+  <h2>1. Nhịp học mỗi ngày: 2 ca khép kín</h2>
+  <div class="grid two">
+  {% for key in ('morning', 'evening') %}{% set sess = meta.session_structure[key] %}
+    <div class="card soft">
+      <h3>{{ '☀️' if key == 'morning' else '🌙' }} {{ sess.label }} <small>({{ sess.duration }})</small></h3>
+      <ol>{% for st in sess.steps %}<li><span class="skill {{ st.skill }}">{{ SKILL_LABELS[st.skill] }}</span> <b>{{ st.minutes }}'</b> — {{ st.text }}</li>{% endfor %}</ol>
+    </div>
+  {% endfor %}
+  </div>
+  <p><b>Nguyên tắc vàng:</b> cụm từ học buổi sáng phải được <b>dùng lại</b> trong bài viết và bài nói buổi tối. Mỗi lần dùng thật → bấm <b>+1 dùng</b>. Ca học xong → bấm <b>Lưu phiên học</b> ở trang Hôm nay (chỉ mất 5 giây).</p>
+</section>
+
+<section class="card">
+  <h2>2. Chủ Nhật: test – chấm điểm – điều chỉnh</h2>
+  <ol>
+    <li>Làm <b>bài test Chủ Nhật</b> của tuần (ghi ở trang tuần). Tuần 4, 8, 17, 21, 30, 34, 43, 47 là <b>test tháng</b>; tuần 13, 26, 39 là <b>benchmark quý</b>; tuần 52 là <b>tốt nghiệp</b>.</li>
+    <li>Làm Quiz từ vựng ở mục <a href="{{ url_for('quiz') }}">Ôn tập</a> (mốc đạt ≥ 85%).</li>
+    <li>Copy <b>prompt chấm điểm AI</b> ở cuối trang tuần, dán bài viết + transcript bài nói, gửi cho AI.</li>
+    <li>Nhập điểm 1.0–5.0 cho 5 trụ cột. Hệ thống đánh dấu tuần xong, mở tuần sau và đưa <b>nhánh điều chỉnh</b> cho tuần tới.</li>
+  </ol>
+  <h3>Mốc điểm benchmark</h3>
+  <div class="table-wrap"><table>
+    <tr><th>Tuần</th><th>4</th><th>13</th><th>26</th><th>30</th><th>34</th><th>39</th><th>43</th><th>47</th><th>50</th><th>52</th></tr>
+    <tr><td>Điểm TB ≥</td><td>2.5</td><td>3.0</td><td>3.2</td><td>3.3</td><td>3.4</td><td>3.5</td><td>3.6</td><td>3.8</td><td>4.0</td><td>4.0 mọi kỹ năng</td></tr>
+  </table></div>
+</section>
+
+<section class="card">
+  <h2>3. Thang chấm 5 trụ cột</h2>
+  <div class="table-wrap"><table>
+    <tr><th>Trụ cột</th><th>1–2 · Cần điều chỉnh ngay</th><th>3 · Đạt tiến độ</th><th>4–5 · Thành thạo thực chiến</th></tr>
+    {% for s in SKILLS %}{% if meta.rubric and meta.rubric[s] %}
+    <tr><td><span class="skill {{ s }}">{{ SKILL_LABELS[s] }}</span></td>
+      <td>{{ meta.rubric[s][0] }}</td><td>{{ meta.rubric[s][1] }}</td><td>{{ meta.rubric[s][2] }}</td></tr>
+    {% endif %}{% endfor %}
+  </table></div>
+</section>
+
+<section class="card">
+  <h2>4. Nhánh điều chỉnh tự động</h2>
+  <p class="muted">Xét theo thứ tự ưu tiên từ trên xuống:</p>
+  <ul>
+    <li><b>Mọi kỹ năng ≥ 3.5</b> → {{ branches['D'] }}</li>
+    <li><b>Nghe hoặc Nói &lt; 3.0</b> → {{ branches['A'] }}</li>
+    <li><b>Viết &lt; 3.0</b> → {{ branches['C-Write'] }}</li>
+    <li><b>Đọc &lt; 3.0</b> → {{ branches['R'] }}</li>
+    <li><b>Còn lại</b> → {{ branches['B/C'] }}</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2>5. Kỹ thuật cốt lõi</h2>
+  <ul>
+    <li><b>Dictation (nghe chép):</b> nghe 1 câu, dừng, chép lại nguyên văn, so với transcript, gạch chỗ sai (thường là âm cuối, từ nối, mạo từ). Dùng DailyDictation.</li>
+    <li><b>Shadowing 60 giây:</b> chọn 1 đoạn 60s, nghe 2 lần → đọc theo transcript cùng lúc → bỏ transcript nói đè theo audio. Bắt đầu tốc độ 0.85x, rồi 1x.</li>
+    <li><b>4/3/2:</b> nói cùng một nội dung trong 4 phút, rồi 3 phút, rồi 2 phút — ép bỏ ý thừa, tăng độ trôi chảy.</li>
+    <li><b>PREP:</b> Point (kết luận) → Reason (lý do) → Example (ví dụ, số liệu) → Point (chốt lại).</li>
+    <li><b>STAR:</b> Situation 15% → Task 10% → Action 50% → Result 25% (luôn có số liệu). Mỗi câu chuyện ≤ 2 phút.</li>
+    <li><b>BLUF:</b> Bottom Line Up Front — câu đầu tiên của email/báo cáo là kết luận hoặc đề nghị.</li>
+    <li><b>Dàn ý 3 từ khóa:</b> không viết kịch bản để đọc; chỉ ghi tối đa 3 từ khóa rồi nói.</li>
+    <li><b>Otter.ai test:</b> nói vào Otter, xem transcript. Từ nào bị nhận sai = phát âm cần sửa.</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2>6. Nguồn học cố định</h2>
+  <ul>{% for s, src in (meta.fixed_sources or {}).items() %}<li><span class="skill {{ s }}">{{ SKILL_LABELS[s] }}</span> {{ src }}</li>{% endfor %}</ul>
+</section>
+</div>
+{% endblock %}

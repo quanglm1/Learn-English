@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf with context %}
+{% block title %}Khác{% endblock %}
+{% block content %}
+<h1>☰ Khác</h1>
+<section class="card">
+  <ul class="clean">
+    <li><a href="{{ url_for('logs') }}">📒 Nhật ký học</a></li>
+    <li><a href="{{ url_for('guide') }}">📘 Hướng dẫn học & thang chấm điểm</a></li>
+    <li><a href="{{ url_for('backup') }}">💾 Sao lưu & khôi phục</a></li>
+    {% if auth_enabled %}
+    <li><form method="post" action="{{ url_for('logout') }}">{{ csrf() }}<button class="btn small">⎋ Đăng xuất</button></form></li>
+    {% endif %}
+  </ul>
+</section>
+{% endblock %}
