@@ -75,13 +75,21 @@ class DBSync:
             if etag is None:
                 log.info("no remote database at %s; starting fresh", self.key)
                 return False
-            tmp = Path(tempfile.mkdtemp()) / "remote.db"
-            self.client.download_file(self.bucket, self.key, str(tmp))
-            db.validate_backup_file(tmp)
+            # Download next to the target so os.replace stays on one filesystem
+            # (/tmp is often a different device, e.g. on Render -> EXDEV).
             self.db_path.parent.mkdir(parents=True, exist_ok=True)
-            for suffix in ("-wal", "-shm"):
-                Path(str(self.db_path) + suffix).unlink(missing_ok=True)
-            os.replace(tmp, self.db_path)
+            fd, tmp_name = tempfile.mkstemp(dir=self.db_path.parent,
+                                            prefix=".remote-", suffix=".db")
+            os.close(fd)
+            tmp = Path(tmp_name)
+            try:
+                self.client.download_file(self.bucket, self.key, str(tmp))
+                db.validate_backup_file(tmp)
+                for suffix in ("-wal", "-shm"):
+                    Path(str(self.db_path) + suffix).unlink(missing_ok=True)
+                os.replace(tmp, self.db_path)
+            finally:
+                tmp.unlink(missing_ok=True)
             self.etag = etag
             log.info("pulled database from B2 (%s)", self.key)
             return True
