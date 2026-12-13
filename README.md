@@ -6,7 +6,7 @@ Web app (và CLI) theo dõi lộ trình 52 tuần từ tiếng Anh trung cấp �
 - Giao diện web render phía server (Flask), dùng tốt trên điện thoại và desktop, có dark mode.
 - Dữ liệu lưu trong SQLite. File DB **tự tạo khi chạy lần đầu**, không commit vào git, không bao giờ bị ghi đè, tự sao lưu hằng ngày.
 - Giáo trình dựa trên *Lộ trình toàn diện 52 tuần – 5 kỹ năng*: 2 ca Sáng (nạp) và Tối (xuất), test Chủ Nhật, test tháng, benchmark quý, **840 cụm từ** (đủ 20 cụm/tuần ở Q1–Q3 và 15 cụm/tuần ở Q4), cụm nào cũng có nghĩa và câu ví dụ.
-- **Đọc:** danh sách *Cần đọc* (kèm sẵn 9 bài đọc gốc cho tuần 1–11 trong `data/reading_library.json`, có thể tự dán thêm bài). Mở bài là vào chế độ đọc (chỉnh cỡ chữ, chữ serif); **bôi đen từ/cụm từ** → nhặt thẳng vào kho *Từ vựng* kèm câu chứa từ, không tải lại trang. Từ đã nhặt được tô xanh trong bài. Màn *Ôn từ đã nhặt* nhắc lại sau 1/3/7/14/30 ngày.
+- **Đọc:** danh sách *Cần đọc* (kèm sẵn 35 bài đọc gốc cho các tuần có nguồn đọc mới (1–3, 5–7, 9–11, 14–16, 18–20, 22–23, 27–29, 31–33, 35–37, 40–42, 44–46, 48–49, 51) trong `data/reading_library.json`, có thể tự dán thêm bài). Mở bài là vào chế độ đọc (chỉnh cỡ chữ, chữ serif); **bôi đen từ/cụm từ** → nhặt thẳng vào kho *Từ vựng* kèm câu chứa từ, không tải lại trang. Từ đã nhặt được tô xanh trong bài. Màn *Ôn từ đã nhặt* nhắc lại sau 1/3/7/14/30 ngày.
 - **Nghe:** ghi chú nguồn đã nghe (link, phút, ý chính, cụm mới) và đánh dấu đã nghe/chưa nghe.
 - **Nói:** upload file ghi âm lên **Backblaze B2** (S3 API, có thể đặt CDN phía trước), nghe lại ngay trên app, dán transcript Otter.ai, ghi % Otter đúng, tự chấm điểm, ghi nhận xét.
 - Checklist đánh dấu từng bài tập trong tuần và bài test Chủ Nhật.
