@@ -36,17 +36,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // Flashcards: Space / Enter reveals the answer, 1-4 rate it
-  const fc = document.getElementById("fc-answer");
-  if (fc) {
-    document.addEventListener("keydown", (e) => {
-      if (e.target.closest("input, textarea, select")) return;
-      if (!fc.open && (e.key === " " || e.key === "Enter")) { e.preventDefault(); fc.open = true; return; }
-      const n = Number(e.key);
-      if (fc.open && n >= 1 && n <= 4) fc.querySelectorAll(".fc-grades form")[n - 1].requestSubmit();
-    });
-  }
-
   // Quiz score
   const quiz = document.getElementById("quiz");
   if (quiz) {

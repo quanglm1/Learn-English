@@ -17,13 +17,13 @@
     <input type="text" name="meaning" autocomplete="off" placeholder="bất biến khi gọi lại nhiều lần">
     <label>Câu trong bài (giúp nhớ theo ngữ cảnh)</label>
     <textarea name="context" rows="2" placeholder="Retries are safe because the endpoint is idempotent."></textarea>
-    <button class="btn primary block">Thêm vào flashcard</button>
+    <button class="btn primary block">Thêm vào kho từ vựng</button>
   </form>
 </section>
 
 <section class="card">
   <div class="spread"><h2>{{ words|length }} từ trong bài này</h2>
-    <a class="btn small" href="{{ url_for('flashcards') }}">🃏 Ôn thẻ ({{ deck.due }})</a></div>
+    <a class="btn small" href="{{ url_for('vocab') }}">🔤 Kho từ vựng</a></div>
   {% if words %}
   <ul class="clean">
   {% for v in words %}
@@ -32,13 +32,6 @@
         <div><span class="phrase">{{ v.phrase }}</span> <button type="button" class="btn small" data-speak="{{ v.phrase }}" title="Nghe phát âm" aria-label="Nghe phát âm">🔊</button></div>
         {% if v.meaning %}<div>{{ v.meaning }}</div>{% endif %}
         {% if v.context %}<div class="example">“{{ v.context|highlight(v.phrase) }}”</div>{% endif %}
-      </div>
-      <div class="stack center">
-        <small>{% if v.card_due %}ôn {{ v.card_due }}{% else %}ngoài bộ thẻ{% endif %}</small>
-        <form method="post" action="{{ url_for('vocab_card', vid=v.id) }}">
-          {{ csrf() }}<input type="hidden" name="next" value="{{ request.path }}">
-          <button class="btn small">{{ 'Bỏ khỏi thẻ' if v.card_due else '＋ Vào thẻ' }}</button>
-        </form>
       </div>
     </li>
   {% endfor %}

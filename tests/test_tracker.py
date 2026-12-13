@@ -206,52 +206,26 @@ class TrackerTestCase(unittest.TestCase):
             db.DB_PATH = old
 
 
-class FlashcardTestCase(unittest.TestCase):
+class ReadingTestCase(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
-        self.path = Path(self.tmp.name) / "f.db"
-        self.conn = db.open_db(self.path)
+        self.conn = db.open_db(Path(self.tmp.name) / "r.db")
 
     def tearDown(self):
         self.conn.close()
         self.tmp.cleanup()
 
-    def test_schedule_progression(self):
-        d = date(2026, 1, 1)
-        a = db.schedule_card(0, 0, 2.5, 0, 2, d)               # new card, "Nhớ"
-        self.assertEqual((a["interval"], a["reps"], a["due"]), (1, 1, "2026-01-02"))
-        b = db.schedule_card(a["reps"], a["interval"], a["ease"], 0, 2, d)
-        self.assertEqual(b["interval"], 3)
-        c = db.schedule_card(b["reps"], b["interval"], b["ease"], 0, 2, d)
-        self.assertEqual(c["interval"], 8)                      # 3 * 2.5 rounded
-        good = db.schedule_card(2, 8, 2.5, 0, 2, d)
-        easy = db.schedule_card(2, 8, 2.5, 0, 3, d)
-        hard = db.schedule_card(2, 8, 2.5, 0, 1, d)
-        self.assertGreater(easy["interval"], good["interval"])
-        self.assertLess(hard["interval"], good["interval"])
-        self.assertEqual(db.schedule_card(2, 8, 2.5, 0, 3, d)["ease"], 2.65)
-        lapse = db.schedule_card(5, 30, 2.5, 0, 0, d)
-        self.assertEqual((lapse["reps"], lapse["interval"], lapse["lapses"], lapse["due"]),
-                         (0, 0, 1, "2026-01-01"))
-        for _ in range(20):                                     # ease never drops below the floor
-            lapse = db.schedule_card(lapse["reps"], lapse["interval"], lapse["ease"], lapse["lapses"], 0, d)
-        self.assertEqual(lapse["ease"], db.CARD_MIN_EASE)
-        with self.assertRaises(ValueError):
-            db.schedule_card(0, 0, 2.5, 0, 9, d)
-
-    def test_capture_from_reading_creates_card(self):
+    def test_capture_word_goes_to_vocabulary(self):
         rid = db.add_reading(self.conn, "Stripe docs", url="https://stripe.com/docs", minutes=15)
-        vid, created = db.capture_word(self.conn, "flibbertigibbet", "bất biến", "The call is idempotent.", rid)
+        vid, created = db.capture_word(self.conn, "flibbertigibbet", "người lắm chuyện", "A flibbertigibbet.", rid)
         self.assertTrue(created)
         row = db.find_vocab(self.conn, "flibbertigibbet")
-        self.assertEqual((row["source_id"], row["card_due"], row["context"]),
-                         (rid, date.today().isoformat(), "The call is idempotent."))
-        self.assertEqual([r["phrase"] for r in db.due_cards(self.conn)], ["flibbertigibbet"])
+        self.assertEqual((row["source_id"], row["context"], row["meaning"]),
+                         (rid, "A flibbertigibbet.", "người lắm chuyện"))
         self.assertEqual(db.list_reading(self.conn)[0]["word_count"], 1)
-        # same word again (any case) updates instead of duplicating
-        vid2, created2 = db.capture_word(self.conn, "Flibbertigibbet", None, None, rid)
+        vid2, created2 = db.capture_word(self.conn, "Flibbertigibbet", "mới", None, rid)
         self.assertEqual((vid2, created2), (vid, False))
-        self.assertEqual(self.conn.execute("SELECT COUNT(*) FROM vocabulary WHERE LOWER(phrase)='flibbertigibbet'").fetchone()[0], 1)
+        self.assertEqual(db.find_vocab(self.conn, "flibbertigibbet")["meaning"], "mới")
         with self.assertRaises(LookupError):
             db.capture_word(self.conn, "x", source_id=9999)
         with self.assertRaises(ValueError):
@@ -259,29 +233,7 @@ class FlashcardTestCase(unittest.TestCase):
         with self.assertRaises(ValueError):
             db.add_reading(self.conn, "t", url="javascript:alert(1)")
 
-    def test_review_and_deck(self):
-        vid, _ = db.capture_word(self.conn, "circle back")
-        self.assertEqual(db.deck_stats(self.conn)["due"], 1)
-        row = db.review_card(self.conn, vid, 2)
-        self.assertEqual(row["card_interval"], 1)
-        self.assertEqual(db.due_cards(self.conn), [])
-        self.assertEqual(db.deck_stats(self.conn)["reviewed_today"], 1)
-        row = db.review_card(self.conn, vid, 0)                 # forgot → due again today
-        self.assertEqual(len(db.due_cards(self.conn)), 1)
-        self.assertEqual(row["card_lapses"], 1)
-        db.set_card(self.conn, vid, False)
-        self.assertEqual(db.deck_stats(self.conn)["total"], 0)
-        with self.assertRaises(LookupError):
-            db.review_card(self.conn, vid, 2)
-        db.set_card(self.conn, vid, True)                       # re-adding resets the schedule
-        self.assertEqual(db.find_vocab(self.conn, "circle back")["card_reps"], 0)
-
-    def test_syllabus_phrase_can_join_deck_and_old_db_migrates(self):
-        row = self.conn.execute("SELECT id FROM vocabulary LIMIT 1").fetchone()
-        self.assertIsNone(self.conn.execute("SELECT card_due FROM vocabulary WHERE id=?", (row["id"],)).fetchone()[0])
-        db.set_card(self.conn, row["id"], True)
-        self.assertEqual(db.deck_stats(self.conn)["total"], 1)
-        # a DB created before flashcards existed gets the new columns on open
+    def test_old_db_migrates_and_delete_keeps_words(self):
         old = Path(self.tmp.name) / "old.db"
         raw = sqlite3.connect(old)
         raw.executescript("CREATE TABLE vocabulary (id INTEGER PRIMARY KEY AUTOINCREMENT, phrase TEXT NOT NULL,"
@@ -291,18 +243,12 @@ class FlashcardTestCase(unittest.TestCase):
         raw.close()
         conn = db.get_connection(old)
         db.init_db(conn)
-        cols = {r[1] for r in conn.execute("PRAGMA table_info(vocabulary)")}
-        self.assertTrue({"context", "source_id", "card_due", "card_ease"} <= cols)
-        self.assertEqual(conn.execute("SELECT phrase, card_due FROM vocabulary").fetchone()[:], ("legacy", None))
+        self.assertTrue({"context", "source_id"} <= {r[1] for r in conn.execute("PRAGMA table_info(vocabulary)")})
         conn.close()
-
-    def test_deleting_reading_keeps_cards(self):
         rid = db.add_reading(self.conn, "Article")
         db.capture_word(self.conn, "leverage", "tận dụng", source_id=rid)
         self.assertTrue(db.delete_reading(self.conn, rid))
-        row = db.find_vocab(self.conn, "leverage")
-        self.assertIsNone(row["source_id"])
-        self.assertIsNotNone(row["card_due"])
+        self.assertIsNone(db.find_vocab(self.conn, "leverage")["source_id"])
         self.assertIn("reading_notes", db.export_json(self.conn))
 
 

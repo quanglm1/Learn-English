@@ -215,20 +215,5 @@ section[id], [id^="rec-"] { scroll-margin-top: 70px; }
   .dash-phase { display: none; }
 }
 
-/* reading + flashcards */
+/* reading */
 mark { background: var(--warn-soft); color: inherit; border-radius: 4px; padding: 0 2px; font-style: normal; font-weight: 600; }
-.flashcard { text-align: center; padding: 24px 16px; }
-.fc-phrase { font-size: 1.7rem; font-weight: 700; line-height: 1.25; margin-bottom: 10px; }
-.fc-front .example { font-size: 1.02rem; margin: 6px 0 10px; }
-.fc-answer { margin-top: 16px; text-align: left; }
-.fc-answer > summary { list-style: none; cursor: pointer; text-align: center; }
-.fc-answer > summary::-webkit-details-marker { display: none; }
-.fc-answer[open] > summary { display: none; }
-.fc-back { text-align: center; margin: 4px 0 16px; }
-.fc-meaning { font-size: 1.25rem; font-weight: 600; margin-bottom: 6px; }
-.fc-grades { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.fc-grades .btn { flex-direction: column; gap: 0; padding: 10px 4px; line-height: 1.25; }
-.fc-grades .btn small { color: inherit; opacity: .75; font-size: .72rem; }
-.fc-grades .g0 { color: var(--err); }
-.fc-grades .g2 { background: var(--ok); border-color: var(--ok); color: #fff; }
-.fc-grades .g3 { color: var(--primary); }

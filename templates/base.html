@@ -23,7 +23,6 @@
       {{ nav_link('dashboard', 'Hôm nay', '') }}
       {{ nav_link('weeks', 'Lộ trình', '', ('week',)) }}
       {{ nav_link('reading', 'Đọc', '', ('reading_detail',)) }}
-      {{ nav_link('flashcards', 'Flashcard', '') }}
       {{ nav_link('vocab', 'Từ vựng', '') }}
       {{ nav_link('listening', 'Nghe', '') }}
       {{ nav_link('speaking', 'Nói', '') }}
@@ -49,10 +48,10 @@
 <nav class="tabbar">
   {{ nav_link('dashboard', 'Hôm nay', '🏠') }}
   {{ nav_link('reading', 'Đọc', '📖', ('reading_detail',)) }}
-  {{ nav_link('flashcards', 'Thẻ', '🃏') }}
+  {{ nav_link('vocab', 'Từ vựng', '🔤') }}
   {{ nav_link('listening', 'Nghe', '🎧') }}
   {{ nav_link('speaking', 'Nói', '🎙️') }}
-  {{ nav_link('more', 'Tất cả', '☰', ('vocab', 'weeks', 'week', 'quiz', 'logs', 'guide', 'backup')) }}
+  {{ nav_link('more', 'Tất cả', '☰', ('weeks', 'week', 'quiz', 'logs', 'guide', 'backup')) }}
 </nav>
 <script src="{{ url_for('static', filename='app.js') }}?v=4" defer></script>
 </body>

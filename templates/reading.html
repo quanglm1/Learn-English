@@ -3,12 +3,7 @@
 {% block title %}Đọc · Nhặt từ mới{% endblock %}
 {% block content %}
 <h1>📖 Đọc</h1>
-<p class="muted">Mở một bài đọc, <b>nhặt từ mới ngay khi gặp</b> — mỗi từ tự thành flashcard và được lên lịch ôn.</p>
-
-<a class="card tile {{ 'hot' if deck.due }}" href="{{ url_for('flashcards') }}" style="display:flex">
-  <span class="tile-ico">🃏</span>
-  <span class="tile-text"><b>Flashcard</b><small>{{ deck.due }} thẻ cần ôn · {{ deck.total }} thẻ trong bộ</small></span>
-</a>
+<p class="muted">Mở một bài đọc, <b>nhặt từ mới ngay khi gặp</b> — từ vào thẳng kho từ vựng.</p>
 
 <section class="card">
   <h2>＋ Bài đọc mới</h2>

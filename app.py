@@ -220,7 +220,6 @@ def _nav_tiles(conn: sqlite3.Connection) -> list:
     tasks_done = sum(1 for k in checks if k[0] in "me")
     review = db.get_review(conn, week_no)
     unmastered = one("SELECT COUNT(*) FROM vocabulary WHERE mastered=0 AND week_number<=?", week_no)
-    deck = db.deck_stats(conn)
     read_today = one("SELECT COUNT(*) FROM reading_notes WHERE note_date=?", today_s)
     todo_listen = one("SELECT COUNT(*) FROM listening_notes WHERE done=0")
     listened_today = one("SELECT COUNT(*) FROM listening_notes WHERE done=1 AND note_date=?", today_s)
@@ -235,9 +234,6 @@ def _nav_tiles(conn: sqlite3.Connection) -> list:
          "note": f"{tasks_done}/5 bài tập đã làm"},
         {"url": url_for("reading"), "icon": "📖", "label": "Đọc",
          "note": f"{read_today} bài hôm nay" if read_today else "Chưa đọc hôm nay", "hot": not read_today},
-        {"url": url_for("flashcards"), "icon": "🃏", "label": "Flashcard",
-         "note": (f"{deck['due']} thẻ cần ôn" if deck["due"] else
-                  ("Đã ôn xong ✔" if deck["total"] else "Chưa có thẻ")), "hot": deck["due"] > 0},
         {"url": url_for("vocab", filter="unmastered"), "icon": "🔤", "label": "Từ vựng",
          "note": f"{unmastered} cụm cần dùng"},
         {"url": url_for("listening"), "icon": "🎧", "label": "Nghe",
@@ -450,7 +446,7 @@ def vocab_delete(vid: int):
     return redirect(_safe_next(url_for("vocab")))
 
 
-# --------------------------------------------------------------------------- reading + flashcards
+# --------------------------------------------------------------------------- reading
 @app.template_filter("highlight")
 def _highlight(text, phrase):
     """Escape `text` and wrap occurrences of `phrase` in <mark> (case-insensitive)."""
@@ -471,8 +467,7 @@ def reading():
     week_no = db.get_current_week_number(conn)
     tasks = db.get_week(conn, week_no)["tasks"]
     hint = next((t for t in tasks if "đọc" in t.lower() or "read" in t.lower()), "")
-    return render_template("reading.html", rows=db.list_reading(conn), week=week_no,
-                           hint=hint, deck=db.deck_stats(conn))
+    return render_template("reading.html", rows=db.list_reading(conn), week=week_no, hint=hint)
 
 
 @app.post("/reading")
@@ -495,8 +490,7 @@ def reading_detail(rid: int):
     r = db.get_reading(conn, rid)
     if r is None:
         abort(404)
-    return render_template("reading_detail.html", r=r, words=db.reading_words(conn, rid),
-                           deck=db.deck_stats(conn))
+    return render_template("reading_detail.html", r=r, words=db.reading_words(conn, rid))
 
 
 @app.post("/reading/<int:rid>")
@@ -523,61 +517,10 @@ def reading_word(rid: int):
     try:
         _, created = db.capture_word(get_db(), request.form.get("phrase", ""), _clean("meaning"),
                                      _clean("context"), source_id=rid)
-        flash("＋ Đã thêm thẻ." if created else "Từ đã có — đã cập nhật và đưa vào bộ thẻ.", "ok")
+        flash("＋ Đã thêm vào kho từ vựng." if created else "Từ đã có trong kho — đã cập nhật nghĩa/câu.", "ok")
     except (ValueError, LookupError) as exc:
         flash(str(exc), "error")
     return redirect(url_for("reading_detail", rid=rid) + "#capture")
-
-
-@app.get("/flashcards")
-def flashcards():
-    conn = get_db()
-    due = db.due_cards(conn)
-    card = due[0] if due else None
-    upcoming = None
-    if card is None:
-        upcoming = conn.execute(
-            "SELECT MIN(card_due) FROM vocabulary WHERE card_due IS NOT NULL").fetchone()[0]
-    return render_template("flashcards.html", card=card, remaining=len(due), deck=db.deck_stats(conn),
-                           previews=db.card_previews(card) if card else None, upcoming=upcoming,
-                           grades=db.CARD_GRADES)
-
-
-@app.post("/flashcards")
-def flashcards_add():
-    """Quick-add a card without a reading session."""
-    try:
-        _, created = db.capture_word(get_db(), request.form.get("phrase", ""), _clean("meaning"),
-                                     _clean("context"))
-        flash("＋ Đã thêm thẻ." if created else "Từ đã có — đã cập nhật và đưa vào bộ thẻ.", "ok")
-    except (ValueError, LookupError) as exc:
-        flash(str(exc), "error")
-    return redirect(url_for("flashcards"))
-
-
-@app.post("/flashcards/<int:vid>/rate")
-def flashcards_rate(vid: int):
-    try:
-        row = db.review_card(get_db(), vid, int(request.form.get("grade", "")))
-        if row["card_due"] > date.today().isoformat():
-            flash(f"“{row['phrase']}”: gặp lại sau {db.format_interval(row['card_interval'])}.", "ok")
-    except ValueError:
-        flash("Mức đánh giá không hợp lệ.", "error")
-    except LookupError as exc:
-        flash(str(exc), "error")
-    return redirect(url_for("flashcards"))
-
-
-@app.post("/vocab/<int:vid>/card")
-def vocab_card(vid: int):
-    conn = get_db()
-    row = conn.execute("SELECT card_due, phrase FROM vocabulary WHERE id=?", (vid,)).fetchone()
-    if row is None:
-        flash("Không tìm thấy từ vựng.", "error")
-    else:
-        on = db.set_card(conn, vid, row["card_due"] is None)
-        flash(f"🃏 “{row['phrase']}” đã vào bộ flashcard." if on else f"“{row['phrase']}” đã ra khỏi bộ flashcard.", "ok")
-    return redirect(_safe_next(url_for("vocab")))
 
 
 # --------------------------------------------------------------------------- listening

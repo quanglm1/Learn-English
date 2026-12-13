@@ -184,16 +184,9 @@ MIGRATIONS = {
         ("test_type", "TEXT NOT NULL DEFAULT 'weekly' CHECK (test_type IN ('weekly','monthly','quarter','final'))"),
         ("pass_score", "REAL CHECK (pass_score IS NULL OR pass_score BETWEEN 1.0 AND 5.0)"),
     ],
-    # Flashcards: a vocabulary row is "in the deck" when card_due is not NULL.
     "vocabulary": [
         ("context", "TEXT"),
         ("source_id", "INTEGER REFERENCES reading_notes(id) ON DELETE SET NULL"),
-        ("card_due", "TEXT"),
-        ("card_interval", "INTEGER NOT NULL DEFAULT 0"),
-        ("card_ease", "REAL NOT NULL DEFAULT 2.5"),
-        ("card_reps", "INTEGER NOT NULL DEFAULT 0"),
-        ("card_lapses", "INTEGER NOT NULL DEFAULT 0"),
-        ("card_reviewed_at", "TEXT"),
     ],
 }
 
@@ -206,7 +199,6 @@ def init_db(conn: sqlite3.Connection) -> None:
             for name, definition in cols:
                 if name not in existing:
                     conn.execute(f"ALTER TABLE {table} ADD COLUMN {name} {definition}")
-        conn.execute("CREATE INDEX IF NOT EXISTS idx_vocab_card_due ON vocabulary(card_due)")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_vocab_source ON vocabulary(source_id)")
 
 
@@ -515,53 +507,7 @@ def list_vocab(
     return conn.execute(sql, params).fetchall()
 
 
-# --------------------------------------------------------------------------- reading + flashcards
-CARD_GRADES: Dict[int, str] = {0: "Quên", 1: "Khó", 2: "Nhớ", 3: "Dễ"}
-CARD_START_EASE = 2.5
-CARD_MIN_EASE = 1.3
-CARD_MAX_INTERVAL = 365
-
-
-def schedule_card(reps: int, interval: int, ease: float, lapses: int, grade: int,
-                  today: Optional[date] = None) -> Dict[str, Any]:
-    """Simplified SM-2 (Anki-like). grade: 0 quên, 1 khó, 2 nhớ, 3 dễ. Pure function."""
-    if grade not in CARD_GRADES:
-        raise ValueError("Mức đánh giá không hợp lệ")
-    today = today or date.today()
-    if grade == 0:
-        reps, interval, lapses = 0, 0, lapses + 1
-        ease = max(CARD_MIN_EASE, ease - 0.2)
-    else:
-        if reps == 0:
-            interval = {1: 1, 2: 1, 3: 4}[grade]
-        else:
-            base = max(interval, 1)
-            factor = {1: 1.2, 2: ease, 3: ease * 1.3}[grade]
-            interval = max(base + 1, round(base * factor))
-            if reps == 1 and grade == 2:
-                interval = max(interval, 3)
-        interval = min(interval, CARD_MAX_INTERVAL)
-        reps += 1
-        ease = max(CARD_MIN_EASE, ease + {1: -0.15, 2: 0.0, 3: 0.15}[grade])
-    return {"reps": reps, "interval": interval, "ease": round(ease, 2), "lapses": lapses,
-            "due": (today + timedelta(days=interval)).isoformat()}
-
-
-def format_interval(days: int) -> str:
-    if days <= 0:
-        return "lát nữa"
-    if days < 60:
-        return f"{days} ngày"
-    return f"{round(days / 30)} tháng"
-
-
-def card_previews(card: sqlite3.Row, today: Optional[date] = None) -> Dict[int, str]:
-    """What each rating would schedule next, for the buttons ("Nhớ · 3 ngày")."""
-    return {g: format_interval(schedule_card(card["card_reps"], card["card_interval"], card["card_ease"],
-                                             card["card_lapses"], g, today)["interval"])
-            for g in CARD_GRADES}
-
-
+# --------------------------------------------------------------------------- reading
 def add_reading(conn: sqlite3.Connection, title: str, week: Optional[int] = None,
                 note_date: Optional[str] = None, url: Optional[str] = None,
                 minutes: Any = None, notes: Optional[str] = None) -> int:
@@ -623,10 +569,10 @@ def reading_words(conn: sqlite3.Connection, rid: int) -> List[sqlite3.Row]:
 def capture_word(conn: sqlite3.Connection, phrase: str, meaning: Optional[str] = None,
                  context: Optional[str] = None, source_id: Optional[int] = None,
                  week: Optional[int] = None) -> Tuple[int, bool]:
-    """Save a word met while reading and put it in the flashcard deck (due today).
+    """Save a word met while reading straight into the vocabulary list.
 
-    An existing phrase (case-insensitive) is updated instead of duplicated, and joins the deck
-    if it was not in it. Returns (vocab_id, created).
+    An existing phrase (case-insensitive) is updated instead of duplicated.
+    Returns (vocab_id, created).
     """
     meaning = (meaning or "").strip() or None
     context = (context or "").strip() or None
@@ -640,62 +586,9 @@ def capture_word(conn: sqlite3.Connection, phrase: str, meaning: Optional[str] =
     with conn:
         conn.execute(
             """UPDATE vocabulary SET context = COALESCE(?, context),
-                   source_id = COALESCE(source_id, ?),
-                   card_due = COALESCE(card_due, ?) WHERE id = ?""",
-            (context, source_id, _today(), vid))
+                   source_id = COALESCE(source_id, ?) WHERE id = ?""",
+            (context, source_id, vid))
     return vid, created
-
-
-def set_card(conn: sqlite3.Connection, vid: int, enabled: bool) -> bool:
-    """Add a vocabulary row to the deck (due today, schedule reset) or take it out. Returns new state."""
-    row = conn.execute("SELECT * FROM vocabulary WHERE id=?", (int(vid),)).fetchone()
-    if row is None:
-        raise LookupError("Không tìm thấy từ vựng")
-    with conn:
-        if enabled:
-            if row["card_due"] is None:
-                conn.execute(
-                    """UPDATE vocabulary SET card_due=?, card_interval=0, card_ease=?, card_reps=0,
-                           card_lapses=0, card_reviewed_at=NULL WHERE id=?""",
-                    (_today(), CARD_START_EASE, int(vid)))
-        else:
-            conn.execute("UPDATE vocabulary SET card_due=NULL WHERE id=?", (int(vid),))
-    return enabled
-
-
-def due_cards(conn: sqlite3.Connection, today: Optional[str] = None, limit: int = 200) -> List[sqlite3.Row]:
-    """Cards due today or overdue; never-reviewed first, then oldest due, recently failed ones last."""
-    return conn.execute(
-        """SELECT * FROM vocabulary WHERE card_due IS NOT NULL AND card_due <= ?
-           ORDER BY card_due, COALESCE(card_reviewed_at, ''), id LIMIT ?""",
-        (today or _today(), limit)).fetchall()
-
-
-def review_card(conn: sqlite3.Connection, vid: int, grade: int,
-                today: Optional[date] = None) -> sqlite3.Row:
-    row = conn.execute("SELECT * FROM vocabulary WHERE id=? AND card_due IS NOT NULL", (int(vid),)).fetchone()
-    if row is None:
-        raise LookupError("Thẻ không còn trong bộ ôn")
-    nxt = schedule_card(row["card_reps"], row["card_interval"], row["card_ease"], row["card_lapses"],
-                        int(grade), today)
-    with conn:
-        conn.execute(
-            """UPDATE vocabulary SET card_reps=?, card_interval=?, card_ease=?, card_lapses=?,
-                   card_due=?, card_reviewed_at=? WHERE id=?""",
-            (nxt["reps"], nxt["interval"], nxt["ease"], nxt["lapses"], nxt["due"], _now(), int(vid)))
-    return conn.execute("SELECT * FROM vocabulary WHERE id=?", (int(vid),)).fetchone()
-
-
-def deck_stats(conn: sqlite3.Connection, today: Optional[str] = None) -> Dict[str, int]:
-    r = conn.execute(
-        """SELECT COUNT(*),
-                  COALESCE(SUM(card_due <= ?), 0),
-                  COALESCE(SUM(card_reviewed_at IS NULL), 0),
-                  COALESCE(SUM(card_interval >= 21), 0),
-                  COALESCE(SUM(card_reviewed_at LIKE ? || '%'), 0)
-           FROM vocabulary WHERE card_due IS NOT NULL""", (today or _today(), today or _today())).fetchone()
-    return {"total": int(r[0]), "due": int(r[1]), "new": int(r[2]), "mature": int(r[3]),
-            "reviewed_today": int(r[4])}
 
 
 # --------------------------------------------------------------------------- weekly reviews
