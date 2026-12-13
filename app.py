@@ -220,6 +220,7 @@ def _nav_tiles(conn: sqlite3.Connection) -> list:
     tasks_done = sum(1 for k in checks if k[0] in "me")
     review = db.get_review(conn, week_no)
     unmastered = one("SELECT COUNT(*) FROM vocabulary WHERE mastered=0 AND week_number<=?", week_no)
+    to_review = one("SELECT COUNT(*) FROM vocabulary WHERE review_due IS NOT NULL AND review_due <= ?", today_s)
     read_today = one("SELECT COUNT(*) FROM reading_notes WHERE note_date=?", today_s)
     todo_listen = one("SELECT COUNT(*) FROM listening_notes WHERE done=0")
     listened_today = one("SELECT COUNT(*) FROM listening_notes WHERE done=1 AND note_date=?", today_s)
@@ -234,6 +235,8 @@ def _nav_tiles(conn: sqlite3.Connection) -> list:
          "note": f"{tasks_done}/5 bài tập đã làm"},
         {"url": url_for("reading"), "icon": "📖", "label": "Đọc",
          "note": f"{read_today} bài hôm nay" if read_today else "Chưa đọc hôm nay", "hot": not read_today},
+        {"url": url_for("word_review"), "icon": "🔁", "label": "Ôn từ đã nhặt",
+         "note": f"{to_review} từ cần ôn" if to_review else "Không có từ cần ôn", "hot": to_review > 0},
         {"url": url_for("vocab", filter="unmastered"), "icon": "🔤", "label": "Từ vựng",
          "note": f"{unmastered} cụm cần dùng"},
         {"url": url_for("listening"), "icon": "🎧", "label": "Nghe",
@@ -521,6 +524,29 @@ def reading_word(rid: int):
     except (ValueError, LookupError) as exc:
         flash(str(exc), "error")
     return redirect(url_for("reading_detail", rid=rid) + "#capture")
+
+
+@app.get("/words/review")
+def word_review():
+    conn = get_db()
+    due = db.due_reviews(conn)
+    return render_template("word_review.html", card=due[0] if due else None, remaining=len(due),
+                           waiting=conn.execute("SELECT COUNT(*) FROM vocabulary WHERE review_due > ?",
+                                                (date.today().isoformat(),)).fetchone()[0])
+
+
+@app.post("/words/review/<int:vid>")
+def word_review_answer(vid: int):
+    try:
+        remembered = request.form.get("answer") == "yes"
+        row = db.review_word(get_db(), vid, remembered)
+        if not remembered:
+            flash(f"“{row['phrase']}”: mai gặp lại.", "ok")
+        elif row["review_due"] is None:
+            flash(f"★ “{row['phrase']}” đã qua hết các vòng ôn!", "ok")
+    except LookupError as exc:
+        flash(str(exc), "error")
+    return redirect(url_for("word_review"))
 
 
 # --------------------------------------------------------------------------- listening

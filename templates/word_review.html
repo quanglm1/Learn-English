@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf with context %}
+{% block title %}Ôn từ đã nhặt{% endblock %}
+{% block content %}
+<h1>🔁 Ôn từ đã nhặt</h1>
+<p class="muted">Từ nhặt khi đọc sẽ quay lại sau 1, 3, 7, 14, 30 ngày. Nhớ thì lâu mới gặp lại, quên thì mai gặp lại.</p>
+{% if card %}
+<section class="card" style="text-align:center">
+  <div class="muted">Còn {{ remaining }} từ</div>
+  <div style="font-size:1.7rem;font-weight:700;margin:8px 0">{{ card.phrase }}
+    <button type="button" class="btn small" data-speak="{{ card.phrase }}" aria-label="Nghe phát âm">🔊</button></div>
+  {% if card.context %}<div class="example">“{{ card.context|highlight(card.phrase) }}”</div>{% endif %}
+  <details style="margin-top:14px;text-align:left">
+    <summary class="btn primary block" style="list-style:none;justify-content:center">Xem nghĩa</summary>
+    <div style="text-align:center;margin:12px 0;font-size:1.2rem;font-weight:600">{{ card.meaning or '(chưa có nghĩa)' }}</div>
+    {% if card.example %}<div class="example" style="text-align:center">“{{ card.example }}”</div>{% endif %}
+    <div class="form-row" style="margin-top:12px">
+      {% for ans, label, cls in (('no', 'Chưa nhớ', 'danger'), ('yes', 'Nhớ rồi', 'ok')) %}
+      <form method="post" action="{{ url_for('word_review_answer', vid=card.id) }}">
+        {{ csrf() }}<input type="hidden" name="answer" value="{{ ans }}">
+        <button class="btn block {{ cls }}">{{ label }}</button>
+      </form>
+      {% endfor %}
+    </div>
+  </details>
+</section>
+{% else %}
+<section class="card"><p>🎉 Hôm nay không còn từ nào cần ôn.{% if waiting %} ({{ waiting }} từ đang chờ đến hạn.){% endif %}</p>
+  <a class="btn" href="{{ url_for('reading') }}">📖 Đi đọc và nhặt thêm từ</a></section>
+{% endif %}
+{% endblock %}

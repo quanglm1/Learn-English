@@ -5,7 +5,7 @@ Web app (và CLI) theo dõi lộ trình 52 tuần từ tiếng Anh trung cấp �
 - Giao diện web render phía server (Flask), dùng tốt trên điện thoại và desktop, có dark mode.
 - Dữ liệu lưu trong SQLite. File DB **tự tạo khi chạy lần đầu**, không commit vào git, không bao giờ bị ghi đè, tự sao lưu hằng ngày.
 - Giáo trình dựa trên *Lộ trình toàn diện 52 tuần – 5 kỹ năng*: 2 ca Sáng (nạp) và Tối (xuất), test Chủ Nhật, test tháng, benchmark quý, **840 cụm từ** (đủ 20 cụm/tuần ở Q1–Q3 và 15 cụm/tuần ở Q4), cụm nào cũng có nghĩa và câu ví dụ.
-- **Đọc:** mở một bài đọc, nhặt từ mới ngay khi gặp (từ + nghĩa + câu trong bài) — từ vào thẳng kho *Từ vựng*, trùng thì cập nhật; có nút 🔊 nghe phát âm.
+- **Đọc:** mở một bài đọc, nhặt từ mới ngay khi gặp (từ + nghĩa + câu trong bài) — từ vào thẳng kho *Từ vựng*, trùng thì cập nhật; có nút 🔊 nghe phát âm. Màn *Ôn từ đã nhặt* nhắc lại từ sau 1/3/7/14/30 ngày (Nhớ rồi / Chưa nhớ).
 - **Nghe:** ghi chú nguồn đã nghe (link, phút, ý chính, cụm mới) và đánh dấu đã nghe/chưa nghe.
 - **Nói:** upload file ghi âm lên **Backblaze B2** (S3 API, có thể đặt CDN phía trước), nghe lại ngay trên app, dán transcript Otter.ai, ghi % Otter đúng, tự chấm điểm, ghi nhận xét.
 - Checklist đánh dấu từng bài tập trong tuần và bài test Chủ Nhật.

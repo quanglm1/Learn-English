@@ -5,7 +5,7 @@ import sys
 import tempfile
 import unittest
 from contextlib import redirect_stdout
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -232,6 +232,24 @@ class ReadingTestCase(unittest.TestCase):
             db.add_reading(self.conn, "  ")
         with self.assertRaises(ValueError):
             db.add_reading(self.conn, "t", url="javascript:alert(1)")
+
+    def test_spaced_review_loop(self):
+        vid, _ = db.capture_word(self.conn, "flibbertigibbet", "x")
+        self.assertEqual(db.due_reviews(self.conn), [])                       # just met it: first look is tomorrow
+        tomorrow = (date.today() + timedelta(days=1)).isoformat()
+        self.assertEqual(db.due_reviews(self.conn, tomorrow)[0]["id"], vid)
+        d = date(2026, 1, 1)
+        seen = []
+        for _ in range(4):
+            seen.append(db.review_word(self.conn, vid, True, d)["review_due"])
+        self.assertEqual(seen, ["2026-01-04", "2026-01-08", "2026-01-15", "2026-01-31"])
+        row = db.review_word(self.conn, vid, False, d)                        # forgot -> restart
+        self.assertEqual((row["review_step"], row["review_due"]), (0, "2026-01-02"))
+        for _ in range(5):
+            row = db.review_word(self.conn, vid, True, d)
+        self.assertIsNone(row["review_due"])                                  # finished all rounds
+        with self.assertRaises(LookupError):
+            db.review_word(self.conn, vid, True, d)
 
     def test_old_db_migrates_and_delete_keeps_words(self):
         old = Path(self.tmp.name) / "old.db"

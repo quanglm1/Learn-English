@@ -22,7 +22,7 @@
     <nav class="topnav">
       {{ nav_link('dashboard', 'Hôm nay', '') }}
       {{ nav_link('weeks', 'Lộ trình', '', ('week',)) }}
-      {{ nav_link('reading', 'Đọc', '', ('reading_detail',)) }}
+      {{ nav_link('reading', 'Đọc', '', ('reading_detail', 'word_review')) }}
       {{ nav_link('vocab', 'Từ vựng', '') }}
       {{ nav_link('listening', 'Nghe', '') }}
       {{ nav_link('speaking', 'Nói', '') }}
@@ -47,7 +47,7 @@
 </main>
 <nav class="tabbar">
   {{ nav_link('dashboard', 'Hôm nay', '🏠') }}
-  {{ nav_link('reading', 'Đọc', '📖', ('reading_detail',)) }}
+  {{ nav_link('reading', 'Đọc', '📖', ('reading_detail', 'word_review')) }}
   {{ nav_link('vocab', 'Từ vựng', '🔤') }}
   {{ nav_link('listening', 'Nghe', '🎧') }}
   {{ nav_link('speaking', 'Nói', '🎙️') }}

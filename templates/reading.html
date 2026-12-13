@@ -5,6 +5,8 @@
 <h1>📖 Đọc</h1>
 <p class="muted">Mở một bài đọc, <b>nhặt từ mới ngay khi gặp</b> — từ vào thẳng kho từ vựng.</p>
 
+<a class="btn block" href="{{ url_for('word_review') }}" style="margin-bottom:14px">🔁 Ôn từ đã nhặt</a>
+
 <section class="card">
   <h2>＋ Bài đọc mới</h2>
   {% if hint %}<p class="muted">Gợi ý tuần {{ week }}: {{ hint }}</p>{% endif %}

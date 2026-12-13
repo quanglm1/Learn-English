@@ -187,6 +187,8 @@ MIGRATIONS = {
     "vocabulary": [
         ("context", "TEXT"),
         ("source_id", "INTEGER REFERENCES reading_notes(id) ON DELETE SET NULL"),
+        ("review_due", "TEXT"),                       # NULL = not in the review loop
+        ("review_step", "INTEGER NOT NULL DEFAULT 0"),
     ],
 }
 
@@ -586,9 +588,37 @@ def capture_word(conn: sqlite3.Connection, phrase: str, meaning: Optional[str] =
     with conn:
         conn.execute(
             """UPDATE vocabulary SET context = COALESCE(?, context),
-                   source_id = COALESCE(source_id, ?) WHERE id = ?""",
-            (context, source_id, vid))
+                   source_id = COALESCE(source_id, ?),
+                   review_due = COALESCE(review_due, ?) WHERE id = ?""",
+            (context, source_id, (date.today() + timedelta(days=1)).isoformat(), vid))
     return vid, created
+
+
+REVIEW_INTERVALS = (1, 3, 7, 14, 30)   # days until the next look, by step
+
+
+def due_reviews(conn: sqlite3.Connection, today: Optional[str] = None) -> List[sqlite3.Row]:
+    return conn.execute(
+        "SELECT * FROM vocabulary WHERE review_due IS NOT NULL AND review_due <= ? ORDER BY review_due, id",
+        (today or _today(),)).fetchall()
+
+
+def review_word(conn: sqlite3.Connection, vid: int, remembered: bool,
+                today: Optional[date] = None) -> sqlite3.Row:
+    """Spaced review: remembered -> next longer gap (after the last gap, leave the loop);
+    not remembered -> back to the start, see it again tomorrow."""
+    row = conn.execute("SELECT * FROM vocabulary WHERE id=? AND review_due IS NOT NULL", (int(vid),)).fetchone()
+    if row is None:
+        raise LookupError("Từ này không còn trong danh sách ôn")
+    today = today or date.today()
+    step = row["review_step"] + 1 if remembered else 0
+    if step >= len(REVIEW_INTERVALS):
+        due = None
+    else:
+        due = (today + timedelta(days=REVIEW_INTERVALS[step])).isoformat()
+    with conn:
+        conn.execute("UPDATE vocabulary SET review_step=?, review_due=? WHERE id=?", (step, due, int(vid)))
+    return conn.execute("SELECT * FROM vocabulary WHERE id=?", (int(vid),)).fetchone()
 
 
 # --------------------------------------------------------------------------- weekly reviews
