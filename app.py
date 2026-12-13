@@ -13,6 +13,7 @@ import hmac
 import logging
 import os
 import random
+import re
 import secrets
 import sqlite3
 import tempfile
@@ -219,6 +220,8 @@ def _nav_tiles(conn: sqlite3.Connection) -> list:
     tasks_done = sum(1 for k in checks if k[0] in "me")
     review = db.get_review(conn, week_no)
     unmastered = one("SELECT COUNT(*) FROM vocabulary WHERE mastered=0 AND week_number<=?", week_no)
+    deck = db.deck_stats(conn)
+    read_today = one("SELECT COUNT(*) FROM reading_notes WHERE note_date=?", today_s)
     todo_listen = one("SELECT COUNT(*) FROM listening_notes WHERE done=0")
     listened_today = one("SELECT COUNT(*) FROM listening_notes WHERE done=1 AND note_date=?", today_s)
     rec_today = one("SELECT COUNT(*) FROM recordings WHERE rec_date=?", today_s)
@@ -230,6 +233,11 @@ def _nav_tiles(conn: sqlite3.Connection) -> list:
     return [
         {"url": url_for("week", n=week_no), "icon": "📅", "label": f"Tuần {week_no}",
          "note": f"{tasks_done}/5 bài tập đã làm"},
+        {"url": url_for("reading"), "icon": "📖", "label": "Đọc",
+         "note": f"{read_today} bài hôm nay" if read_today else "Chưa đọc hôm nay", "hot": not read_today},
+        {"url": url_for("flashcards"), "icon": "🃏", "label": "Flashcard",
+         "note": (f"{deck['due']} thẻ cần ôn" if deck["due"] else
+                  ("Đã ôn xong ✔" if deck["total"] else "Chưa có thẻ")), "hot": deck["due"] > 0},
         {"url": url_for("vocab", filter="unmastered"), "icon": "🔤", "label": "Từ vựng",
          "note": f"{unmastered} cụm cần dùng"},
         {"url": url_for("listening"), "icon": "🎧", "label": "Nghe",
@@ -439,6 +447,136 @@ def vocab_use(vid: int):
 def vocab_delete(vid: int):
     if db.delete_vocab(get_db(), vid):
         flash("Đã xoá cụm từ.", "ok")
+    return redirect(_safe_next(url_for("vocab")))
+
+
+# --------------------------------------------------------------------------- reading + flashcards
+@app.template_filter("highlight")
+def _highlight(text, phrase):
+    """Escape `text` and wrap occurrences of `phrase` in <mark> (case-insensitive)."""
+    from markupsafe import Markup, escape
+    safe, needle = str(escape(text or "")), str(escape((phrase or "").strip()))
+    if not needle:
+        return Markup(safe)
+    return Markup(re.sub(re.escape(needle), lambda m: f"<mark>{m.group(0)}</mark>", safe, flags=re.I))
+
+
+def _clean(name: str) -> str:
+    return (request.form.get(name) or "").strip()
+
+
+@app.get("/reading")
+def reading():
+    conn = get_db()
+    week_no = db.get_current_week_number(conn)
+    tasks = db.get_week(conn, week_no)["tasks"]
+    hint = next((t for t in tasks if "đọc" in t.lower() or "read" in t.lower()), "")
+    return render_template("reading.html", rows=db.list_reading(conn), week=week_no,
+                           hint=hint, deck=db.deck_stats(conn))
+
+
+@app.post("/reading")
+def reading_add():
+    f = request.form
+    try:
+        rid = db.add_reading(get_db(), f.get("title", ""), week=int(f["week"]) if f.get("week") else None,
+                             note_date=f.get("date") or None, url=f.get("url"), minutes=f.get("minutes"),
+                             notes=f.get("notes"))
+    except ValueError as exc:
+        flash(str(exc), "error")
+        return redirect(url_for("reading"))
+    flash("Đã mở bài đọc — nhặt từ mới ngay bên dưới.", "ok")
+    return redirect(url_for("reading_detail", rid=rid) + "#capture")
+
+
+@app.get("/reading/<int:rid>")
+def reading_detail(rid: int):
+    conn = get_db()
+    r = db.get_reading(conn, rid)
+    if r is None:
+        abort(404)
+    return render_template("reading_detail.html", r=r, words=db.reading_words(conn, rid),
+                           deck=db.deck_stats(conn))
+
+
+@app.post("/reading/<int:rid>")
+def reading_update(rid: int):
+    f = request.form
+    try:
+        db.update_reading(get_db(), rid, f.get("title", ""), f.get("url"), f.get("minutes"), f.get("notes"))
+        flash("Đã cập nhật bài đọc.", "ok")
+    except ValueError as exc:
+        flash(str(exc), "error")
+    return redirect(url_for("reading_detail", rid=rid))
+
+
+@app.post("/reading/<int:rid>/delete")
+def reading_delete(rid: int):
+    if db.delete_reading(get_db(), rid):
+        flash("Đã xoá bài đọc (các thẻ từ vẫn được giữ).", "ok")
+    return redirect(url_for("reading"))
+
+
+@app.post("/reading/<int:rid>/word")
+def reading_word(rid: int):
+    """Quick capture while reading: stays on the page so the next word can be typed right away."""
+    try:
+        _, created = db.capture_word(get_db(), request.form.get("phrase", ""), _clean("meaning"),
+                                     _clean("context"), source_id=rid)
+        flash("＋ Đã thêm thẻ." if created else "Từ đã có — đã cập nhật và đưa vào bộ thẻ.", "ok")
+    except (ValueError, LookupError) as exc:
+        flash(str(exc), "error")
+    return redirect(url_for("reading_detail", rid=rid) + "#capture")
+
+
+@app.get("/flashcards")
+def flashcards():
+    conn = get_db()
+    due = db.due_cards(conn)
+    card = due[0] if due else None
+    upcoming = None
+    if card is None:
+        upcoming = conn.execute(
+            "SELECT MIN(card_due) FROM vocabulary WHERE card_due IS NOT NULL").fetchone()[0]
+    return render_template("flashcards.html", card=card, remaining=len(due), deck=db.deck_stats(conn),
+                           previews=db.card_previews(card) if card else None, upcoming=upcoming,
+                           grades=db.CARD_GRADES)
+
+
+@app.post("/flashcards")
+def flashcards_add():
+    """Quick-add a card without a reading session."""
+    try:
+        _, created = db.capture_word(get_db(), request.form.get("phrase", ""), _clean("meaning"),
+                                     _clean("context"))
+        flash("＋ Đã thêm thẻ." if created else "Từ đã có — đã cập nhật và đưa vào bộ thẻ.", "ok")
+    except (ValueError, LookupError) as exc:
+        flash(str(exc), "error")
+    return redirect(url_for("flashcards"))
+
+
+@app.post("/flashcards/<int:vid>/rate")
+def flashcards_rate(vid: int):
+    try:
+        row = db.review_card(get_db(), vid, int(request.form.get("grade", "")))
+        if row["card_due"] > date.today().isoformat():
+            flash(f"“{row['phrase']}”: gặp lại sau {db.format_interval(row['card_interval'])}.", "ok")
+    except ValueError:
+        flash("Mức đánh giá không hợp lệ.", "error")
+    except LookupError as exc:
+        flash(str(exc), "error")
+    return redirect(url_for("flashcards"))
+
+
+@app.post("/vocab/<int:vid>/card")
+def vocab_card(vid: int):
+    conn = get_db()
+    row = conn.execute("SELECT card_due, phrase FROM vocabulary WHERE id=?", (vid,)).fetchone()
+    if row is None:
+        flash("Không tìm thấy từ vựng.", "error")
+    else:
+        on = db.set_card(conn, vid, row["card_due"] is None)
+        flash(f"🃏 “{row['phrase']}” đã vào bộ flashcard." if on else f"“{row['phrase']}” đã ra khỏi bộ flashcard.", "ok")
     return redirect(_safe_next(url_for("vocab")))
 
 

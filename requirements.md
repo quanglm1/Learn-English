@@ -64,6 +64,13 @@
 - Chống trùng không phân biệt hoa/thường (unique index trên `LOWER(phrase)`); thêm lại cụm đã có sẽ cập nhật nghĩa/ví dụ.
 - Tra cứu theo ID hoặc cụm từ. Khi `times_used >= 3` → tự đặt `mastered = 1`.
 
+### FR-06b — Đọc & Flashcard (`reading_notes`, cột `card_*` của `vocabulary`)
+- Bài đọc: tiêu đề, link (http/https), số phút, ghi chú; từ nhặt khi đọc gắn với bài qua `vocabulary.source_id` (xoá bài không xoá từ/thẻ).
+- Nhặt từ: cụm từ + nghĩa + câu ngữ cảnh; trùng cụm (không phân biệt hoa/thường) thì cập nhật, không nhân đôi; tự vào bộ thẻ, đến hạn ngay hôm nay.
+- Một dòng `vocabulary` thuộc bộ thẻ khi `card_due IS NOT NULL`; lịch ôn: `card_interval`, `card_ease` (≥ 1.3), `card_reps`, `card_lapses`, `card_reviewed_at`.
+- Ôn thẻ: 4 mức Quên(0)/Khó(1)/Nhớ(2)/Dễ(3); Quên đặt lại về hôm nay, các mức còn lại tăng khoảng cách (tối đa 365 ngày). Ôn thẻ **không** tính vào `times_used`/mastered (chỉ việc dùng thật mới tính).
+- DB cũ được migrate tự động (ALTER TABLE) khi mở.
+
 ### FR-06 — Nghe: ghi chú & đánh dấu (`listening_notes`)
 - Mỗi mục: tuần, ngày, nguồn (bắt buộc), link `http(s)`, số phút, loại (nghe hiểu/chép chính tả/shadowing/podcast/video/họp thật), ghi chú ý chính & câu nghe chưa ra, cụm từ mới, trạng thái **đã nghe/chưa nghe** (có thời điểm đánh dấu).
 - Thêm sẵn ở trạng thái “chưa nghe” để làm danh sách cần nghe; trang Hôm nay hiện tối đa 5 mục cần nghe, tick 1 chạm.

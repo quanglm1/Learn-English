@@ -5,6 +5,7 @@ Web app (và CLI) theo dõi lộ trình 52 tuần từ tiếng Anh trung cấp �
 - Giao diện web render phía server (Flask), dùng tốt trên điện thoại và desktop, có dark mode.
 - Dữ liệu lưu trong SQLite. File DB **tự tạo khi chạy lần đầu**, không commit vào git, không bao giờ bị ghi đè, tự sao lưu hằng ngày.
 - Giáo trình dựa trên *Lộ trình toàn diện 52 tuần – 5 kỹ năng*: 2 ca Sáng (nạp) và Tối (xuất), test Chủ Nhật, test tháng, benchmark quý, **840 cụm từ** (đủ 20 cụm/tuần ở Q1–Q3 và 15 cụm/tuần ở Q4), cụm nào cũng có nghĩa và câu ví dụ.
+- **Đọc + Flashcard (thay Anki tracker):** mở một bài đọc, nhặt từ mới ngay khi gặp (từ + nghĩa + câu trong bài) → tự thành flashcard. Màn *Flashcard* ôn theo lặp lại ngắt quãng (SM-2 rút gọn: Quên / Khó / Nhớ / Dễ, phím tắt Space + 1–4, nút 🔊 đọc từ). Cụm từ có sẵn trong giáo trình cũng thêm được vào bộ thẻ bằng nút 🃏 ở trang Từ vựng.
 - **Nghe:** ghi chú nguồn đã nghe (link, phút, ý chính, cụm mới) và đánh dấu đã nghe/chưa nghe.
 - **Nói:** upload file ghi âm lên **Backblaze B2** (S3 API, có thể đặt CDN phía trước), nghe lại ngay trên app, dán transcript Otter.ai, ghi % Otter đúng, tự chấm điểm, ghi nhận xét.
 - Checklist đánh dấu từng bài tập trong tuần và bài test Chủ Nhật.
@@ -21,7 +22,7 @@ Web app (và CLI) theo dõi lộ trình 52 tuần từ tiếng Anh trung cấp �
 ├── storage.py                 # Lưu file ghi âm: Backblaze B2 (S3 API) hoặc ổ đĩa
 ├── dbsync.py                  # Đồng bộ file SQLite với B2 (cho Render Free)
 ├── tracker.py                 # CLI (dùng chung db.py)
-├── templates/  static/        # Giao diện
+├── templates/  static/        # Giao diện (reading*.html, flashcards.html: nhặt từ + ôn thẻ)
 ├── data/syllabus_52_weeks.json  # Giáo trình (nguồn nội dung duy nhất)
 ├── render.yaml                # Blueprint deploy lên Render
 ├── requirements.txt           # Flask + gunicorn

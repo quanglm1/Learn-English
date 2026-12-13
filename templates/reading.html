@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf with context %}
+{% block title %}Đọc · Nhặt từ mới{% endblock %}
+{% block content %}
+<h1>📖 Đọc</h1>
+<p class="muted">Mở một bài đọc, <b>nhặt từ mới ngay khi gặp</b> — mỗi từ tự thành flashcard và được lên lịch ôn.</p>
+
+<a class="card tile {{ 'hot' if deck.due }}" href="{{ url_for('flashcards') }}" style="display:flex">
+  <span class="tile-ico">🃏</span>
+  <span class="tile-text"><b>Flashcard</b><small>{{ deck.due }} thẻ cần ôn · {{ deck.total }} thẻ trong bộ</small></span>
+</a>
+
+<section class="card">
+  <h2>＋ Bài đọc mới</h2>
+  {% if hint %}<p class="muted">Gợi ý tuần {{ week }}: {{ hint }}</p>{% endif %}
+  <form method="post" action="{{ url_for('reading_add') }}" class="stack">
+    {{ csrf() }}
+    <label>Tên bài / nguồn</label>
+    <input type="text" name="title" required placeholder="VD: Stripe docs – Idempotent requests">
+    <label>Link (không bắt buộc)</label>
+    <input type="text" name="url" inputmode="url" placeholder="https://…">
+    <div class="form-row">
+      <div><label>Số phút</label><input type="number" name="minutes" min="1" max="600" inputmode="numeric" placeholder="15"></div>
+      <div><label>Tuần</label><input type="number" name="week" min="1" max="52" value="{{ week }}"></div>
+    </div>
+    <button class="btn primary block">Bắt đầu đọc →</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Các bài đã đọc</h2>
+  {% if rows %}
+  <ul class="clean">
+  {% for r in rows %}
+    <li>
+      <a href="{{ url_for('reading_detail', rid=r.id) }}"><b>{{ r.title }}</b></a><br>
+      <small>{{ r.note_date }} · <a href="{{ url_for('week', n=r.week_number) }}">T{{ r.week_number }}</a>{% if r.minutes %} · {{ r.minutes }}'{% endif %} · 🔤 {{ r.word_count }} từ</small>
+    </li>
+  {% endfor %}
+  </ul>
+  {% else %}<p class="muted">Chưa có bài đọc nào.</p>{% endif %}
+</section>
+{% endblock %}

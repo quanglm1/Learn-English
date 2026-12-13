@@ -25,6 +25,28 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
+  // Pronunciation (browser text-to-speech; button hidden when unsupported)
+  document.querySelectorAll("[data-speak]").forEach((btn) => {
+    if (!("speechSynthesis" in window)) { btn.hidden = true; return; }
+    btn.addEventListener("click", () => {
+      const u = new SpeechSynthesisUtterance(btn.dataset.speak);
+      u.lang = "en-US";
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(u);
+    });
+  });
+
+  // Flashcards: Space / Enter reveals the answer, 1-4 rate it
+  const fc = document.getElementById("fc-answer");
+  if (fc) {
+    document.addEventListener("keydown", (e) => {
+      if (e.target.closest("input, textarea, select")) return;
+      if (!fc.open && (e.key === " " || e.key === "Enter")) { e.preventDefault(); fc.open = true; return; }
+      const n = Number(e.key);
+      if (fc.open && n >= 1 && n <= 4) fc.querySelectorAll(".fc-grades form")[n - 1].requestSubmit();
+    });
+  }
+
   // Quiz score
   const quiz = document.getElementById("quiz");
   if (quiz) {

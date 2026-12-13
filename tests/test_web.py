@@ -81,6 +81,51 @@ class WebTestCase(unittest.TestCase):
         self.client.post(f"/speaking/{rid}/delete", data={"csrf": tok})
         self.assertEqual(self.client.get(f"/media/{rid}").status_code, 404)
 
+    def test_reading_and_flashcards(self):
+        tok = self._login()
+        for url in ["/reading", "/flashcards"]:
+            self.assertEqual(self.client.get(url).status_code, 200, url)
+        r = self.client.post("/reading", data={"csrf": tok, "title": "Stripe docs", "url": "https://stripe.com",
+                                               "minutes": "15"}, follow_redirects=True)
+        html = r.get_data(as_text=True)
+        self.assertIn("Nhặt từ mới", html)
+        conn = self.app.db.get_connection()
+        rid = conn.execute("SELECT MAX(id) FROM reading_notes").fetchone()[0]
+        conn.close()
+        r = self.client.post(f"/reading/{rid}/word", data={
+            "csrf": tok, "phrase": "zzidem <b>", "meaning": "bất biến",
+            "context": "The endpoint is zzidem <b> so retries are safe."}, follow_redirects=True)
+        html = r.get_data(as_text=True)
+        self.assertIn("Đã thêm thẻ", html)
+        self.assertIn("<mark>zzidem &lt;b&gt;</mark>", html)     # highlighted and escaped
+        self.assertNotIn("<b> so retries", html)
+        html = self.client.get("/flashcards").get_data(as_text=True)
+        self.assertIn("zzidem &lt;b&gt;", html)
+        self.assertIn("Xem đáp án", html)
+        conn = self.app.db.get_connection()
+        vid = self.app.db.find_vocab(conn, "zzidem <b>")["id"]
+        conn.close()
+        # CSRF enforced, bad grade rejected, good grade reschedules
+        r = self.client.post(f"/flashcards/{vid}/rate", data={"grade": "2"}, follow_redirects=True)
+        self.assertIn("hết hạn", r.get_data(as_text=True))
+        self.assertIn("Xem đáp án", self.client.get("/flashcards").get_data(as_text=True))  # still due
+        r = self.client.post(f"/flashcards/{vid}/rate", data={"csrf": tok, "grade": "7"}, follow_redirects=True)
+        self.assertIn("không hợp lệ", r.get_data(as_text=True))
+        r = self.client.post(f"/flashcards/{vid}/rate", data={"csrf": tok, "grade": "2"}, follow_redirects=True)
+        html = r.get_data(as_text=True)
+        self.assertIn("gặp lại sau 1 ngày", html)
+        self.assertIn("Đã ôn xong", html)
+        # vocab page shows the deck toggle; toggling out then in works
+        self.assertIn("🃏", self.client.get("/vocab").get_data(as_text=True))
+        r = self.client.post(f"/vocab/{vid}/card", data={"csrf": tok, "next": "/vocab"}, follow_redirects=True)
+        self.assertIn("ra khỏi bộ flashcard", r.get_data(as_text=True))
+        self.assertEqual(self.client.get(f"/reading/{rid}").status_code, 200)
+        self.assertEqual(self.client.get("/reading/99999").status_code, 404)
+        self.client.post(f"/reading/{rid}/delete", data={"csrf": tok})
+        self.assertEqual(self.client.get(f"/reading/{rid}").status_code, 404)
+        for url in ["/", "/more", "/vocab"]:
+            self.assertEqual(self.client.get(url).status_code, 200, url)
+
 
 if __name__ == "__main__":
     unittest.main()

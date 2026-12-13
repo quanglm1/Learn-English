@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf with context %}
+{% block title %}Đọc · {{ r.title }}{% endblock %}
+{% block content %}
+<h1>📖 {{ r.title }}</h1>
+<p class="muted">{{ r.note_date }} · <a href="{{ url_for('week', n=r.week_number) }}">Tuần {{ r.week_number }}</a>{% if r.minutes %} · {{ r.minutes }} phút{% endif %}
+  {% if r.url %} · <a href="{{ r.url }}" target="_blank" rel="noopener noreferrer">Mở bài đọc ↗</a>{% endif %}</p>
+{% if r.notes %}<p style="white-space:pre-line">{{ r.notes }}</p>{% endif %}
+
+<section class="card" id="capture">
+  <h2>＋ Nhặt từ mới</h2>
+  <form method="post" action="{{ url_for('reading_word', rid=r.id) }}" class="stack">
+    {{ csrf() }}
+    <label>Từ / cụm từ</label>
+    <input type="text" name="phrase" required autofocus autocapitalize="off" autocomplete="off" placeholder="VD: idempotent">
+    <label>Nghĩa (tiếng Việt hoặc tiếng Anh đơn giản)</label>
+    <input type="text" name="meaning" autocomplete="off" placeholder="bất biến khi gọi lại nhiều lần">
+    <label>Câu trong bài (giúp nhớ theo ngữ cảnh)</label>
+    <textarea name="context" rows="2" placeholder="Retries are safe because the endpoint is idempotent."></textarea>
+    <button class="btn primary block">Thêm vào flashcard</button>
+  </form>
+</section>
+
+<section class="card">
+  <div class="spread"><h2>{{ words|length }} từ trong bài này</h2>
+    <a class="btn small" href="{{ url_for('flashcards') }}">🃏 Ôn thẻ ({{ deck.due }})</a></div>
+  {% if words %}
+  <ul class="clean">
+  {% for v in words %}
+    <li class="vocab-item">
+      <div class="body">
+        <div><span class="phrase">{{ v.phrase }}</span> <button type="button" class="btn small" data-speak="{{ v.phrase }}" title="Nghe phát âm" aria-label="Nghe phát âm">🔊</button></div>
+        {% if v.meaning %}<div>{{ v.meaning }}</div>{% endif %}
+        {% if v.context %}<div class="example">“{{ v.context|highlight(v.phrase) }}”</div>{% endif %}
+      </div>
+      <div class="stack center">
+        <small>{% if v.card_due %}ôn {{ v.card_due }}{% else %}ngoài bộ thẻ{% endif %}</small>
+        <form method="post" action="{{ url_for('vocab_card', vid=v.id) }}">
+          {{ csrf() }}<input type="hidden" name="next" value="{{ request.path }}">
+          <button class="btn small">{{ 'Bỏ khỏi thẻ' if v.card_due else '＋ Vào thẻ' }}</button>
+        </form>
+      </div>
+    </li>
+  {% endfor %}
+  </ul>
+  {% else %}<p class="muted">Chưa nhặt từ nào. Gặp từ lạ khi đọc thì thêm ngay ở form trên.</p>{% endif %}
+</section>
+
+<section class="card">
+  <details>
+    <summary>Sửa / xoá bài đọc</summary>
+    <form method="post" action="{{ url_for('reading_update', rid=r.id) }}" class="stack">
+      {{ csrf() }}
+      <input type="text" name="title" value="{{ r.title }}" required>
+      <input type="text" name="url" value="{{ r.url or '' }}" placeholder="https://…">
+      <input type="number" name="minutes" min="1" value="{{ r.minutes or '' }}" placeholder="phút">
+      <textarea name="notes" placeholder="Ghi chú">{{ r.notes or '' }}</textarea>
+      <button class="btn small">Lưu thay đổi</button>
+    </form>
+    <form method="post" action="{{ url_for('reading_delete', rid=r.id) }}" onsubmit="return confirm('Xoá bài đọc này? Các thẻ từ vẫn được giữ.')" style="margin-top:8px">
+      {{ csrf() }}<button class="btn small danger">Xoá bài đọc</button>
+    </form>
+  </details>
+</section>
+{% endblock %}

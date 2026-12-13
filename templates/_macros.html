@@ -48,12 +48,17 @@
       {% if show_week and v.week_number %} <a class="badge" href="{{ url_for('week', n=v.week_number) }}">T{{ v.week_number }}</a>{% endif %}</div>
     {% if v.meaning %}<div>{{ v.meaning }}</div>{% endif %}
     {% if v.example %}<div class="example">“{{ v.example }}”</div>{% endif %}
+    {% if v.context %}<div class="example">📖 “{{ v.context|highlight(v.phrase) }}”</div>{% endif %}
   </div>
   <div class="stack center">
     {{ use_dots(v.times_used) }}
     <form method="post" action="{{ url_for('vocab_use', vid=v.id) }}">
       {{ csrf() }}<input type="hidden" name="next" value="{{ next_url }}">
       <button class="btn small" title="Tôi vừa dùng cụm này khi nói/viết thật">+1 dùng</button>
+    </form>
+    <form method="post" action="{{ url_for('vocab_card', vid=v.id) }}">
+      {{ csrf() }}<input type="hidden" name="next" value="{{ next_url }}">
+      <button class="btn small" title="{{ 'Bỏ khỏi bộ flashcard' if v.card_due else 'Thêm vào bộ flashcard để ôn lặp lại' }}">{{ '🃏 ✔' if v.card_due else '🃏 ＋' }}</button>
     </form>
     {% if allow_delete %}
     <form method="post" action="{{ url_for('vocab_delete', vid=v.id) }}" onsubmit="return confirm('Xoá cụm “{{ v.phrase }}”?')">

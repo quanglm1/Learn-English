@@ -126,6 +126,18 @@ CREATE TABLE IF NOT EXISTS listening_notes (
 );
 CREATE INDEX IF NOT EXISTS idx_listening_week ON listening_notes(week_number);
 
+CREATE TABLE IF NOT EXISTS reading_notes (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    week_number  INTEGER NOT NULL REFERENCES weeks(week_number) ON DELETE CASCADE,
+    note_date    TEXT NOT NULL CHECK (note_date GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+    title        TEXT NOT NULL CHECK (length(trim(title)) > 0),
+    url          TEXT,
+    minutes      INTEGER CHECK (minutes IS NULL OR minutes > 0),
+    notes        TEXT,
+    created_at   TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+);
+CREATE INDEX IF NOT EXISTS idx_reading_week ON reading_notes(week_number);
+
 CREATE TABLE IF NOT EXISTS task_checks (
     week_number  INTEGER NOT NULL REFERENCES weeks(week_number) ON DELETE CASCADE,
     task_key     TEXT NOT NULL CHECK (length(task_key) BETWEEN 1 AND 20),
@@ -172,6 +184,17 @@ MIGRATIONS = {
         ("test_type", "TEXT NOT NULL DEFAULT 'weekly' CHECK (test_type IN ('weekly','monthly','quarter','final'))"),
         ("pass_score", "REAL CHECK (pass_score IS NULL OR pass_score BETWEEN 1.0 AND 5.0)"),
     ],
+    # Flashcards: a vocabulary row is "in the deck" when card_due is not NULL.
+    "vocabulary": [
+        ("context", "TEXT"),
+        ("source_id", "INTEGER REFERENCES reading_notes(id) ON DELETE SET NULL"),
+        ("card_due", "TEXT"),
+        ("card_interval", "INTEGER NOT NULL DEFAULT 0"),
+        ("card_ease", "REAL NOT NULL DEFAULT 2.5"),
+        ("card_reps", "INTEGER NOT NULL DEFAULT 0"),
+        ("card_lapses", "INTEGER NOT NULL DEFAULT 0"),
+        ("card_reviewed_at", "TEXT"),
+    ],
 }
 
 
@@ -183,6 +206,8 @@ def init_db(conn: sqlite3.Connection) -> None:
             for name, definition in cols:
                 if name not in existing:
                     conn.execute(f"ALTER TABLE {table} ADD COLUMN {name} {definition}")
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_vocab_card_due ON vocabulary(card_due)")
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_vocab_source ON vocabulary(source_id)")
 
 
 _META_CACHE: Dict[str, Any] = {}
@@ -488,6 +513,189 @@ def list_vocab(
         params += [like, like]
     sql += " ORDER BY week_number, id"
     return conn.execute(sql, params).fetchall()
+
+
+# --------------------------------------------------------------------------- reading + flashcards
+CARD_GRADES: Dict[int, str] = {0: "Quên", 1: "Khó", 2: "Nhớ", 3: "Dễ"}
+CARD_START_EASE = 2.5
+CARD_MIN_EASE = 1.3
+CARD_MAX_INTERVAL = 365
+
+
+def schedule_card(reps: int, interval: int, ease: float, lapses: int, grade: int,
+                  today: Optional[date] = None) -> Dict[str, Any]:
+    """Simplified SM-2 (Anki-like). grade: 0 quên, 1 khó, 2 nhớ, 3 dễ. Pure function."""
+    if grade not in CARD_GRADES:
+        raise ValueError("Mức đánh giá không hợp lệ")
+    today = today or date.today()
+    if grade == 0:
+        reps, interval, lapses = 0, 0, lapses + 1
+        ease = max(CARD_MIN_EASE, ease - 0.2)
+    else:
+        if reps == 0:
+            interval = {1: 1, 2: 1, 3: 4}[grade]
+        else:
+            base = max(interval, 1)
+            factor = {1: 1.2, 2: ease, 3: ease * 1.3}[grade]
+            interval = max(base + 1, round(base * factor))
+            if reps == 1 and grade == 2:
+                interval = max(interval, 3)
+        interval = min(interval, CARD_MAX_INTERVAL)
+        reps += 1
+        ease = max(CARD_MIN_EASE, ease + {1: -0.15, 2: 0.0, 3: 0.15}[grade])
+    return {"reps": reps, "interval": interval, "ease": round(ease, 2), "lapses": lapses,
+            "due": (today + timedelta(days=interval)).isoformat()}
+
+
+def format_interval(days: int) -> str:
+    if days <= 0:
+        return "lát nữa"
+    if days < 60:
+        return f"{days} ngày"
+    return f"{round(days / 30)} tháng"
+
+
+def card_previews(card: sqlite3.Row, today: Optional[date] = None) -> Dict[int, str]:
+    """What each rating would schedule next, for the buttons ("Nhớ · 3 ngày")."""
+    return {g: format_interval(schedule_card(card["card_reps"], card["card_interval"], card["card_ease"],
+                                             card["card_lapses"], g, today)["interval"])
+            for g in CARD_GRADES}
+
+
+def add_reading(conn: sqlite3.Connection, title: str, week: Optional[int] = None,
+                note_date: Optional[str] = None, url: Optional[str] = None,
+                minutes: Any = None, notes: Optional[str] = None) -> int:
+    title = (title or "").strip()
+    if not title:
+        raise ValueError("Cần nhập tên bài đọc")
+    url = (url or "").strip() or None
+    if url and not re.match(r"^https?://", url):
+        raise ValueError("Link phải bắt đầu bằng http:// hoặc https://")
+    minutes_i = _opt_int(minutes)
+    if minutes_i is not None and minutes_i <= 0:
+        raise ValueError("Số phút phải > 0")
+    week = _validate_week(week) if week is not None else get_current_week_number(conn)
+    note_date = _validate_date(note_date) if note_date else _today()
+    with conn:
+        cur = conn.execute(
+            """INSERT INTO reading_notes (week_number, note_date, title, url, minutes, notes)
+               VALUES (?, ?, ?, ?, ?, ?)""",
+            (week, note_date, title, url, minutes_i, (notes or "").strip() or None))
+    return int(cur.lastrowid)
+
+
+def update_reading(conn: sqlite3.Connection, rid: int, title: str, url: Optional[str] = None,
+                   minutes: Any = None, notes: Optional[str] = None) -> None:
+    title = (title or "").strip()
+    if not title:
+        raise ValueError("Cần nhập tên bài đọc")
+    url = (url or "").strip() or None
+    if url and not re.match(r"^https?://", url):
+        raise ValueError("Link phải bắt đầu bằng http:// hoặc https://")
+    minutes_i = _opt_int(minutes)
+    if minutes_i is not None and minutes_i <= 0:
+        raise ValueError("Số phút phải > 0")
+    with conn:
+        conn.execute("UPDATE reading_notes SET title=?, url=?, minutes=?, notes=? WHERE id=?",
+                     (title, url, minutes_i, (notes or "").strip() or None, int(rid)))
+
+
+def get_reading(conn: sqlite3.Connection, rid: int) -> Optional[sqlite3.Row]:
+    return conn.execute("SELECT * FROM reading_notes WHERE id=?", (int(rid),)).fetchone()
+
+
+def list_reading(conn: sqlite3.Connection, limit: int = 100) -> List[sqlite3.Row]:
+    return conn.execute(
+        """SELECT r.*, (SELECT COUNT(*) FROM vocabulary v WHERE v.source_id = r.id) AS word_count
+           FROM reading_notes r ORDER BY r.note_date DESC, r.id DESC LIMIT ?""", (limit,)).fetchall()
+
+
+def delete_reading(conn: sqlite3.Connection, rid: int) -> bool:
+    """Delete a reading note. Its words/cards are kept (source_id becomes NULL)."""
+    with conn:
+        return conn.execute("DELETE FROM reading_notes WHERE id=?", (int(rid),)).rowcount > 0
+
+
+def reading_words(conn: sqlite3.Connection, rid: int) -> List[sqlite3.Row]:
+    return conn.execute("SELECT * FROM vocabulary WHERE source_id=? ORDER BY id DESC", (int(rid),)).fetchall()
+
+
+def capture_word(conn: sqlite3.Connection, phrase: str, meaning: Optional[str] = None,
+                 context: Optional[str] = None, source_id: Optional[int] = None,
+                 week: Optional[int] = None) -> Tuple[int, bool]:
+    """Save a word met while reading and put it in the flashcard deck (due today).
+
+    An existing phrase (case-insensitive) is updated instead of duplicated, and joins the deck
+    if it was not in it. Returns (vocab_id, created).
+    """
+    meaning = (meaning or "").strip() or None
+    context = (context or "").strip() or None
+    if source_id is not None:
+        src = get_reading(conn, source_id)
+        if src is None:
+            raise LookupError("Không tìm thấy bài đọc")
+        if week is None:
+            week = int(src["week_number"])
+    vid, created = add_or_update_vocab(conn, phrase, meaning=meaning, week=week)
+    with conn:
+        conn.execute(
+            """UPDATE vocabulary SET context = COALESCE(?, context),
+                   source_id = COALESCE(source_id, ?),
+                   card_due = COALESCE(card_due, ?) WHERE id = ?""",
+            (context, source_id, _today(), vid))
+    return vid, created
+
+
+def set_card(conn: sqlite3.Connection, vid: int, enabled: bool) -> bool:
+    """Add a vocabulary row to the deck (due today, schedule reset) or take it out. Returns new state."""
+    row = conn.execute("SELECT * FROM vocabulary WHERE id=?", (int(vid),)).fetchone()
+    if row is None:
+        raise LookupError("Không tìm thấy từ vựng")
+    with conn:
+        if enabled:
+            if row["card_due"] is None:
+                conn.execute(
+                    """UPDATE vocabulary SET card_due=?, card_interval=0, card_ease=?, card_reps=0,
+                           card_lapses=0, card_reviewed_at=NULL WHERE id=?""",
+                    (_today(), CARD_START_EASE, int(vid)))
+        else:
+            conn.execute("UPDATE vocabulary SET card_due=NULL WHERE id=?", (int(vid),))
+    return enabled
+
+
+def due_cards(conn: sqlite3.Connection, today: Optional[str] = None, limit: int = 200) -> List[sqlite3.Row]:
+    """Cards due today or overdue; never-reviewed first, then oldest due, recently failed ones last."""
+    return conn.execute(
+        """SELECT * FROM vocabulary WHERE card_due IS NOT NULL AND card_due <= ?
+           ORDER BY card_due, COALESCE(card_reviewed_at, ''), id LIMIT ?""",
+        (today or _today(), limit)).fetchall()
+
+
+def review_card(conn: sqlite3.Connection, vid: int, grade: int,
+                today: Optional[date] = None) -> sqlite3.Row:
+    row = conn.execute("SELECT * FROM vocabulary WHERE id=? AND card_due IS NOT NULL", (int(vid),)).fetchone()
+    if row is None:
+        raise LookupError("Thẻ không còn trong bộ ôn")
+    nxt = schedule_card(row["card_reps"], row["card_interval"], row["card_ease"], row["card_lapses"],
+                        int(grade), today)
+    with conn:
+        conn.execute(
+            """UPDATE vocabulary SET card_reps=?, card_interval=?, card_ease=?, card_lapses=?,
+                   card_due=?, card_reviewed_at=? WHERE id=?""",
+            (nxt["reps"], nxt["interval"], nxt["ease"], nxt["lapses"], nxt["due"], _now(), int(vid)))
+    return conn.execute("SELECT * FROM vocabulary WHERE id=?", (int(vid),)).fetchone()
+
+
+def deck_stats(conn: sqlite3.Connection, today: Optional[str] = None) -> Dict[str, int]:
+    r = conn.execute(
+        """SELECT COUNT(*),
+                  COALESCE(SUM(card_due <= ?), 0),
+                  COALESCE(SUM(card_reviewed_at IS NULL), 0),
+                  COALESCE(SUM(card_interval >= 21), 0),
+                  COALESCE(SUM(card_reviewed_at LIKE ? || '%'), 0)
+           FROM vocabulary WHERE card_due IS NOT NULL""", (today or _today(), today or _today())).fetchone()
+    return {"total": int(r[0]), "due": int(r[1]), "new": int(r[2]), "mature": int(r[3]),
+            "reviewed_today": int(r[4])}
 
 
 # --------------------------------------------------------------------------- weekly reviews
@@ -800,6 +1008,7 @@ def export_json(conn: sqlite3.Connection) -> Dict[str, Any]:
         "weekly_reviews": rows("SELECT * FROM weekly_reviews ORDER BY week_number"),
         "recordings": rows("SELECT * FROM recordings ORDER BY id"),
         "listening_notes": rows("SELECT * FROM listening_notes ORDER BY id"),
+        "reading_notes": rows("SELECT * FROM reading_notes ORDER BY id"),
         "task_checks": rows("SELECT * FROM task_checks ORDER BY week_number, task_key"),
     }
 
