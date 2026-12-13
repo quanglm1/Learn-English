@@ -2,57 +2,100 @@
 {% from "_macros.html" import csrf with context %}
 {% block title %}Đọc · {{ r.title }}{% endblock %}
 {% block content %}
-<h1>📖 {{ r.title }}</h1>
-<p class="muted">{{ r.note_date }} · <a href="{{ url_for('week', n=r.week_number) }}">Tuần {{ r.week_number }}</a>{% if r.minutes %} · {{ r.minutes }} phút{% endif %}
-  {% if r.url %} · <a href="{{ r.url }}" target="_blank" rel="noopener noreferrer">Mở bài đọc ↗</a>{% endif %}</p>
-{% if r.notes %}<p style="white-space:pre-line">{{ r.notes }}</p>{% endif %}
+<div class="reader-tools">
+  <button type="button" class="btn small" data-font="-1" aria-label="Chữ nhỏ hơn">A−</button>
+  <button type="button" class="btn small" data-font="1" aria-label="Chữ lớn hơn">A+</button>
+  <button type="button" class="btn small" data-serif aria-label="Đổi kiểu chữ">Aa</button>
+</div>
 
-<section class="card" id="capture">
-  <h2>＋ Nhặt từ mới</h2>
-  <form method="post" action="{{ url_for('reading_word', rid=r.id) }}" class="stack">
-    {{ csrf() }}
-    <label>Từ / cụm từ</label>
-    <input type="text" name="phrase" required autofocus autocapitalize="off" autocomplete="off" placeholder="VD: idempotent">
-    <label>Nghĩa (tiếng Việt hoặc tiếng Anh đơn giản)</label>
-    <input type="text" name="meaning" autocomplete="off" placeholder="bất biến khi gọi lại nhiều lần">
-    <label>Câu trong bài (giúp nhớ theo ngữ cảnh)</label>
-    <textarea name="context" rows="2" placeholder="Retries are safe because the endpoint is idempotent."></textarea>
-    <button class="btn primary block">Thêm vào kho từ vựng</button>
-  </form>
-</section>
+<article class="reader" id="reader" data-capture-url="{{ url_for('reading_word', rid=r.id) }}">
+  <h1>{{ r.title }}</h1>
+  <p class="muted">Tuần {{ r.week_number }}{% if r.minutes %} · khoảng {{ r.minutes }} phút{% endif %}
+    {% if r.url %} · <a href="{{ r.url }}" target="_blank" rel="noopener noreferrer">Mở link gốc ↗</a>{% endif %}
+    {% if r.done %} · <span class="badge completed">✔ Đã đọc</span>{% endif %}</p>
+  {% if r.body %}
+  <div class="reader-body" id="reader-body">{{ r.body|reader(captured) }}</div>
+  {% else %}
+  <div class="card soft">
+    <p>Bài này chưa có nội dung trong app.{% if r.url %} Mở <a href="{{ r.url }}" target="_blank" rel="noopener noreferrer">link gốc ↗</a> ở tab khác, gặp từ lạ thì nhặt bằng form bên dưới. Muốn đọc ngay tại đây thì dán nội dung vào mục “Sửa bài”.{% endif %}</p>
+  </div>
+  {% endif %}
+  {% if r.notes %}<p class="muted" style="white-space:pre-line">{{ r.notes }}</p>{% endif %}
+</article>
+
+<div class="reader-done">
+  {% if not r.done %}
+  <form method="post" action="{{ url_for('reading_done', rid=r.id) }}">{{ csrf() }}
+    <button class="btn primary block">✔ Đọc xong — về Hôm nay</button></form>
+  {% else %}
+  <form method="post" action="{{ url_for('reading_done', rid=r.id) }}">{{ csrf() }}<input type="hidden" name="undo" value="1">
+    <button class="btn small">Đánh dấu chưa đọc</button></form>
+  {% endif %}
+</div>
 
 <section class="card">
-  <div class="spread"><h2>{{ words|length }} từ trong bài này</h2>
+  <div class="spread"><h2>Từ đã nhặt (<span id="word-count">{{ words|length }}</span>)</h2>
     <a class="btn small" href="{{ url_for('vocab') }}">🔤 Kho từ vựng</a></div>
-  {% if words %}
-  <ul class="clean">
+  <ul class="clean" id="captured-list">
   {% for v in words %}
-    <li class="vocab-item">
-      <div class="body">
-        <div><span class="phrase">{{ v.phrase }}</span> <button type="button" class="btn small" data-speak="{{ v.phrase }}" title="Nghe phát âm" aria-label="Nghe phát âm">🔊</button></div>
-        {% if v.meaning %}<div>{{ v.meaning }}</div>{% endif %}
-        {% if v.context %}<div class="example">“{{ v.context|highlight(v.phrase) }}”</div>{% endif %}
-      </div>
-    </li>
+    <li><span class="phrase">{{ v.phrase }}</span>{% if v.meaning %} — {{ v.meaning }}{% endif %}</li>
   {% endfor %}
   </ul>
-  {% else %}<p class="muted">Chưa nhặt từ nào. Gặp từ lạ khi đọc thì thêm ngay ở form trên.</p>{% endif %}
+  {% if not words %}<p class="muted" id="no-words">{% if r.body %}Bôi đen một từ hoặc cụm từ trong bài để nhặt.{% else %}Chưa nhặt từ nào.{% endif %}</p>{% endif %}
+</section>
+
+<section class="card" id="capture">
+  <details {{ 'open' if not r.body }}>
+    <summary><b>＋ Nhặt từ thủ công</b></summary>
+    <form method="post" action="{{ url_for('reading_word', rid=r.id) }}" class="stack">
+      {{ csrf() }}
+      <label>Từ / cụm từ</label>
+      <input type="text" name="phrase" required autocapitalize="off" autocomplete="off" placeholder="VD: idempotent">
+      <label>Nghĩa</label>
+      <input type="text" name="meaning" autocomplete="off" placeholder="bất biến khi gọi lại nhiều lần">
+      <label>Câu trong bài</label>
+      <textarea name="context" rows="2" placeholder="Retries are safe because the endpoint is idempotent."></textarea>
+      <button class="btn primary block">Thêm vào kho từ vựng</button>
+    </form>
+  </details>
 </section>
 
 <section class="card">
   <details>
-    <summary>Sửa / xoá bài đọc</summary>
+    <summary>Sửa / xoá bài</summary>
     <form method="post" action="{{ url_for('reading_update', rid=r.id) }}" class="stack">
       {{ csrf() }}
       <input type="text" name="title" value="{{ r.title }}" required>
       <input type="text" name="url" value="{{ r.url or '' }}" placeholder="https://…">
       <input type="number" name="minutes" min="1" value="{{ r.minutes or '' }}" placeholder="phút">
+      <textarea name="body" rows="8" placeholder="Nội dung bài">{{ r.body or '' }}</textarea>
       <textarea name="notes" placeholder="Ghi chú">{{ r.notes or '' }}</textarea>
       <button class="btn small">Lưu thay đổi</button>
     </form>
-    <form method="post" action="{{ url_for('reading_delete', rid=r.id) }}" onsubmit="return confirm('Xoá bài đọc này? Các thẻ từ vẫn được giữ.')" style="margin-top:8px">
+    <form method="post" action="{{ url_for('reading_delete', rid=r.id) }}" onsubmit="return confirm('Xoá bài đọc này? Các từ đã nhặt vẫn được giữ.')" style="margin-top:8px">
       {{ csrf() }}<button class="btn small danger">Xoá bài đọc</button>
     </form>
   </details>
 </section>
+
+{# Pick bar + capture sheet: used by the reader JS (hidden until a word is selected) #}
+<div class="pick-bar" id="pick-bar" hidden>
+  <button type="button" class="btn primary" id="pick-btn">＋ Nhặt “<span id="pick-text"></span>”</button>
+</div>
+<div class="sheet" id="sheet" hidden>
+  <form id="sheet-form" class="stack" method="post" action="{{ url_for('reading_word', rid=r.id) }}">
+    {{ csrf() }}
+    <div class="spread"><b>Nhặt từ mới</b>
+      <button type="button" class="btn small" id="sheet-close" aria-label="Đóng">✕</button></div>
+    <input type="text" name="phrase" id="sheet-phrase" required autocapitalize="off" autocomplete="off">
+    <div class="row">
+      <button type="button" class="btn small" id="sheet-speak" aria-label="Nghe phát âm">🔊</button>
+      <a class="btn small" id="sheet-lookup" target="_blank" rel="noopener noreferrer" href="#">Tra từ điển ↗</a>
+    </div>
+    <input type="text" name="meaning" id="sheet-meaning" autocomplete="off" placeholder="Nghĩa (tiếng Việt)">
+    <textarea name="context" id="sheet-context" rows="2" placeholder="Câu trong bài"></textarea>
+    <button class="btn primary block" id="sheet-save">Thêm vào kho từ vựng</button>
+  </form>
+</div>
+<div class="toast" id="toast" hidden></div>
 {% endblock %}

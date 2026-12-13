@@ -83,22 +83,40 @@ class WebTestCase(unittest.TestCase):
 
     def test_reading_capture(self):
         tok = self._login()
-        self.assertEqual(self.client.get("/reading").status_code, 200)
-        r = self.client.post("/reading", data={"csrf": tok, "title": "Stripe docs", "minutes": "15"},
+        # the bundled articles are queued, and today's reading step opens one directly
+        html = self.client.get("/reading").get_data(as_text=True)
+        self.assertIn("Cần đọc", html)
+        self.assertIn("LinkedIn summaries", html)
+        home = self.client.get("/").get_data(as_text=True)
+        self.assertRegex(home, r'href="/reading/\d+"')
+        # own article with pasted body
+        body = "## Title\n\nThe endpoint is zzidem <b> so retries are safe.\n\n- one\n- two"
+        r = self.client.post("/reading", data={"csrf": tok, "title": "Own article", "body": body},
                              follow_redirects=True)
-        self.assertIn("Nhặt từ mới", r.get_data(as_text=True))
+        html = r.get_data(as_text=True)
+        self.assertIn('id="reader-body"', html)
+        self.assertIn("<h2>Title</h2>", html)
+        self.assertIn("<li>two</li>", html)
+        self.assertIn("zzidem &lt;b&gt; so", html)                 # escaped, never raw HTML
+        self.assertNotIn("<b> so retries", html)
         conn = self.app.db.get_connection()
         rid = conn.execute("SELECT MAX(id) FROM reading_notes").fetchone()[0]
         conn.close()
-        r = self.client.post(f"/reading/{rid}/word", data={
-            "csrf": tok, "phrase": "zzidem <b>", "meaning": "bất biến",
-            "context": "The endpoint is zzidem <b> so retries are safe."}, follow_redirects=True)
-        html = r.get_data(as_text=True)
-        self.assertIn("Đã thêm vào kho từ vựng", html)
-        self.assertIn("<mark>zzidem &lt;b&gt;</mark>", html)        # highlighted and escaped
-        self.assertNotIn("<b> so retries", html)
-        html = self.client.get("/vocab?q=zzidem&scope=all").get_data(as_text=True)
-        self.assertIn("bất biến", html)
+        # background capture from the reader returns JSON and marks the word on reload
+        r = self.client.post(f"/reading/{rid}/word", headers={"X-Requested-With": "fetch"}, data={
+            "csrf": tok, "phrase": "zzidem <b>", "meaning": "bất biến", "context": "The endpoint is zzidem <b>."})
+        self.assertEqual(r.get_json()["ok"], True)
+        bad = self.client.post(f"/reading/{rid}/word", headers={"X-Requested-With": "fetch"},
+                               data={"csrf": tok, "phrase": "  "})
+        self.assertEqual((bad.status_code, bad.get_json()["ok"]), (400, False))
+        html = self.client.get(f"/reading/{rid}").get_data(as_text=True)
+        self.assertIn('<mark class="got">zzidem &lt;b&gt;</mark>', html)
+        self.assertIn("bất biến", self.client.get("/vocab?q=zzidem&scope=all").get_data(as_text=True))
+        # finishing sends you back to Today and counts it
+        r = self.client.post(f"/reading/{rid}/done", data={"csrf": tok}, follow_redirects=True)
+        self.assertIn("Đã đọc xong", r.get_data(as_text=True))
+        self.assertIn("Own article", self.client.get("/reading").get_data(as_text=True))
+        # review flow
         self.assertEqual(self.client.get("/words/review").status_code, 200)
         conn = self.app.db.get_connection()
         vid = self.app.db.find_vocab(conn, "zzidem <b>")["id"]

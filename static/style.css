@@ -238,3 +238,26 @@ a.hero:hover { text-decoration: none; filter: brightness(1.05); }
 .section-label { margin: 18px 0 8px; color: var(--muted); font-size: .85rem; text-transform: uppercase; letter-spacing: .04em; }
 details.fold > summary { display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer; }
 details.fold[open] > summary { margin-bottom: 8px; }
+
+/* Reader mode */
+.reader { max-width: 680px; margin: 0 auto 16px; --rs: 1.15rem; }
+.reader h1 { font-size: 1.6rem; line-height: 1.25; }
+.reader-body { font-size: var(--rs); line-height: 1.85; -webkit-user-select: text; user-select: text; }
+.reader.serif .reader-body, .reader.serif h1 { font-family: Georgia, "Times New Roman", serif; }
+.reader-body h2 { font-size: 1.15em; margin: 1.6em 0 .3em; }
+.reader-body p { margin: .8em 0; }
+.reader-body ul { padding-left: 1.2em; }
+mark.got { background: var(--ok-soft); color: inherit; border-bottom: 2px solid var(--ok); border-radius: 3px; padding: 0 1px; font-weight: inherit; }
+.reader-tools { display: flex; gap: 6px; justify-content: flex-end; max-width: 680px; margin: 0 auto 6px; }
+.reader-done { max-width: 680px; margin: 0 auto 16px; }
+.pick-bar { position: fixed; left: 0; right: 0; bottom: calc(64px + env(safe-area-inset-bottom)); z-index: 30;
+  display: flex; justify-content: center; padding: 0 16px; pointer-events: none; }
+.pick-bar .btn { pointer-events: auto; box-shadow: 0 4px 14px rgba(0,0,0,.25); max-width: 100%; }
+.pick-bar[hidden], .sheet[hidden], .toast[hidden] { display: none; }
+#pick-text { display: inline-block; max-width: 50vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+.sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: var(--surface);
+  border-top: 1px solid var(--border); border-radius: 18px 18px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+  box-shadow: 0 -8px 30px rgba(0,0,0,.25); max-width: 680px; margin: 0 auto; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(80px + env(safe-area-inset-bottom)); z-index: 50;
+  background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-size: .9rem; }
+@media (min-width: 761px) { .pick-bar { bottom: 24px; } .toast { bottom: 24px; } }

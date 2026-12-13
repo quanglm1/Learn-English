@@ -218,7 +218,8 @@ def _practice_tiles(conn: sqlite3.Connection) -> list:
     one = lambda sql, *p: conn.execute(sql, p).fetchone()[0]  # noqa: E731
     unmastered = one("SELECT COUNT(*) FROM vocabulary WHERE mastered=0 AND week_number<=?", week_no)
     to_review = one("SELECT COUNT(*) FROM vocabulary WHERE review_due IS NOT NULL AND review_due <= ?", today_s)
-    read_today = one("SELECT COUNT(*) FROM reading_notes WHERE note_date=?", today_s)
+    read_today = db.reading_done_today(conn)
+    n_unread = one("SELECT COUNT(*) FROM reading_notes WHERE done=0")
     todo_listen = one("SELECT COUNT(*) FROM listening_notes WHERE done=0")
     listened_today = one("SELECT COUNT(*) FROM listening_notes WHERE done=1 AND note_date=?", today_s)
     rec_today = one("SELECT COUNT(*) FROM recordings WHERE rec_date=?", today_s)
@@ -227,7 +228,8 @@ def _practice_tiles(conn: sqlite3.Connection) -> list:
         {"url": url_for("word_review"), "icon": "🔁", "label": "Ôn từ đã nhặt",
          "note": f"{to_review} từ cần ôn" if to_review else "Không có từ cần ôn", "hot": to_review > 0},
         {"url": url_for("reading"), "icon": "📖", "label": "Đọc & nhặt từ",
-         "note": f"{read_today} bài hôm nay" if read_today else "Chưa đọc hôm nay"},
+         "note": (f"{read_today} bài hôm nay" if read_today else "Chưa đọc hôm nay")
+                 + (f" · {n_unread} bài cần đọc" if n_unread else "")},
         {"url": url_for("listening"), "icon": "🎧", "label": "Nghe",
          "note": (f"{listened_today} mục hôm nay" if listened_today else "Chưa nghe hôm nay")
                  + (f" · {todo_listen} cần nghe" if todo_listen else "")},
@@ -258,15 +260,19 @@ def _today_steps(conn: sqlite3.Connection, week_no: int, done_sessions: set, is_
     today_s = date.today().isoformat()
     one = lambda sql, *p: conn.execute(sql, p).fetchone()[0]  # noqa: E731
     to_review = one("SELECT COUNT(*) FROM vocabulary WHERE review_due IS NOT NULL AND review_due <= ?", today_s)
-    read_today = one("SELECT COUNT(*) FROM reading_notes WHERE note_date=?", today_s)
+    read_today = db.reading_done_today(conn)
+    next_read = _next_to_read(conn)
     listened = one("SELECT COUNT(*) FROM listening_notes WHERE done=1 AND note_date=?", today_s)
     todo_listen = one("SELECT COUNT(*) FROM listening_notes WHERE done=0")
     rec_today = one("SELECT COUNT(*) FROM recordings WHERE rec_date=?", today_s)
     morning = [
         {"icon": "🔁", "label": "Ôn từ đã nhặt", "url": url_for("word_review"), "done": False,
          "detail": f"{to_review} từ đến hạn ôn", "skip": to_review == 0},
-        {"icon": "📖", "label": "Đọc & nhặt từ mới", "url": url_for("reading"), "done": read_today > 0,
-         "detail": f"{read_today} bài hôm nay" if read_today else "Đọc 15–20 phút, ghi từ lạ ngay khi gặp"},
+        {"icon": "📖", "label": "Đọc & nhặt từ mới",
+         "url": url_for("reading_detail", rid=next_read["id"]) if next_read else url_for("reading"),
+         "done": read_today > 0,
+         "detail": f"{read_today} bài hôm nay" if read_today else
+                   (f"Đọc ngay: {next_read['title']}" if next_read else "Thêm một bài để đọc")},
         {"icon": "🎧", "label": "Nghe", "url": url_for("listening"), "done": listened > 0,
          "detail": f"{listened} mục hôm nay" if listened else
                    (f"{todo_listen} mục đang chờ nghe" if todo_listen else "Nghe + ghi chú ý chính")},
@@ -504,13 +510,54 @@ def _clean(name: str) -> str:
     return (request.form.get(name) or "").strip()
 
 
+@app.template_filter("reader")
+def _reader(body, words=()):
+    """Render plain article text for the reader: blank line = paragraph, '## ' = heading, '- ' = bullet.
+    Words already captured from this article are marked."""
+    from markupsafe import Markup, escape
+    needles = sorted({str(escape(w)).strip() for w in words if w and w.strip()}, key=len, reverse=True)
+    pat = re.compile(r"(?<!\w)(" + "|".join(re.escape(n) for n in needles) + r")(?!\w)", re.I) if needles else None
+    mark = (lambda t: pat.sub(lambda m: f'<mark class="got">{m.group(0)}</mark>', t)) if pat else (lambda t: t)
+    out = []
+    for block in re.split(r"\n\s*\n", (body or "").strip()):
+        lines = [ln.rstrip() for ln in block.split("\n") if ln.strip()]
+        if not lines:
+            continue
+        buf, items = [], []
+        def flush():
+            if buf:
+                out.append("<p>" + "<br>".join(mark(str(escape(x))) for x in buf) + "</p>")
+                buf.clear()
+            if items:
+                out.append("<ul>" + "".join(f"<li>{mark(str(escape(x)))}</li>" for x in items) + "</ul>")
+                items.clear()
+        for ln in lines:
+            if ln.startswith("## "):
+                flush()
+                out.append(f"<h2>{mark(str(escape(ln[3:])))}</h2>")
+            elif ln.startswith("- "):
+                if buf:
+                    flush()
+                items.append(ln[2:])
+            else:
+                if items:
+                    flush()
+                buf.append(ln)
+        flush()
+    return Markup("\n".join(out))
+
+
+def _next_to_read(conn):
+    rows = db.list_to_read(conn)
+    return rows[0] if rows else None
+
+
 @app.get("/reading")
 def reading():
     conn = get_db()
     week_no = db.get_current_week_number(conn)
-    tasks = db.get_week(conn, week_no)["tasks"]
-    hint = next((t for t in tasks if "đọc" in t.lower() or "read" in t.lower()), "")
-    return render_template("reading.html", rows=db.list_reading(conn), week=week_no, hint=hint)
+    return render_template("reading.html", queue=db.list_to_read(conn, week_no), done_rows=db.list_reading(conn),
+                           week=week_no)
 
 
 @app.post("/reading")
@@ -519,12 +566,11 @@ def reading_add():
     try:
         rid = db.add_reading(get_db(), f.get("title", ""), week=int(f["week"]) if f.get("week") else None,
                              note_date=f.get("date") or None, url=f.get("url"), minutes=f.get("minutes"),
-                             notes=f.get("notes"))
+                             notes=f.get("notes"), body=f.get("body"))
     except ValueError as exc:
         flash(str(exc), "error")
         return redirect(url_for("reading"))
-    flash("Đã mở bài đọc — nhặt từ mới ngay bên dưới.", "ok")
-    return redirect(url_for("reading_detail", rid=rid) + "#capture")
+    return redirect(url_for("reading_detail", rid=rid))
 
 
 @app.get("/reading/<int:rid>")
@@ -533,36 +579,59 @@ def reading_detail(rid: int):
     r = db.get_reading(conn, rid)
     if r is None:
         abort(404)
-    return render_template("reading_detail.html", r=r, words=db.reading_words(conn, rid))
+    words = db.reading_words(conn, rid)
+    return render_template("reading_detail.html", r=r, words=words, captured=[w["phrase"] for w in words])
 
 
 @app.post("/reading/<int:rid>")
 def reading_update(rid: int):
     f = request.form
     try:
-        db.update_reading(get_db(), rid, f.get("title", ""), f.get("url"), f.get("minutes"), f.get("notes"))
+        db.update_reading(get_db(), rid, f.get("title", ""), f.get("url"), f.get("minutes"), f.get("notes"),
+                          f.get("body"))
         flash("Đã cập nhật bài đọc.", "ok")
     except ValueError as exc:
         flash(str(exc), "error")
     return redirect(url_for("reading_detail", rid=rid))
 
 
+@app.post("/reading/<int:rid>/done")
+def reading_done(rid: int):
+    undo = request.form.get("undo") == "1"
+    try:
+        db.set_reading_done(get_db(), rid, not undo)
+    except LookupError as exc:
+        flash(str(exc), "error")
+        return redirect(url_for("reading"))
+    if undo:
+        flash("Đã chuyển bài về danh sách cần đọc.", "ok")
+        return redirect(url_for("reading_detail", rid=rid))
+    flash("✔ Đã đọc xong! Còn việc nào hôm nay thì ở ngay bên dưới.", "ok")
+    return redirect(url_for("dashboard"))
+
+
 @app.post("/reading/<int:rid>/delete")
 def reading_delete(rid: int):
     if db.delete_reading(get_db(), rid):
-        flash("Đã xoá bài đọc (các thẻ từ vẫn được giữ).", "ok")
+        flash("Đã xoá bài đọc (các từ đã nhặt vẫn được giữ).", "ok")
     return redirect(url_for("reading"))
 
 
 @app.post("/reading/<int:rid>/word")
 def reading_word(rid: int):
-    """Quick capture while reading: stays on the page so the next word can be typed right away."""
+    """Capture a word. From the reader it is a background request (JSON) so the page keeps its place."""
+    ajax = request.headers.get("X-Requested-With") == "fetch"
     try:
         _, created = db.capture_word(get_db(), request.form.get("phrase", ""), _clean("meaning"),
                                      _clean("context"), source_id=rid)
-        flash("＋ Đã thêm vào kho từ vựng." if created else "Từ đã có trong kho — đã cập nhật nghĩa/câu.", "ok")
     except (ValueError, LookupError) as exc:
+        if ajax:
+            return {"ok": False, "error": str(exc)}, 400
         flash(str(exc), "error")
+        return redirect(url_for("reading_detail", rid=rid) + "#capture")
+    if ajax:
+        return {"ok": True, "created": created, "phrase": request.form.get("phrase", "").strip()}
+    flash("＋ Đã thêm vào kho từ vựng." if created else "Từ đã có trong kho — đã cập nhật nghĩa/câu.", "ok")
     return redirect(url_for("reading_detail", rid=rid) + "#capture")
 
 

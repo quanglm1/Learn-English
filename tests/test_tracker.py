@@ -222,7 +222,7 @@ class ReadingTestCase(unittest.TestCase):
         row = db.find_vocab(self.conn, "flibbertigibbet")
         self.assertEqual((row["source_id"], row["context"], row["meaning"]),
                          (rid, "A flibbertigibbet.", "người lắm chuyện"))
-        self.assertEqual(db.list_reading(self.conn)[0]["word_count"], 1)
+        self.assertEqual([r for r in db.list_to_read(self.conn) if r["id"] == rid][0]["word_count"], 1)
         vid2, created2 = db.capture_word(self.conn, "Flibbertigibbet", "mới", None, rid)
         self.assertEqual((vid2, created2), (vid, False))
         self.assertEqual(db.find_vocab(self.conn, "flibbertigibbet")["meaning"], "mới")
@@ -250,6 +250,24 @@ class ReadingTestCase(unittest.TestCase):
         self.assertIsNone(row["review_due"])                                  # finished all rounds
         with self.assertRaises(LookupError):
             db.review_word(self.conn, vid, True, d)
+
+    def test_library_seed_queue_and_done(self):
+        items = self.conn.execute("SELECT COUNT(*) FROM reading_notes WHERE done=0 AND body IS NOT NULL").fetchone()[0]
+        self.assertGreaterEqual(items, 9)
+        self.assertEqual(db.seed_reading_library(self.conn), 0)               # idempotent
+        queue = db.list_to_read(self.conn, 3)
+        self.assertEqual(queue[0]["week_number"], 3)                           # this week first
+        self.assertEqual([r["week_number"] for r in queue[1:3]], [2, 1])       # then older, newest first
+        rid = queue[0]["id"]
+        self.assertEqual(db.reading_done_today(self.conn), 0)
+        db.set_reading_done(self.conn, rid, True)
+        self.assertEqual(db.reading_done_today(self.conn), 1)
+        self.assertNotIn(rid, [r["id"] for r in db.list_to_read(self.conn, 3)])
+        self.assertEqual(db.list_reading(self.conn)[0]["id"], rid)
+        db.delete_reading(self.conn, rid)                                      # deleted stays deleted
+        self.conn.close()
+        self.conn = db.open_db(Path(self.tmp.name) / "r.db")
+        self.assertIsNone(db.get_reading(self.conn, rid))
 
     def test_old_db_migrates_and_delete_keeps_words(self):
         old = Path(self.tmp.name) / "old.db"

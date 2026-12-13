@@ -20,6 +20,7 @@ DB_PATH = Path(
     or os.environ.get("ENGLISH_TRACKER_DB")
     or DATA_DIR / "study_tracker.db"
 )
+LIBRARY_PATH = Path(os.environ.get("ENGLISH_TRACKER_LIBRARY", DATA_DIR / "reading_library.json"))
 SYLLABUS_PATH = Path(os.environ.get("ENGLISH_TRACKER_SYLLABUS", DATA_DIR / "syllabus_52_weeks.json"))
 
 TOTAL_WEEKS = 52
@@ -138,6 +139,10 @@ CREATE TABLE IF NOT EXISTS reading_notes (
 );
 CREATE INDEX IF NOT EXISTS idx_reading_week ON reading_notes(week_number);
 
+CREATE TABLE IF NOT EXISTS seed_log (
+    key  TEXT PRIMARY KEY
+);
+
 CREATE TABLE IF NOT EXISTS task_checks (
     week_number  INTEGER NOT NULL REFERENCES weeks(week_number) ON DELETE CASCADE,
     task_key     TEXT NOT NULL CHECK (length(task_key) BETWEEN 1 AND 20),
@@ -183,6 +188,11 @@ MIGRATIONS = {
         ("vocab_target", "INTEGER NOT NULL DEFAULT 0 CHECK (vocab_target >= 0)"),
         ("test_type", "TEXT NOT NULL DEFAULT 'weekly' CHECK (test_type IN ('weekly','monthly','quarter','final'))"),
         ("pass_score", "REAL CHECK (pass_score IS NULL OR pass_score BETWEEN 1.0 AND 5.0)"),
+    ],
+    "reading_notes": [
+        ("body", "TEXT"),                               # article text shown in the reader
+        ("done", "INTEGER NOT NULL DEFAULT 1 CHECK (done IN (0, 1))"),   # 0 = still to read
+        ("done_at", "TEXT"),
     ],
     "vocabulary": [
         ("context", "TEXT"),
@@ -282,6 +292,7 @@ def open_db(db_path: Optional[Path] = None, syllabus_path: Optional[Path] = None
     conn = get_connection(db_path)
     init_db(conn)
     seed_syllabus_if_empty(conn, syllabus_path)
+    seed_reading_library(conn)
     return conn
 
 
@@ -512,7 +523,8 @@ def list_vocab(
 # --------------------------------------------------------------------------- reading
 def add_reading(conn: sqlite3.Connection, title: str, week: Optional[int] = None,
                 note_date: Optional[str] = None, url: Optional[str] = None,
-                minutes: Any = None, notes: Optional[str] = None) -> int:
+                minutes: Any = None, notes: Optional[str] = None, body: Optional[str] = None,
+                done: bool = False) -> int:
     title = (title or "").strip()
     if not title:
         raise ValueError("Cần nhập tên bài đọc")
@@ -526,14 +538,15 @@ def add_reading(conn: sqlite3.Connection, title: str, week: Optional[int] = None
     note_date = _validate_date(note_date) if note_date else _today()
     with conn:
         cur = conn.execute(
-            """INSERT INTO reading_notes (week_number, note_date, title, url, minutes, notes)
-               VALUES (?, ?, ?, ?, ?, ?)""",
-            (week, note_date, title, url, minutes_i, (notes or "").strip() or None))
+            """INSERT INTO reading_notes (week_number, note_date, title, url, minutes, notes, body, done, done_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            (week, note_date, title, url, minutes_i, (notes or "").strip() or None,
+             (body or "").strip() or None, 1 if done else 0, _now() if done else None))
     return int(cur.lastrowid)
 
 
 def update_reading(conn: sqlite3.Connection, rid: int, title: str, url: Optional[str] = None,
-                   minutes: Any = None, notes: Optional[str] = None) -> None:
+                   minutes: Any = None, notes: Optional[str] = None, body: Optional[str] = None) -> None:
     title = (title or "").strip()
     if not title:
         raise ValueError("Cần nhập tên bài đọc")
@@ -544,8 +557,57 @@ def update_reading(conn: sqlite3.Connection, rid: int, title: str, url: Optional
     if minutes_i is not None and minutes_i <= 0:
         raise ValueError("Số phút phải > 0")
     with conn:
-        conn.execute("UPDATE reading_notes SET title=?, url=?, minutes=?, notes=? WHERE id=?",
-                     (title, url, minutes_i, (notes or "").strip() or None, int(rid)))
+        conn.execute("UPDATE reading_notes SET title=?, url=?, minutes=?, notes=?, body=? WHERE id=?",
+                     (title, url, minutes_i, (notes or "").strip() or None, (body or "").strip() or None, int(rid)))
+
+
+def set_reading_done(conn: sqlite3.Connection, rid: int, done: bool) -> None:
+    if get_reading(conn, rid) is None:
+        raise LookupError("Không tìm thấy bài đọc")
+    with conn:
+        conn.execute("UPDATE reading_notes SET done=?, done_at=? WHERE id=?",
+                     (1 if done else 0, _now() if done else None, int(rid)))
+
+
+def reading_done_today(conn: sqlite3.Connection) -> int:
+    """Articles finished today (legacy rows without done_at count by their date)."""
+    t = _today()
+    return conn.execute(
+        """SELECT COUNT(*) FROM reading_notes WHERE done=1 AND
+           (substr(done_at,1,10)=? OR (done_at IS NULL AND note_date=?))""", (t, t)).fetchone()[0]
+
+
+def list_to_read(conn: sqlite3.Connection, current_week: Optional[int] = None) -> List[sqlite3.Row]:
+    """Unread articles: this week's first, then older weeks, then upcoming ones."""
+    cw = current_week or get_current_week_number(conn)
+    return conn.execute(
+        """SELECT r.*, (SELECT COUNT(*) FROM vocabulary v WHERE v.source_id = r.id) AS word_count
+           FROM reading_notes r WHERE r.done = 0
+           ORDER BY CASE WHEN r.week_number = ? THEN 0 WHEN r.week_number < ? THEN 1 ELSE 2 END,
+                    CASE WHEN r.week_number < ? THEN -r.week_number ELSE r.week_number END, r.id""",
+        (cw, cw, cw)).fetchall()
+
+
+def seed_reading_library(conn: sqlite3.Connection, path: Optional[Path] = None) -> int:
+    """Add the bundled articles to the 'to read' queue once each (a deleted one is not re-added)."""
+    path = Path(path) if path else LIBRARY_PATH
+    try:
+        items = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return 0
+    added = 0
+    with conn:
+        for it in items if isinstance(items, list) else []:
+            key = f"reading:{it.get('week')}:{it.get('title')}"
+            if conn.execute("SELECT 1 FROM seed_log WHERE key=?", (key,)).fetchone():
+                continue
+            conn.execute("INSERT INTO seed_log (key) VALUES (?)", (key,))
+            conn.execute(
+                """INSERT INTO reading_notes (week_number, note_date, title, url, minutes, body, done)
+                   VALUES (?, ?, ?, ?, ?, ?, 0)""",
+                (int(it["week"]), _today(), it["title"], it.get("url"), it.get("minutes"), it.get("body")))
+            added += 1
+    return added
 
 
 def get_reading(conn: sqlite3.Connection, rid: int) -> Optional[sqlite3.Row]:
@@ -553,9 +615,11 @@ def get_reading(conn: sqlite3.Connection, rid: int) -> Optional[sqlite3.Row]:
 
 
 def list_reading(conn: sqlite3.Connection, limit: int = 100) -> List[sqlite3.Row]:
+    """Finished articles, newest first."""
     return conn.execute(
         """SELECT r.*, (SELECT COUNT(*) FROM vocabulary v WHERE v.source_id = r.id) AS word_count
-           FROM reading_notes r ORDER BY r.note_date DESC, r.id DESC LIMIT ?""", (limit,)).fetchall()
+           FROM reading_notes r WHERE r.done = 1
+           ORDER BY COALESCE(substr(r.done_at,1,10), r.note_date) DESC, r.id DESC LIMIT ?""", (limit,)).fetchall()
 
 
 def delete_reading(conn: sqlite3.Connection, rid: int) -> bool:

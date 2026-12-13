@@ -65,7 +65,7 @@
 - Tra cứu theo ID hoặc cụm từ. Khi `times_used >= 3` → tự đặt `mastered = 1`.
 
 ### FR-06b — Đọc: nhặt từ (`reading_notes`)
-- Bài đọc: tiêu đề, link (http/https), số phút, ghi chú; từ nhặt khi đọc lưu thẳng vào `vocabulary` (kèm `context` = câu trong bài, `source_id` = bài đọc). Xoá bài không xoá từ.
+- Bài đọc: tiêu đề, link (http/https), số phút, ghi chú, `body` (nội dung hiển thị ở chế độ đọc; dòng trống = đoạn, `## ` = tiêu đề, `- ` = gạch đầu dòng), `done`/`done_at` (cần đọc / đã đọc). Thư viện `data/reading_library.json` được nạp 1 lần cho mỗi bài (`seed_log`), bài đã xoá không bị nạp lại; từ nhặt khi đọc lưu thẳng vào `vocabulary` (kèm `context` = câu trong bài, `source_id` = bài đọc). Xoá bài không xoá từ.
 - Ôn ngắt quãng: từ nhặt khi đọc có `review_due` (mai) và `review_step`; Nhớ → khoảng cách tiếp theo trong 1/3/7/14/30 ngày (hết vòng thì thôi), Chưa nhớ → về bước đầu, mai gặp lại. Từ giáo trình không tự vào vòng ôn.
 - Trùng cụm (không phân biệt hoa/thường) thì cập nhật nghĩa/câu, không nhân đôi.
 

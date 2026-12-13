@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#2f6fed">
   <title>{% block title %}English 52 Weeks{% endblock %}</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=7">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=8">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
 </head>
 <body>
@@ -49,6 +49,6 @@
   {{ nav_link('weeks', 'Lộ trình', '🗺️', PLAN_PAGES) }}
   {{ nav_link('history', 'Xem lại', '📊', HISTORY_PAGES) }}
 </nav>
-<script src="{{ url_for('static', filename='app.js') }}?v=5" defer></script>
+<script src="{{ url_for('static', filename='app.js') }}?v=6" defer></script>
 </body>
 </html>
