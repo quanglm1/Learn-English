@@ -47,7 +47,7 @@ class WebTestCase(unittest.TestCase):
 
     def test_pages_and_flows(self):
         tok = self._login()
-        for url in ["/", "/weeks", "/week/1", "/week/26", "/vocab", "/quiz", "/logs", "/guide", "/backup", "/more"]:
+        for url in ["/", "/weeks", "/week/1", "/week/26", "/vocab", "/quiz", "/logs", "/guide", "/backup", "/practice", "/history"]:
             self.assertEqual(self.client.get(url).status_code, 200, url)
         r = self.client.post("/log", data={"csrf": tok, "session": "morning", "minutes": 30,
                                            "skills": ["reading", "vocab"], "next": "/"}, follow_redirects=True)
@@ -110,7 +110,7 @@ class WebTestCase(unittest.TestCase):
         self.assertEqual(self.client.get("/reading/99999").status_code, 404)
         self.client.post(f"/reading/{rid}/delete", data={"csrf": tok})
         self.assertEqual(self.client.get(f"/reading/{rid}").status_code, 404)
-        for url in ["/", "/more", "/vocab"]:
+        for url in ["/", "/practice", "/history", "/vocab"]:
             self.assertEqual(self.client.get(url).status_code, 200, url)
 
 

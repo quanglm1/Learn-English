@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_macros.html" import nav_tiles, skill_tags, csrf with context %}
+{% block title %}Xem lại{% endblock %}
+{% block content %}
+<h1>Xem lại</h1>
+<p class="muted">Tiến độ, lịch sử và cài đặt — chỗ để xem lại, không phải việc cần làm hằng ngày.</p>
+
+<div class="kpis" style="margin-bottom:14px">
+  <div class="kpi"><b>🔥 {{ stats.streak }}</b><span>ngày liên tục</span></div>
+  <div class="kpi"><b>{{ stats.total_hours }}h</b><span>tổng thời gian</span></div>
+  <div class="kpi"><b>{{ stats.weeks_completed }}/52</b><span>tuần hoàn thành</span></div>
+  <div class="kpi"><b>★ {{ stats.vocab_mastered }}</b><span>cụm mastered / {{ stats.vocab_total }}</span></div>
+</div>
+
+<section class="card">
+  <div class="spread"><h2>📈 14 ngày gần nhất</h2><small>phút/ngày</small></div>
+  <div class="chart">
+    {% for d, m in chart %}
+    <div class="bar {{ 'zero' if not m }}" title="{{ d }}: {{ m }} phút">
+      <i style="height:{{ (m * 100 / max_minutes)|round(0, 'floor') }}%"></i>
+      <small>{{ d[8:] }}</small>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+{% if today_logs %}
+<section class="card">
+  <h2>Hôm nay đã học</h2>
+  <ul class="clean">
+  {% for lg in today_logs %}
+    <li class="spread"><span><span class="badge {{ lg.session }}">{{ 'Sáng' if lg.session == 'morning' else 'Tối' }}</span> {{ lg.minutes }} phút {{ skill_tags(lg.skills) }}</span>
+      {% if lg.notes %}<small>{{ lg.notes }}</small>{% endif %}</li>
+  {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{{ nav_tiles(tiles) }}
+{% if auth_enabled %}
+<form method="post" action="{{ url_for('logout') }}">{{ csrf() }}<button class="btn small">⎋ Đăng xuất</button></form>
+{% endif %}
+{% endblock %}

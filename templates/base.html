@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#2f6fed">
   <title>{% block title %}English 52 Weeks{% endblock %}</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=6">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=7">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
 </head>
 <body>
@@ -13,23 +13,21 @@
   {%- set active = request.endpoint == endpoint or request.endpoint in also -%}
   <a href="{{ url_for(endpoint) }}" class="{{ 'active' if active }}"><span class="ico">{{ icon }}</span> <span>{{ label }}</span></a>
 {%- endmacro %}
+{# 4 sections: Hôm nay (what to do) · Luyện (study spaces) · Lộ trình (plan) · Xem lại (history/settings) #}
+{% set PRACTICE_PAGES = ('vocab', 'reading', 'reading_detail', 'word_review', 'listening', 'speaking', 'quiz') %}
+{% set PLAN_PAGES = ('week',) %}
+{% set HISTORY_PAGES = ('logs', 'guide', 'backup') %}
 <header class="topbar">
   <div class="wrap">
-    {% if request.endpoint not in ('dashboard', 'login') %}
+    {% if request.endpoint not in ('dashboard', 'practice', 'weeks', 'history', 'login') %}
     <a class="back-home" href="{{ url_for('dashboard') }}" aria-label="Về màn hình chính">‹ Hôm nay</a>
     {% endif %}
     <a class="brand" href="{{ url_for('dashboard') }}">🎯 English <span>52</span></a>
     <nav class="topnav">
       {{ nav_link('dashboard', 'Hôm nay', '') }}
-      {{ nav_link('weeks', 'Lộ trình', '', ('week',)) }}
-      {{ nav_link('reading', 'Đọc', '', ('reading_detail', 'word_review')) }}
-      {{ nav_link('vocab', 'Từ vựng', '') }}
-      {{ nav_link('listening', 'Nghe', '') }}
-      {{ nav_link('speaking', 'Nói', '') }}
-      {{ nav_link('quiz', 'Ôn tập', '') }}
-      {{ nav_link('logs', 'Nhật ký', '') }}
-      {{ nav_link('guide', 'Hướng dẫn', '') }}
-      {{ nav_link('backup', 'Sao lưu', '') }}
+      {{ nav_link('practice', 'Luyện', '', PRACTICE_PAGES) }}
+      {{ nav_link('weeks', 'Lộ trình', '', PLAN_PAGES) }}
+      {{ nav_link('history', 'Xem lại', '', HISTORY_PAGES) }}
     </nav>
     {% if auth_enabled and session.get('auth') %}
     <form method="post" action="{{ url_for('logout') }}" class="inline">
@@ -47,12 +45,10 @@
 </main>
 <nav class="tabbar">
   {{ nav_link('dashboard', 'Hôm nay', '🏠') }}
-  {{ nav_link('reading', 'Đọc', '📖', ('reading_detail', 'word_review')) }}
-  {{ nav_link('vocab', 'Từ vựng', '🔤') }}
-  {{ nav_link('listening', 'Nghe', '🎧') }}
-  {{ nav_link('speaking', 'Nói', '🎙️') }}
-  {{ nav_link('more', 'Tất cả', '☰', ('weeks', 'week', 'quiz', 'logs', 'guide', 'backup')) }}
+  {{ nav_link('practice', 'Luyện', '✏️', PRACTICE_PAGES) }}
+  {{ nav_link('weeks', 'Lộ trình', '🗺️', PLAN_PAGES) }}
+  {{ nav_link('history', 'Xem lại', '📊', HISTORY_PAGES) }}
 </nav>
-<script src="{{ url_for('static', filename='app.js') }}?v=4" defer></script>
+<script src="{{ url_for('static', filename='app.js') }}?v=5" defer></script>
 </body>
 </html>

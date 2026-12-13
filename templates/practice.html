@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% from "_macros.html" import nav_tiles with context %}
+{% block title %}Luyện{% endblock %}
+{% block content %}
+<h1>Luyện</h1>
+<p class="muted">Chọn một kỹ năng để luyện. Việc nên làm hôm nay nằm ở <a href="{{ url_for('dashboard') }}">Hôm nay</a>.</p>
+{{ nav_tiles(tiles) }}
+{% endblock %}

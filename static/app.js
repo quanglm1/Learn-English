@@ -25,6 +25,14 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
+  // Links like /#morning open the folded section they point to
+  const openHash = () => {
+    const el = document.getElementById(location.hash.slice(1));
+    if (el && el.tagName === "DETAILS") { el.open = true; el.scrollIntoView(); }
+  };
+  openHash();
+  window.addEventListener("hashchange", openHash);
+
   // Pronunciation (browser text-to-speech; button hidden when unsupported)
   document.querySelectorAll("[data-speak]").forEach((btn) => {
     if (!("speechSynthesis" in window)) { btn.hidden = true; return; }

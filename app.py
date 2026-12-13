@@ -211,14 +211,11 @@ def _split_tasks(tasks):
     return morning, evening
 
 
-def _nav_tiles(conn: sqlite3.Connection) -> list:
-    """Shortcut tiles to every screen, each with a one-line live status."""
+def _practice_tiles(conn: sqlite3.Connection) -> list:
+    """Tiles for the 'Luyện' hub: every place where you actively study, each with a live status."""
     week_no = db.get_current_week_number(conn)
     today_s = date.today().isoformat()
     one = lambda sql, *p: conn.execute(sql, p).fetchone()[0]  # noqa: E731
-    checks = db.get_task_checks(conn, week_no)
-    tasks_done = sum(1 for k in checks if k[0] in "me")
-    review = db.get_review(conn, week_no)
     unmastered = one("SELECT COUNT(*) FROM vocabulary WHERE mastered=0 AND week_number<=?", week_no)
     to_review = one("SELECT COUNT(*) FROM vocabulary WHERE review_due IS NOT NULL AND review_due <= ?", today_s)
     read_today = one("SELECT COUNT(*) FROM reading_notes WHERE note_date=?", today_s)
@@ -226,38 +223,69 @@ def _nav_tiles(conn: sqlite3.Connection) -> list:
     listened_today = one("SELECT COUNT(*) FROM listening_notes WHERE done=1 AND note_date=?", today_s)
     rec_today = one("SELECT COUNT(*) FROM recordings WHERE rec_date=?", today_s)
     rec_week = one("SELECT COUNT(*) FROM recordings WHERE week_number=?", week_no)
-    logs_today = one("SELECT COALESCE(SUM(minutes),0) FROM daily_logs WHERE log_date=?", today_s)
-    completed = one("SELECT COUNT(*) FROM weeks WHERE status='completed'")
-    days_to_sunday = 6 - date.today().weekday()
-    last_dl = _last_download()
     return [
-        {"url": url_for("week", n=week_no), "icon": "📅", "label": f"Tuần {week_no}",
-         "note": f"{tasks_done}/5 bài tập đã làm"},
-        {"url": url_for("reading"), "icon": "📖", "label": "Đọc",
-         "note": f"{read_today} bài hôm nay" if read_today else "Chưa đọc hôm nay", "hot": not read_today},
         {"url": url_for("word_review"), "icon": "🔁", "label": "Ôn từ đã nhặt",
          "note": f"{to_review} từ cần ôn" if to_review else "Không có từ cần ôn", "hot": to_review > 0},
-        {"url": url_for("vocab", filter="unmastered"), "icon": "🔤", "label": "Từ vựng",
-         "note": f"{unmastered} cụm cần dùng"},
+        {"url": url_for("reading"), "icon": "📖", "label": "Đọc & nhặt từ",
+         "note": f"{read_today} bài hôm nay" if read_today else "Chưa đọc hôm nay"},
         {"url": url_for("listening"), "icon": "🎧", "label": "Nghe",
          "note": (f"{listened_today} mục hôm nay" if listened_today else "Chưa nghe hôm nay")
-                 + (f" · {todo_listen} cần nghe" if todo_listen else ""),
-         "hot": not listened_today},
+                 + (f" · {todo_listen} cần nghe" if todo_listen else "")},
         {"url": url_for("speaking"), "icon": "🎙️", "label": "Nói",
-         "note": f"{rec_today} bài hôm nay" if rec_today else f"Chưa nộp hôm nay · {rec_week} bài tuần này",
-         "hot": not rec_today},
-        {"url": url_for("quiz"), "icon": "🧠", "label": "Ôn tập", "note": "Quiz, mốc 85%"},
-        {"url": url_for("week", n=week_no) + "#review", "icon": "📊", "label": "Chấm điểm",
-         "note": "Đã chấm ✔" if review else ("Hôm nay!" if days_to_sunday == 0 else f"Còn {days_to_sunday} ngày"),
-         "hot": days_to_sunday == 0 and not review},
-        {"url": url_for("weeks"), "icon": "🗺️", "label": "Lộ trình", "note": f"{completed}/52 tuần xong",
-         "extra": True},
-        {"url": url_for("logs"), "icon": "📒", "label": "Nhật ký", "note": f"{logs_today} phút hôm nay",
-         "extra": True},
-        {"url": url_for("guide"), "icon": "📘", "label": "Hướng dẫn", "note": "Cách học", "extra": True},
-        {"url": url_for("backup"), "icon": "💾", "label": "Sao lưu", "extra": True,
+         "note": f"{rec_today} bài hôm nay" if rec_today else f"Chưa nộp hôm nay · {rec_week} bài tuần này"},
+        {"url": url_for("vocab", filter="unmastered"), "icon": "🔤", "label": "Kho từ vựng",
+         "note": f"{unmastered} cụm cần dùng"},
+        {"url": url_for("quiz"), "icon": "🧠", "label": "Quiz từ vựng", "note": "Mốc đạt 85%"},
+    ]
+
+
+def _history_tiles(conn: sqlite3.Connection) -> list:
+    """Tiles for 'Xem lại': history, settings and help - things you look at, not do daily."""
+    logs_today = conn.execute("SELECT COALESCE(SUM(minutes),0) FROM daily_logs WHERE log_date=?",
+                              (date.today().isoformat(),)).fetchone()[0]
+    last_dl = _last_download()
+    return [
+        {"url": url_for("logs"), "icon": "📒", "label": "Nhật ký học", "note": f"{logs_today} phút hôm nay"},
+        {"url": url_for("weeks"), "icon": "🗺️", "label": "Lộ trình 52 tuần", "note": "Xem các tuần"},
+        {"url": url_for("guide"), "icon": "📘", "label": "Hướng dẫn", "note": "Cách học"},
+        {"url": url_for("backup"), "icon": "💾", "label": "Sao lưu",
          "note": ("B2 ✔ · " if SYNC else "") + (f"tải lần cuối {last_dl:%d/%m}" if last_dl else "chưa tải bản nào")},
     ]
+
+
+def _today_steps(conn: sqlite3.Connection, week_no: int, done_sessions: set, is_sunday: bool) -> list:
+    """The ordered 'what to do today' list. Each step: icon, label, detail, url, done."""
+    today_s = date.today().isoformat()
+    one = lambda sql, *p: conn.execute(sql, p).fetchone()[0]  # noqa: E731
+    to_review = one("SELECT COUNT(*) FROM vocabulary WHERE review_due IS NOT NULL AND review_due <= ?", today_s)
+    read_today = one("SELECT COUNT(*) FROM reading_notes WHERE note_date=?", today_s)
+    listened = one("SELECT COUNT(*) FROM listening_notes WHERE done=1 AND note_date=?", today_s)
+    todo_listen = one("SELECT COUNT(*) FROM listening_notes WHERE done=0")
+    rec_today = one("SELECT COUNT(*) FROM recordings WHERE rec_date=?", today_s)
+    morning = [
+        {"icon": "🔁", "label": "Ôn từ đã nhặt", "url": url_for("word_review"), "done": False,
+         "detail": f"{to_review} từ đến hạn ôn", "skip": to_review == 0},
+        {"icon": "📖", "label": "Đọc & nhặt từ mới", "url": url_for("reading"), "done": read_today > 0,
+         "detail": f"{read_today} bài hôm nay" if read_today else "Đọc 15–20 phút, ghi từ lạ ngay khi gặp"},
+        {"icon": "🎧", "label": "Nghe", "url": url_for("listening"), "done": listened > 0,
+         "detail": f"{listened} mục hôm nay" if listened else
+                   (f"{todo_listen} mục đang chờ nghe" if todo_listen else "Nghe + ghi chú ý chính")},
+        {"icon": "☀️", "label": "Ghi nhận ca sáng", "url": url_for("dashboard") + "#morning",
+         "done": "morning" in done_sessions, "detail": "Ghi số phút & kỹ năng đã luyện"},
+    ]
+    evening = [
+        {"icon": "🎙️", "label": "Nói & nộp bản ghi âm", "url": url_for("speaking"), "done": rec_today > 0,
+         "detail": f"{rec_today} bài hôm nay" if rec_today else "Ghi âm, upload, dán transcript"},
+        {"icon": "🌙", "label": "Ghi nhận ca tối", "url": url_for("dashboard") + "#evening",
+         "done": "evening" in done_sessions, "detail": "Viết + nói xong thì ghi lại"},
+    ]
+    steps = [x for x in (evening + morning if datetime.now().hour >= 14 else morning + evening)
+             if not x.get("skip")]
+    if is_sunday and not db.get_review(conn, week_no):
+        steps.insert(0, {"icon": "📊", "label": "Chấm điểm tuần " + str(week_no),
+                         "url": url_for("week", n=week_no) + "#review", "done": False,
+                         "detail": "Test Chủ Nhật + tự chấm 5 kỹ năng"})
+    return steps
 
 
 @app.get("/")
@@ -268,31 +296,43 @@ def dashboard():
     morning_tasks, evening_tasks = _split_tasks(week["tasks"])
     today_logs = db.list_logs(conn, log_date=date.today().isoformat())
     done_sessions = {lg["session"] for lg in today_logs}
+    is_sunday = date.today().weekday() == 6
+    steps = _today_steps(conn, week_no, done_sessions, is_sunday)
+    next_step = next((x for x in steps if not x["done"]), None)
     practice = db.list_vocab(conn, unmastered=True, max_week=week_no)
-    # current week first, then oldest unmastered phrases for spaced review
-    practice = sorted(practice, key=lambda v: (v["week_number"] != week_no, v["times_used"], v["week_number"] or 0))[:6]
+    # current week first, then oldest unmastered phrases
+    practice = sorted(practice, key=lambda v: (v["week_number"] != week_no, v["times_used"], v["week_number"] or 0))[:3]
     stats = db.get_stats(conn)
-    chart = db.daily_minutes(conn, days=14)
-    max_minutes = max([m for _, m in chart] + [60])
     last_dl = _last_download()
     backup_reminder = last_dl is None or (datetime.now() - last_dl).days >= 7
-    has_any_data = stats["sessions"] > 0
-    week_vocab_count = conn.execute(
-        "SELECT COUNT(*) FROM vocabulary WHERE week_number=?", (week_no,)).fetchone()[0]
     return render_template(
         "dashboard.html", week=week, morning_tasks=morning_tasks, evening_tasks=evening_tasks,
-        today_logs=today_logs, done_sessions=done_sessions, practice=practice, stats=stats,
-        chart=chart, max_minutes=max_minutes, weekday=WEEKDAYS[date.today().weekday()],
-        is_sunday=date.today().weekday() == 6, now_hour=datetime.now().hour,
-        backup_reminder=backup_reminder and has_any_data,
-        last_review=stats["last_review"], week_vocab_count=week_vocab_count,
-        checks=db.get_task_checks(conn, week_no), tiles=_nav_tiles(conn),
-        listening_todo=db.list_listening_notes(conn, status="todo", limit=5),
-        today_listening=conn.execute("SELECT COUNT(*) FROM listening_notes WHERE note_date=? AND done=1",
-                                     (date.today().isoformat(),)).fetchone()[0],
-        today_recordings=conn.execute("SELECT COUNT(*) FROM recordings WHERE rec_date=?",
-                                      (date.today().isoformat(),)).fetchone()[0],
+        done_sessions=done_sessions, practice=practice, stats=stats, steps=steps, next_step=next_step,
+        steps_done=sum(1 for x in steps if x["done"]), weekday=WEEKDAYS[date.today().weekday()],
+        is_sunday=is_sunday, now_hour=datetime.now().hour,
+        backup_reminder=backup_reminder and stats["sessions"] > 0, last_review=stats["last_review"],
+        checks=db.get_task_checks(conn, week_no),
+        week_vocab_count=conn.execute("SELECT COUNT(*) FROM vocabulary WHERE week_number=?", (week_no,)).fetchone()[0],
     )
+
+
+@app.get("/practice")
+def practice():
+    return render_template("practice.html", tiles=_practice_tiles(get_db()))
+
+
+@app.get("/history")
+def history():
+    conn = get_db()
+    chart = db.daily_minutes(conn, days=14)
+    return render_template("history.html", tiles=_history_tiles(conn), stats=db.get_stats(conn), chart=chart,
+                           max_minutes=max([m for _, m in chart] + [60]),
+                           today_logs=db.list_logs(conn, log_date=date.today().isoformat()))
+
+
+@app.get("/more")
+def more():
+    return redirect(url_for("history"), code=301)
 
 
 # --------------------------------------------------------------------------- logs
@@ -741,11 +781,6 @@ def quiz():
     items = random.sample(rows, min(n, len(rows)))
     return render_template("quiz.html", items=items, wfrom=wfrom, wto=wto, n=n, mode=mode,
                            only_unmastered=only_unmastered)
-
-
-@app.get("/more")
-def more():
-    return render_template("more.html", tiles=_nav_tiles(get_db()))
 
 
 # --------------------------------------------------------------------------- guide

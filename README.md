@@ -2,6 +2,7 @@
 
 Web app (và CLI) theo dõi lộ trình 52 tuần từ tiếng Anh trung cấp đến **phỏng vấn thành thạo** và làm việc trực tiếp với khách hàng Mỹ, phát triển đều 5 trụ cột: **Từ vựng · Đọc · Viết · Nghe · Nói**.
 
+- **Điều hướng 4 mục:** *Hôm nay* (việc tiếp theo + checklist, bấm là tới đúng chỗ) · *Luyện* (Đọc, Nghe, Nói, Kho từ, Ôn từ, Quiz) · *Lộ trình* (52 tuần) · *Xem lại* (tiến độ, nhật ký, sao lưu, hướng dẫn).
 - Giao diện web render phía server (Flask), dùng tốt trên điện thoại và desktop, có dark mode.
 - Dữ liệu lưu trong SQLite. File DB **tự tạo khi chạy lần đầu**, không commit vào git, không bao giờ bị ghi đè, tự sao lưu hằng ngày.
 - Giáo trình dựa trên *Lộ trình toàn diện 52 tuần – 5 kỹ năng*: 2 ca Sáng (nạp) và Tối (xuất), test Chủ Nhật, test tháng, benchmark quý, **840 cụm từ** (đủ 20 cụm/tuần ở Q1–Q3 và 15 cụm/tuần ở Q4), cụm nào cũng có nghĩa và câu ví dụ.
